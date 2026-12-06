@@ -1,0 +1,56 @@
+{
+ "data": {
+  "clauses": [
+   {
+    "amount": 1800000.0,
+    "category": "freight",
+    "clause_type": "EXCLUSION",
+    "quote": "Prices are ex-works; freight to site can be offered at Rs 18,00,000",
+    "source_id": "P1"
+   },
+   {
+    "amount": 1200000.0,
+    "category": "testing_commissioning",
+    "clause_type": "EXCLUSION",
+    "quote": "Site testing and commissioning charged separately: Rs 12,00,000",
+    "source_id": "P1"
+   },
+   {
+    "amount": null,
+    "category": "taxes",
+    "clause_type": "EXCLUSION",
+    "quote": "GST extra as applicable",
+    "source_id": "P1"
+   }
+  ],
+  "quoted_total": 39000000.0,
+  "terms": {
+   "delivery_weeks": 22,
+   "price_basis": "ex-works",
+   "quotes": {
+    "delivery_weeks": "Delivery: 22 weeks from approved drawings",
+    "validity_days": "Offer valid for 60 days",
+    "warranty_months": "Warranty: 18 months from supply or 12 months from commissioning"
+   },
+   "source_ids": {
+    "delivery_weeks": "P1",
+    "validity_days": "P1",
+    "warranty_months": "P1"
+   },
+   "taxes": "extra",
+   "validity_days": 60,
+   "warranty_months": 12
+  },
+  "total_quote": "Lump sum price for 15 kV switchgear lineup: INR 3,90,00,000",
+  "total_source_id": "P1",
+  "vendor_name": "Beta Switchgear Pvt Ltd (synthetic)"
+ },
+ "key": "be305bfa0f420afacc0fa8ad16557d135c1196ad43e1a10d635e3b1c6ea55164",
+ "model": "openai/gpt-4.1",
+ "schema": "BidExtraction",
+ "usage": {
+  "cached_tokens": 0,
+  "tokens_in": 800,
+  "tokens_out": 120
+ }
+}

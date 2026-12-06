@@ -1,0 +1,10 @@
+{
+  "files": {
+    "model.json": {
+      "bytes": 56827,
+      "sha256": "b3516262aaf58c13ba9ff8364d9b3a79685cf74e8050424427fd01250f2fa951"
+    }
+  },
+  "format": "pdesk-model-artifact",
+  "format_version": 1
+}

@@ -1,0 +1,20 @@
+{
+ "data": {
+  "category": "chokepoint_closure",
+  "evidence_quote": "Suez Canal closed to all traffic until further notice",
+  "expected_delay_days_high": null,
+  "expected_delay_days_low": null,
+  "is_relevant": true,
+  "location_code": "SUEZ",
+  "severity": 10,
+  "status": "confirmed"
+ },
+ "key": "67f7e784f5385c6f9b6bc5bf7861c7206bcb83e2faff66a76ecb384ef0c8949d",
+ "model": "openai/gpt-4.1-mini",
+ "schema": "EventClassification",
+ "usage": {
+  "cached_tokens": 0,
+  "tokens_in": 800,
+  "tokens_out": 120
+ }
+}

@@ -1,0 +1,35 @@
+{
+  "task": "calibrate ASK confidence to P(correct)",
+  "algorithm": "isotonic",
+  "metrics": {
+    "n": 30,
+    "accuracy": 0.9,
+    "mean_raw_confidence": 0.9219633333333335,
+    "ece_raw": 0.12138999999999989,
+    "ece_calibrated": 0.10845664941640182
+  },
+  "gates": {
+    "ECE <= 0.08": false
+  },
+  "passed_gate": false,
+  "data_hash": null,
+  "features": [
+    "raw_confidence"
+  ],
+  "baseline": "uncalibrated raw confidence",
+  "limitations": "Fitted on 30 synthetic evaluation cases (datasets/holdout/ask_questions.csv (30 questions)).",
+  "name": "calibrator_ASK",
+  "version": "1.0.0",
+  "trained_at": "2026-12-05T15:51:30+00:00",
+  "library_versions": {
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.3",
+    "lightgbm": "4.7.0"
+  },
+  "seed": 42,
+  "artifact_key": "calibrator_ASK/1.0.0/model.json",
+  "artifact_sha256": "dd48e0bae447ed26313a93175051e06e548b5f010e033864d2c368a7ed7ba6a5",
+  "manifest_sha256": "17adf9c9935fb7d5be8515ad467637c3c4556cf475a149bdc1a672233902fe5e",
+  "gate_enforced": true,
+  "active": false
+}

@@ -1,0 +1,40 @@
+{
+  "_SYNTHETIC": true,
+  "description": "Hand-worked 5-package project network for A7-03. Worked numbers: README.md in this folder.",
+  "start_date": "2027-01-04",
+  "nodes": [
+    {"code": "A", "name": "Power transformer (synthetic)", "procure_days": 100, "install_days": 20},
+    {"code": "B", "name": "MV switchgear (synthetic)",     "procure_days": 60,  "install_days": 30},
+    {"code": "C", "name": "MV cable (synthetic)",          "procure_days": 30,  "install_days": 10},
+    {"code": "D", "name": "LV switchboard (synthetic)",    "procure_days": 50,  "install_days": 40},
+    {"code": "E", "name": "Diesel generator (synthetic)",  "procure_days": 70,  "install_days": 10}
+  ],
+  "links": [
+    {"pred": "C", "succ": "D", "lag_days": 5},
+    {"pred": "A", "succ": "E", "lag_days": 0},
+    {"pred": "B", "succ": "E", "lag_days": 10},
+    {"pred": "D", "succ": "E", "lag_days": 0}
+  ],
+  "samples": {
+    "A": [130, 100, 115, 100, 100],
+    "B": [60, 60, 60, 85, 60],
+    "C": [30, 30, 30, 30, 30],
+    "D": [50, 90, 50, 92, 50],
+    "E": [140, 145, 70, 70, 70]
+  },
+  "expected": {
+    "cpm_finish_day": 130,
+    "cpm_finish_date": "2027-05-14",
+    "critical_path": ["A", "E"],
+    "early_start": {"A": 100, "B": 60, "C": 30, "D": 50, "E": 120},
+    "early_finish": {"A": 120, "B": 90, "C": 40, "D": 90, "E": 130},
+    "late_start": {"A": 100, "B": 80, "C": 65, "D": 80, "E": 120},
+    "total_float": {"A": 0, "B": 20, "C": 35, "D": 30, "E": 0},
+    "mc_finish_samples": [160, 155, 145, 142, 130],
+    "mc_finish_p80": 155,
+    "delay_caused": {"E": 10, "A": 5, "B": 0, "C": 0, "D": 0},
+    "ranking": ["E", "A", "B", "C", "D"],
+    "need_by_A": "2027-04-14",
+    "latest_safe_po_date_A": "2027-01-14"
+  }
+}

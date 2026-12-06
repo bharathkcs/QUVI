@@ -1,0 +1,9 @@
+{"_SYNTHETIC": true,
+ "scenario": "1: B is cheapest but freight is not included; peers priced freight, so B gets the peer-median plug and loses",
+ "bids": {
+  "A": ["Freight to site is charged separately at INR 20,00,000.", "Site testing and commissioning is included in our price.",
+        "FAT is included in our price.", "Spares are included in our price.", "Validity 90 days. Delivery 20 weeks.", "Total: INR 3,80,00,000"],
+  "B": ["Freight: not included.", "Site testing and commissioning is included in our price.",
+        "FAT is included in our price.", "Spares are included in our price.", "Validity 90 days. Delivery 20 weeks.", "Total: INR 3,78,00,000"],
+  "C": ["Freight to site is charged separately at INR 30,00,000.", "Site testing and commissioning is included in our price.",
+        "FAT is included in our price.", "Spares are included in our price.", "Validity 90 days. Delivery 20 weeks.", "Total: INR 3,95,00,000"]}}

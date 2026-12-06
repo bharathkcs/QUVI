@@ -1,0 +1,32 @@
+{
+ "data": {
+  "lines": [
+   {
+    "code": "freight",
+    "description": "Freight to site in vendor scope",
+    "page": 1,
+    "spec_ref": "2.1"
+   },
+   {
+    "code": "fat",
+    "description": "Factory acceptance test, witnessed by purchaser",
+    "page": 1,
+    "spec_ref": "2.2"
+   },
+   {
+    "code": "spares",
+    "description": "Spares for two years of operation",
+    "page": 1,
+    "spec_ref": "2.3"
+   }
+  ]
+ },
+ "key": "a17efd6be4220ac18c6193ce83ae34ce0194227e74626cae71771bf48519e6d2",
+ "model": "openai/gpt-4.1",
+ "schema": "ScopeLines",
+ "usage": {
+  "cached_tokens": 0,
+  "tokens_in": 800,
+  "tokens_out": 120
+ }
+}

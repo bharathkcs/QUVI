@@ -1,0 +1,32 @@
+{
+ "data": {
+  "address": {
+   "quote": "Registered office: Plot 7, MIDC Bhosari, Pune 411026",
+   "source_id": "D0P1",
+   "value": "Plot 7, MIDC Bhosari, Pune 411026"
+  },
+  "legal_name": {
+   "quote": "Beta Switchgear Pvt Ltd (synthetic)",
+   "source_id": "D0P1",
+   "value": "Beta Switchgear Pvt Ltd"
+  },
+  "tax_id": {
+   "quote": "GSTIN: 27AABCB1234C1Z5",
+   "source_id": "D0P1",
+   "value": "27AABCB1234C1Z5"
+  },
+  "website": {
+   "quote": "www.beta-switchgear.example",
+   "source_id": "D0P1",
+   "value": "www.beta-switchgear.example"
+  }
+ },
+ "key": "457864800f51150eb1925acd9e97e7c9f9aa1af084b419d5fd451950190ad18c",
+ "model": "openai/gpt-4.1",
+ "schema": "VendorIdentity",
+ "usage": {
+  "cached_tokens": 0,
+  "tokens_in": 800,
+  "tokens_out": 120
+ }
+}

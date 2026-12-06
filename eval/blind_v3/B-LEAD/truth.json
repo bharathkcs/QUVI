@@ -1,0 +1,11 @@
+{
+ "_SYNTHETIC": true,
+ "generator": "scripts/make_blind_v3.py",
+ "items": {
+  "rows": 300,
+  "today": "2026-12-04",
+  "truth_column": "actual_lead_time_weeks"
+ },
+ "policy": "actual lead time from a synthetic process (persistent vendor slip, region, market tightness over time, rare disruptions); 40 vendors, 12 categories incl. unseen ones; rows ordered by order date.",
+ "seed": "W3-blind-v3-91ae27"
+}

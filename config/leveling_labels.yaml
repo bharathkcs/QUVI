@@ -1,0 +1,22 @@
+# A3-02 total-line labels (IMPROVEMENT_PLAN section 4, A3). Matched as whole words, case-insensitive.
+# A line is the bid total only if it carries a total label and no not-total label.
+# Add a language by adding a key; nothing else changes.
+total_labels:
+  en: [grand total, total bid price, total offer price, total quoted price, total contract price, total price,
+       total amount, total value, total offer value, lump sum price, lump-sum price, lump sum, lump-sum, lumpsum, net amount payable,
+       net price payable, amount payable, total payable, payable amount, price payable, gross price,
+       gross total, gross amount, total offer, offer price, total cost, total]
+  de: [gesamtpreis, gesamtsumme, gesamtbetrag, angebotspreis]
+  fr: [prix total, montant total, prix global, montant à payer]
+  es: [precio total, importe total, total general, monto total]
+  hi: [सकल योग, कुल योग, कुल राशि, कुल मूल्य, कुल देय राशि, कुल]
+  ta: [மொத்த தொகை, மொத்த விலை, மொத்தம்]
+grand_total_labels:
+  en: [grand total]
+  hi: [सकल योग]
+  ta: [மொத்த தொகை]
+not_total_labels:
+  en: [sub-total, sub total, subtotal, guarantee, emd, earnest, security deposit, per unit, per set, each, advance,
+       retention, liquidated, penalty, insurance cover]
+  hi: [उप-योग, उप योग, बैंक गारंटी, अग्रिम, प्रति इकाई]
+  ta: [துணை மொத்தம், வங்கி உத்தரவாதம், முன்பணம்]

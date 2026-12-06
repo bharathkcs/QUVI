@@ -1,0 +1,221 @@
+# A4-03 parameter dictionary (_SYNTHETIC, generic engineering vocabulary).
+# Labels are matched on whole tokens after normalisation (hyphens, slashes and brackets become spaces).
+# The longest alias found in a label wins, so "rated impulse withstand voltage" is impulse_withstand,
+# never rated_voltage. `dimension` lists the unit dimensions a value of this parameter may carry
+# (voltage, current, apparent_power, power, length, temperature, time, mass, sound, percentage,
+# frequency); an empty list means "no unit" (IP codes, standards, yes/no items).
+# Qualifier words change what a number means (rated vs test, peak vs rms, short-time vs continuous ...).
+# Labels that differ only by one of these words match for numeric comparison only when the parameter lists the word
+# under `qualifier_equivalent`; otherwise the clause goes to an engineer ("label differs by qualifier: <q>").
+qualifiers: [rated, nominal, normal, maximum, minimum, peak, rms, short time, continuous, test, withstand, guaranteed,
+             highest, lowest, average, instantaneous, symmetrical, asymmetrical, dynamic, thermal, no load, full load,
+             typical]
+parameters:
+  rated_voltage:
+    name: Rated voltage
+    qualifier_equivalent: [rated, nominal, normal]
+    dimension: [voltage]
+    aliases: [rated voltage, voltage rating, rated operating voltage, operating voltage, nominal voltage, system voltage,
+              service voltage, rated maximum voltage, maximum system voltage, highest voltage for equipment, voltage class,
+              voltage]
+  primary_voltage:
+    name: Primary voltage
+    qualifier_equivalent: [rated, nominal]
+    dimension: [voltage]
+    aliases: [primary voltage, hv voltage, hv side voltage, high voltage side, rated primary voltage]
+  secondary_voltage:
+    name: Secondary voltage
+    qualifier_equivalent: [rated, nominal]
+    dimension: [voltage]
+    aliases: [secondary voltage, lv voltage, lv side voltage, low voltage side, rated secondary voltage]
+  insulation_voltage:
+    name: Rated insulation voltage
+    qualifier_equivalent: [rated]
+    dimension: [voltage]
+    aliases: [rated insulation voltage, insulation voltage, insulation level, rated insulation level]
+  impulse_withstand:
+    name: Lightning impulse withstand voltage
+    dimension: [voltage]
+    aliases: [lightning impulse withstand voltage, rated lightning impulse withstand voltage, impulse withstand voltage,
+              impulse withstand, lightning impulse withstand, lightning impulse, impulse voltage, basic insulation level, bil]
+  power_frequency_withstand:
+    name: Power frequency withstand voltage
+    dimension: [voltage]
+    aliases: [power frequency withstand voltage, power frequency withstand, rated power frequency withstand voltage,
+              short duration power frequency withstand voltage, ac withstand voltage, one minute withstand voltage,
+              1 min withstand voltage]
+  control_voltage:
+    name: Auxiliary / control voltage
+    qualifier_equivalent: [rated, nominal]
+    dimension: [voltage]
+    aliases: [control voltage, auxiliary voltage, auxiliary supply voltage, aux supply voltage, control supply voltage]
+  rated_current:
+    name: Rated normal current
+    qualifier_equivalent: [rated, nominal, normal, continuous]
+    dimension: [current]
+    aliases: [rated normal current, rated current, normal current, continuous current, rated continuous current,
+              main bus continuous current, main bus current, main busbar current, main busbar rated current, busbar current,
+              busbar rating, bus rating, rated busbar current, current rating]
+  feeder_current:
+    name: Feeder rated current
+    qualifier_equivalent: [rated, nominal]
+    dimension: [current]
+    aliases: [feeder current, feeder rated current, outgoing feeder current, incomer current, incomer rated current]
+  short_time_withstand:
+    name: Rated short-time withstand current
+    dimension: [current]
+    aliases: [short circuit withstand, short circuit withstand current, short time withstand current,
+              rated short time withstand current, short time current, short circuit rating, short circuit current rating,
+              fault level, fault withstand, fault current withstand, fault current rating, thermal withstand current,
+              withstand current]
+  peak_withstand:
+    name: Rated peak withstand current
+    dimension: [current]
+    aliases: [peak withstand current, rated peak withstand current, peak withstand, dynamic withstand current,
+              dynamic withstand, peak current withstand]
+  breaking_current:
+    name: Short-circuit breaking current
+    qualifier_equivalent: [rated]
+    dimension: [current]
+    aliases: [breaking current, rated short circuit breaking current, short circuit breaking current, breaking capacity,
+              interrupting rating, interrupting capacity, interrupting current]
+  making_current:
+    name: Short-circuit making current
+    qualifier_equivalent: [rated]
+    dimension: [current]
+    aliases: [making current, short circuit making current, rated short circuit making current, making capacity]
+  internal_arc:
+    name: Internal arc classification
+    dimension: [current]
+    aliases: [internal arc classification, internal arc, iac, arc fault withstand, arc fault rating, arc flash rating,
+              arc resistance]
+  frequency:
+    name: Rated frequency
+    qualifier_equivalent: [rated, nominal, normal]
+    dimension: [frequency]
+    aliases: [rated frequency, frequency, system frequency, supply frequency]
+  rated_power:
+    name: Rated power
+    qualifier_equivalent: [rated, nominal, continuous]
+    dimension: [apparent_power, power]
+    aliases: [rated power, rated capacity, rated output, kva rating, power rating, apparent power, rated kva, capacity,
+              prime power, standby power, continuous power]
+  impedance:
+    name: Impedance voltage
+    dimension: [percentage]
+    aliases: [impedance, percentage impedance, impedance voltage, short circuit impedance]
+  no_load_loss:
+    name: No-load loss
+    dimension: [power]
+    aliases: [no load loss, no load losses, iron loss, iron losses, core loss, core losses]
+  load_loss:
+    name: Load loss
+    dimension: [power]
+    aliases: [load loss, load losses, copper loss, copper losses]
+  efficiency:
+    name: Efficiency
+    qualifier_equivalent: [rated, guaranteed]
+    dimension: [percentage]
+    aliases: [efficiency, rated efficiency]
+  temperature_rise:
+    name: Temperature rise
+    dimension: [temperature]
+    aliases: [temperature rise, winding temperature rise, oil temperature rise, top oil temperature rise, temp rise]
+  ambient_temperature:
+    name: Ambient temperature
+    qualifier_equivalent: [maximum, highest]
+    dimension: [temperature]
+    aliases: [ambient temperature, ambient temperature rating, maximum ambient temperature, design ambient temperature,
+              design ambient, ambient, ambient temp, operating temperature]
+  altitude:
+    name: Installation altitude
+    qualifier_equivalent: [maximum, highest]
+    dimension: [length]
+    aliases: [altitude, installation altitude, site altitude, maximum altitude, altitude above sea level]
+  noise:
+    name: Noise level
+    dimension: [sound]
+    aliases: [noise level, noise, sound pressure level, sound level, acoustic noise level]
+  humidity:
+    name: Relative humidity
+    dimension: [percentage]
+    aliases: [relative humidity, humidity]
+  ip_rating:
+    name: Degree of protection (IP)
+    dimension: []
+    aliases: [enclosure protection, degree of protection, ingress protection, ip rating, ip code, enclosure rating,
+              enclosure class, protection class, enclosure ip, enclosure, ip]
+  enclosure_material:
+    name: Enclosure material / finish
+    dimension: []
+    aliases: [enclosure material, enclosure finish, enclosure paint, paint finish, enclosure colour, enclosure color]
+  creepage:
+    name: Creepage distance
+    dimension: [length]
+    aliases: [creepage distance, creepage, specific creepage distance]
+  warranty:
+    name: Warranty
+    dimension: [time]
+    aliases: [warranty, warranty period, guarantee period, defects liability period]
+  service_life:
+    name: Design life
+    dimension: [time]
+    aliases: [design life, service life, expected life]
+  weight:
+    name: Weight
+    dimension: [mass]
+    aliases: [weight, total weight, shipping weight, net weight, gross weight, mass]
+  width:
+    name: Width
+    dimension: [length]
+    aliases: [width, panel width, overall width]
+  height:
+    name: Height
+    dimension: [length]
+    aliases: [height, panel height, overall height]
+  depth:
+    name: Depth
+    dimension: [length]
+    aliases: [depth, panel depth, overall depth]
+  type_test:
+    name: Type-test certificate
+    dimension: []
+    aliases: [type test certificate, type test report, type test, type tested, type testing]
+  fat:
+    name: Factory acceptance test
+    dimension: []
+    aliases: [factory acceptance test, factory acceptance testing, factory acceptance, fat]
+  om_manuals:
+    name: O&M manuals
+    dimension: []
+    aliases: [o&m manuals, o&m manual, o&m, operation and maintenance manuals, operation and maintenance manual,
+              operation and maintenance, o and m manuals]
+  # IEC 60947 / 62271 / 60076 / IEEE C37 families (no qualifier equivalence: rated vs test vs peak must be reviewed)
+  rms_short_circuit_current:
+    name: RMS symmetrical short-circuit current
+    dimension: [current]
+    aliases: [symmetrical short circuit current, rms short circuit current, initial symmetrical short circuit current]
+  conditional_short_circuit:
+    name: Conditional short-circuit current
+    dimension: [current]
+    aliases: [conditional short circuit current, prospective short circuit current, rated conditional short circuit current]
+  switching_impulse_withstand:
+    name: Switching impulse withstand voltage
+    dimension: [voltage]
+    aliases: [switching impulse withstand voltage, rated switching impulse withstand voltage, switching impulse withstand]
+  rated_impulse_withstand_uimp:
+    name: Rated impulse withstand voltage (Uimp)
+    dimension: [voltage]
+    aliases: [uimp, rated impulse withstand voltage uimp]
+    # IEC 60947 names Uimp "rated impulse withstand voltage"; IEC 62271 says "rated LIGHTNING impulse withstand
+    # voltage". A datasheet line with the bare IEC 60947 wording may be either, so it is never matched silently to
+    # another parameter (it resolves elsewhere, the clause goes to an engineer).
+    ambiguous_labels: [rated impulse withstand voltage]
+  short_circuit_duration:
+    name: Rated duration of short circuit
+    dimension: [time]
+    aliases: [duration of short circuit, rated duration of short circuit, short circuit duration, short time withstand duration]
+  partial_discharge:
+    name: Partial discharge level
+    dimension: []
+    aliases: [partial discharge level, partial discharge, pd level]

@@ -1,0 +1,1014 @@
+[
+ {
+  "id": "pkg_01",
+  "naive_cheapest": "Marlowe Fen Power",
+  "scenario": "clean",
+  "vendors": {
+   "Alderwick Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_alderwick.pdf",
+    "leveled_total": 46530000,
+    "plugs": {},
+    "printed_total": 46530000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Corvane Systems": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_corvane.pdf",
+    "leveled_total": 45250000,
+    "plugs": {},
+    "printed_total": 45250000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Marlowe Fen Power": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_marlowe.pdf",
+    "leveled_total": 41520000,
+    "plugs": {},
+    "printed_total": 41520000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Marlowe Fen Power"
+ },
+ {
+  "id": "pkg_02",
+  "naive_cheapest": "Farrowdale Industries",
+  "scenario": "clean",
+  "vendors": {
+   "Elmsford Switchgear": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_elmsford.pdf",
+    "leveled_total": 39570000,
+    "plugs": {},
+    "printed_total": 39570000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Farrowdale Industries": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_farrowdale.pdf",
+    "leveled_total": 37600000,
+    "plugs": {},
+    "printed_total": 37600000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Marlowe Fen Power": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_marlowe.pdf",
+    "leveled_total": 40120000,
+    "plugs": {},
+    "printed_total": 40120000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Farrowdale Industries"
+ },
+ {
+  "id": "pkg_03",
+  "naive_cheapest": "Garnet Ridge Electric",
+  "scenario": "clean",
+  "vendors": {
+   "Elmsford Switchgear": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_elmsford.pdf",
+    "leveled_total": 46010000,
+    "plugs": {},
+    "printed_total": 46010000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Garnet Ridge Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_garnet.pdf",
+    "leveled_total": 42040000,
+    "plugs": {},
+    "printed_total": 42040000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Juniper Quay Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_juniper.pdf",
+    "leveled_total": 45730000,
+    "plugs": {},
+    "printed_total": 45730000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Garnet Ridge Electric"
+ },
+ {
+  "id": "pkg_04",
+  "naive_cheapest": "Elmsford Switchgear",
+  "scenario": "priced",
+  "vendors": {
+   "Brightmoor Power": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_brightmoor.pdf",
+    "leveled_total": 41680000,
+    "plugs": {},
+    "printed_total": 41680000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Elmsford Switchgear": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_elmsford.pdf",
+    "leveled_total": 42290000,
+    "plugs": {},
+    "printed_total": 40900000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "excluded_priced",
+     "spares": "included"
+    }
+   },
+   "Marlowe Fen Power": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_marlowe.pdf",
+    "leveled_total": 42530000,
+    "plugs": {},
+    "printed_total": 42530000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Brightmoor Power"
+ },
+ {
+  "id": "pkg_05",
+  "naive_cheapest": "Juniper Quay Electric",
+  "scenario": "priced",
+  "vendors": {
+   "Garnet Ridge Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_garnet.pdf",
+    "leveled_total": 46620000,
+    "plugs": {},
+    "printed_total": 46620000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Juniper Quay Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_juniper.pdf",
+    "leveled_total": 47070000,
+    "plugs": {},
+    "printed_total": 45110000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "excluded_priced",
+     "spares": "included"
+    }
+   },
+   "Marlowe Fen Power": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_marlowe.pdf",
+    "leveled_total": 46170000,
+    "plugs": {},
+    "printed_total": 46170000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Marlowe Fen Power"
+ },
+ {
+  "id": "pkg_06",
+  "naive_cheapest": "Corvane Systems",
+  "scenario": "priced",
+  "vendors": {
+   "Brightmoor Power": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_brightmoor.pdf",
+    "leveled_total": 44920000,
+    "plugs": {},
+    "printed_total": 44920000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Corvane Systems": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_corvane.pdf",
+    "leveled_total": 44500000,
+    "plugs": {},
+    "printed_total": 42160000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "excluded_priced",
+     "spares": "included"
+    }
+   },
+   "Farrowdale Industries": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_farrowdale.pdf",
+    "leveled_total": 43850000,
+    "plugs": {},
+    "printed_total": 43850000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Farrowdale Industries"
+ },
+ {
+  "id": "pkg_07",
+  "naive_cheapest": "Juniper Quay Electric",
+  "scenario": "silent_peer",
+  "vendors": {
+   "Farrowdale Industries": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_farrowdale.pdf",
+    "leveled_total": 39460000,
+    "plugs": {},
+    "printed_total": 39460000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Garnet Ridge Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_garnet.pdf",
+    "leveled_total": 40130000,
+    "plugs": {},
+    "printed_total": 38240000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "excluded_priced",
+     "spares": "included"
+    }
+   },
+   "Juniper Quay Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_juniper.pdf",
+    "leveled_total": 39960000,
+    "plugs": {
+     "freight": 1890000
+    },
+    "printed_total": 38070000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "silent",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Farrowdale Industries"
+ },
+ {
+  "id": "pkg_08",
+  "naive_cheapest": "Oakhanger Electric",
+  "scenario": "silent_peer",
+  "vendors": {
+   "Dunmere Controls": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_dunmere.pdf",
+    "leveled_total": 39530000,
+    "plugs": {},
+    "printed_total": 39530000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Elmsford Switchgear": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_elmsford.pdf",
+    "leveled_total": 41210000,
+    "plugs": {},
+    "printed_total": 40200000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "excluded_priced",
+     "spares": "included"
+    }
+   },
+   "Oakhanger Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_oakhanger.pdf",
+    "leveled_total": 39990000,
+    "plugs": {
+     "freight": 1010000
+    },
+    "printed_total": 38980000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "silent",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Dunmere Controls"
+ },
+ {
+  "id": "pkg_09",
+  "naive_cheapest": "Juniper Quay Electric",
+  "scenario": "excl_nopeer",
+  "vendors": {
+   "Alderwick Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_alderwick.pdf",
+    "leveled_total": 42610000,
+    "plugs": {},
+    "printed_total": 42610000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Juniper Quay Electric": {
+    "comparable": false,
+    "currency": "INR",
+    "file": "bid_juniper.pdf",
+    "leveled_total": null,
+    "plugs": {
+     "freight": null
+    },
+    "printed_total": 41240000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "excluded_unpriced",
+     "spares": "included"
+    }
+   },
+   "Marlowe Fen Power": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_marlowe.pdf",
+    "leveled_total": 41820000,
+    "plugs": {},
+    "printed_total": 41820000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Marlowe Fen Power"
+ },
+ {
+  "id": "pkg_10",
+  "naive_cheapest": "Juniper Quay Electric",
+  "scenario": "excl_nopeer",
+  "vendors": {
+   "Dunmere Controls": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_dunmere.pdf",
+    "leveled_total": 41270000,
+    "plugs": {},
+    "printed_total": 41270000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Juniper Quay Electric": {
+    "comparable": false,
+    "currency": "INR",
+    "file": "bid_juniper.pdf",
+    "leveled_total": null,
+    "plugs": {
+     "freight": null
+    },
+    "printed_total": 40620000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "excluded_unpriced",
+     "spares": "included"
+    }
+   },
+   "Kestrel Fold Systems": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_kestrel.pdf",
+    "leveled_total": 41600000,
+    "plugs": {},
+    "printed_total": 41600000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Dunmere Controls"
+ },
+ {
+  "id": "pkg_11",
+  "naive_cheapest": "Northcote Drives",
+  "scenario": "silent_nopeer",
+  "vendors": {
+   "Farrowdale Industries": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_farrowdale.pdf",
+    "leveled_total": 40120000,
+    "plugs": {},
+    "printed_total": 40120000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Ivybridge Power": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_ivybridge.pdf",
+    "leveled_total": 39820000,
+    "plugs": {},
+    "printed_total": 39820000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Northcote Drives": {
+    "comparable": false,
+    "currency": "INR",
+    "file": "bid_northcote.pdf",
+    "leveled_total": null,
+    "plugs": {
+     "commissioning": null
+    },
+    "printed_total": 39350000,
+    "treat": {
+     "commissioning": "silent",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Ivybridge Power"
+ },
+ {
+  "id": "pkg_12",
+  "naive_cheapest": "Farrowdale Industries",
+  "scenario": "silent_nopeer",
+  "vendors": {
+   "Alderwick Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_alderwick.pdf",
+    "leveled_total": 41860000,
+    "plugs": {},
+    "printed_total": 41860000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Farrowdale Industries": {
+    "comparable": false,
+    "currency": "INR",
+    "file": "bid_farrowdale.pdf",
+    "leveled_total": null,
+    "plugs": {
+     "commissioning": null
+    },
+    "printed_total": 41150000,
+    "treat": {
+     "commissioning": "silent",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Larkmead Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_larkmead.pdf",
+    "leveled_total": 42920000,
+    "plugs": {},
+    "printed_total": 42920000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Alderwick Electric"
+ },
+ {
+  "id": "pkg_13",
+  "naive_cheapest": "Oakhanger Electric",
+  "scenario": "guarantee",
+  "vendors": {
+   "Dunmere Controls": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_dunmere.pdf",
+    "leveled_total": 48570000,
+    "plugs": {},
+    "printed_total": 48570000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Garnet Ridge Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_garnet.pdf",
+    "leveled_total": 49160000,
+    "plugs": {},
+    "printed_total": 49160000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Oakhanger Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_oakhanger.pdf",
+    "leveled_total": 44820000,
+    "plugs": {},
+    "printed_total": 44820000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Oakhanger Electric"
+ },
+ {
+  "id": "pkg_14",
+  "naive_cheapest": "Dunmere Controls",
+  "scenario": "guarantee",
+  "vendors": {
+   "Dunmere Controls": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_dunmere.pdf",
+    "leveled_total": 36780000,
+    "plugs": {},
+    "printed_total": 36780000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Ivybridge Power": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_ivybridge.pdf",
+    "leveled_total": 38620000,
+    "plugs": {},
+    "printed_total": 38620000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Northcote Drives": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_northcote.pdf",
+    "leveled_total": 40170000,
+    "plugs": {},
+    "printed_total": 40170000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Dunmere Controls"
+ },
+ {
+  "id": "pkg_15",
+  "naive_cheapest": "Northcote Drives",
+  "scenario": "alternate",
+  "vendors": {
+   "Kestrel Fold Systems": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_kestrel.pdf",
+    "leveled_total": 44800000,
+    "plugs": {},
+    "printed_total": 44800000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Larkmead Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_larkmead.pdf",
+    "leveled_total": 46030000,
+    "plugs": {},
+    "printed_total": 46030000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Northcote Drives": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_northcote.pdf",
+    "leveled_total": 40560000,
+    "plugs": {},
+    "printed_total": 40560000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Northcote Drives"
+ },
+ {
+  "id": "pkg_16",
+  "naive_cheapest": "Corvane Systems",
+  "scenario": "alternate",
+  "vendors": {
+   "Alderwick Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_alderwick.pdf",
+    "leveled_total": 49650000,
+    "plugs": {},
+    "printed_total": 49650000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Corvane Systems": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_corvane.pdf",
+    "leveled_total": 43810000,
+    "plugs": {},
+    "printed_total": 43810000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Dunmere Controls": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_dunmere.pdf",
+    "leveled_total": 50480000,
+    "plugs": {},
+    "printed_total": 50480000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Corvane Systems"
+ },
+ {
+  "id": "pkg_17",
+  "naive_cheapest": "Elmsford Switchgear",
+  "scenario": "usd",
+  "vendors": {
+   "Elmsford Switchgear": {
+    "comparable": false,
+    "currency": "USD",
+    "file": "bid_elmsford.pdf",
+    "leveled_total": null,
+    "plugs": {},
+    "printed_total": 49100,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Kestrel Fold Systems": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_kestrel.pdf",
+    "leveled_total": 45230000,
+    "plugs": {},
+    "printed_total": 45230000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Northcote Drives": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_northcote.pdf",
+    "leveled_total": 45300000,
+    "plugs": {},
+    "printed_total": 45300000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Kestrel Fold Systems"
+ },
+ {
+  "id": "pkg_18",
+  "naive_cheapest": "Juniper Quay Electric",
+  "scenario": "subtotal",
+  "vendors": {
+   "Juniper Quay Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_juniper.pdf",
+    "leveled_total": 47720000,
+    "plugs": {},
+    "printed_total": 47720000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Kestrel Fold Systems": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_kestrel.pdf",
+    "leveled_total": 49970000,
+    "plugs": {},
+    "printed_total": 49970000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Marlowe Fen Power": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_marlowe.pdf",
+    "leveled_total": 49390000,
+    "plugs": {},
+    "printed_total": 49390000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Juniper Quay Electric"
+ },
+ {
+  "id": "pkg_19",
+  "naive_cheapest": "Brightmoor Power",
+  "scenario": "gst",
+  "vendors": {
+   "Brightmoor Power": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_brightmoor.pdf",
+    "leveled_total": 42210000,
+    "plugs": {},
+    "printed_total": 42210000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Hollinwood Grid": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_hollinwood.pdf",
+    "leveled_total": 39850000,
+    "plugs": {},
+    "printed_total": 47020000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Juniper Quay Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_juniper.pdf",
+    "leveled_total": 43410000,
+    "plugs": {},
+    "printed_total": 43410000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Hollinwood Grid"
+ },
+ {
+  "id": "pkg_20",
+  "naive_cheapest": "Elmsford Switchgear",
+  "scenario": "gst",
+  "vendors": {
+   "Elmsford Switchgear": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_elmsford.pdf",
+    "leveled_total": 45720000,
+    "plugs": {},
+    "printed_total": 45720000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Garnet Ridge Electric": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_garnet.pdf",
+    "leveled_total": 44160000,
+    "plugs": {},
+    "printed_total": 52100000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   },
+   "Ivybridge Power": {
+    "comparable": true,
+    "currency": "INR",
+    "file": "bid_ivybridge.pdf",
+    "leveled_total": 45890000,
+    "plugs": {},
+    "printed_total": 45890000,
+    "treat": {
+     "commissioning": "included",
+     "fat": "included",
+     "freight": "included",
+     "spares": "included"
+    }
+   }
+  },
+  "winner": "Garnet Ridge Electric"
+ }
+]

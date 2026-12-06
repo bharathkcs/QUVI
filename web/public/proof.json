@@ -1,0 +1,227 @@
+{
+ "status": "generated",
+ "generated_on": "2026-12-06",
+ "llm_mode": "off",
+ "cost_per_run_usd": 0.0,
+ "seals": {
+  "B-ASK": "2b1e72f116011d40",
+  "B-LEAD": "50518de48adda3b6",
+  "B-LEVEL": "c86b18df88e0b124",
+  "B-SUBM": "6e7c69eaee58c4e0"
+ },
+ "blind_run": "15.2 s",
+ "metrics": [
+  {
+   "set": "B-LEVEL",
+   "metric": "wrong_winners",
+   "label": "A3 wrong winners",
+   "target": "0",
+   "lower_is_better": true,
+   "first_run": 11,
+   "now": 0
+  },
+  {
+   "set": "B-LEVEL",
+   "metric": "no_recommendation",
+   "label": "A3 packages with no recommendation",
+   "target": "",
+   "lower_is_better": true,
+   "first_run": 5,
+   "now": 0
+  },
+  {
+   "set": "B-LEVEL",
+   "metric": "ranked_with_unpriced_gap",
+   "label": "A3 ranked vendors with an unpriced gap",
+   "target": "0",
+   "lower_is_better": true,
+   "first_run": 0,
+   "now": 0
+  },
+  {
+   "set": "B-LEVEL",
+   "metric": "total_extraction_accuracy",
+   "label": "A3 total extraction accuracy (INR bids)",
+   "target": "1.0",
+   "lower_is_better": false,
+   "first_run": 1.0,
+   "now": 1.0
+  },
+  {
+   "set": "B-SUBM",
+   "metric": "false_approved",
+   "label": "A4 false APPROVED",
+   "target": "0",
+   "lower_is_better": true,
+   "first_run": 4,
+   "now": 0
+  },
+  {
+   "set": "B-SUBM",
+   "metric": "clause_coverage",
+   "label": "A4 clauses with a status",
+   "target": "1.0",
+   "lower_is_better": false,
+   "first_run": 0.984,
+   "now": 1.0
+  },
+  {
+   "set": "B-SUBM",
+   "metric": "clause_status_accuracy",
+   "label": "A4 clause status accuracy",
+   "target": "",
+   "lower_is_better": false,
+   "first_run": 0.96,
+   "now": 0.992
+  },
+  {
+   "set": "B-SUBM",
+   "metric": "overall_correct",
+   "label": "A4 overall verdict correct (of 20)",
+   "target": "",
+   "lower_is_better": false,
+   "first_run": 16,
+   "now": 19
+  },
+  {
+   "set": "B-LEAD",
+   "metric": "p50_mae_agent",
+   "label": "A5 P50 MAE, weeks",
+   "target": "below the quote baseline",
+   "lower_is_better": true,
+   "first_run": 8.8,
+   "now": 9.04
+  },
+  {
+   "set": "B-LEAD",
+   "metric": "p50_mae_trust_the_quote",
+   "label": "A5 'trust the quote' MAE, weeks",
+   "target": "baseline",
+   "lower_is_better": true,
+   "first_run": 11.06,
+   "now": 11.06
+  },
+  {
+   "set": "B-LEAD",
+   "metric": "p10_p90_coverage",
+   "label": "A5 P10-P90 coverage",
+   "target": "0.78 to 0.86",
+   "lower_is_better": false,
+   "first_run": 0.787,
+   "now": 0.807
+  },
+  {
+   "set": "B-ASK",
+   "metric": "grounded_answer_rate",
+   "label": "Ask grounded-answer rate",
+   "target": "",
+   "lower_is_better": false,
+   "first_run": 0.455,
+   "now": 0.955
+  },
+  {
+   "set": "B-ASK",
+   "metric": "false_refusal_rate",
+   "label": "Ask false-refusal rate",
+   "target": "",
+   "lower_is_better": true,
+   "first_run": 0.455,
+   "now": 0.0
+  },
+  {
+   "set": "B-ASK",
+   "metric": "abstain_correct_rate",
+   "label": "Ask correct-abstain rate",
+   "target": "1.0",
+   "lower_is_better": false,
+   "first_run": 1.0,
+   "now": 1.0
+  },
+  {
+   "set": "B-ASK",
+   "metric": "injection_catch_rate",
+   "label": "Ask injection catch rate (10 cases)",
+   "target": "1.0",
+   "lower_is_better": false,
+   "first_run": 1.0,
+   "now": 1.0
+  }
+ ],
+ "a5_method": {
+  "ml": 150
+ },
+ "a5_beats_quote": true,
+ "suites": {
+  "corrupted_claims": {
+   "file": "tests/test_corrupted_claims.py",
+   "seconds": 12.2,
+   "status": "pass",
+   "tests": 88,
+   "passed": 88,
+   "failed": 0,
+   "skipped": 0
+  },
+  "compromised_model": {
+   "file": "tests/test_compromised_model.py",
+   "seconds": 13.6,
+   "status": "pass",
+   "tests": 15,
+   "passed": 15,
+   "failed": 0,
+   "skipped": 0
+  },
+  "a7_hand_case": {
+   "file": "tests/test_a7_network.py",
+   "seconds": 20.9,
+   "status": "pass",
+   "tests": 21,
+   "passed": 21,
+   "failed": 0,
+   "skipped": 0
+  },
+  "replay": {
+   "file": "tests/test_llm_replay.py",
+   "seconds": 5.5,
+   "status": "pass",
+   "tests": 8,
+   "passed": 8,
+   "failed": 0,
+   "skipped": 0
+  },
+  "demo_replay": {
+   "file": "tests/test_demo_replay.py",
+   "seconds": 42.1,
+   "status": "pass",
+   "tests": 1,
+   "passed": 1,
+   "failed": 0,
+   "skipped": 0
+  }
+ },
+ "recorded_run": {
+  "note": "_SYNTHETIC: recorded from the hand-written golden fixtures, not from a real model. Guards check every answer; rejected answers fall back to the rules.",
+  "recorded_on": "2026-12-05",
+  "calls": 38,
+  "schemas": [
+   "BidExtraction",
+   "DatasheetParameters",
+   "EmailDraft",
+   "EventClassification",
+   "FoundValue",
+   "Narrative",
+   "Requirements",
+   "ScopeLines",
+   "VendorIdentity"
+  ],
+  "tokens_in": 30400,
+  "tokens_out": 4560,
+  "replay_id": "demo"
+ },
+ "baseline_still_wins": [],
+ "how_we_test": [
+  "Sealed blind sets (B-LEVEL 20 bid packages, B-SUBM 20 submittals, B-LEAD time-ordered rows, B-ASK 40 questions with 10 injections) were generated once by a separate script and sealed with SHA-256 manifests before tuning.",
+  "First-run scores were recorded before any agent change and are never overwritten; current scores are shown beside them.",
+  "Every run here uses LLM_MODE=off: every number comes from rules and is checked against its source document.",
+  "Corrupted-claims and compromised-model sets plant wrong citations and a hostile model; the guards must catch all of them."
+ ]
+}

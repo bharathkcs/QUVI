@@ -1,0 +1,35 @@
+{
+  "task": "calibrate A3 confidence to P(correct)",
+  "algorithm": "constant",
+  "metrics": {
+    "n": 143,
+    "accuracy": 1.0,
+    "mean_raw_confidence": 0.8254447552447552,
+    "ece_raw": 0.17455524475524478,
+    "ece_calibrated": 0.0
+  },
+  "gates": {
+    "ECE <= 0.08": true
+  },
+  "passed_gate": true,
+  "data_hash": null,
+  "features": [
+    "raw_confidence"
+  ],
+  "baseline": "uncalibrated raw confidence",
+  "limitations": "Every evaluation case was correct; the calibrator returns 1.00. This says nothing about harder real inputs.",
+  "name": "calibrator_A3",
+  "version": "1.0.0",
+  "trained_at": "2026-12-05T15:51:28+00:00",
+  "library_versions": {
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.3",
+    "lightgbm": "4.7.0"
+  },
+  "seed": 42,
+  "artifact_key": "calibrator_A3/1.0.0/model.json",
+  "artifact_sha256": "9dd33189b6a9d46e9287e8d2a327f7ffce2d055974e9f509e88813e836e36dd8",
+  "manifest_sha256": "f410d575f5cbc645e6d11e92ccec9474b6e0e60663033b2a332f8084c3ddd037",
+  "gate_enforced": true,
+  "active": true
+}

@@ -1,0 +1,16 @@
+{"version": "1.1",
+ "variables": {"question": "Why is Vendor C recommended over Vendor A?", "summary": "", "turns": []},
+ "sources": [
+   {"id": "S1", "text": "Recommended vendor: Vendor C Power Systems (synthetic) at INR 4.00 Cr. Reason: Lowest leveled price; watch 30-day validity and price-variation clause.", "file": "decision record A3_bid_leveling"},
+   {"id": "S2", "text": "Vendor A Switchgear Pvt Ltd (synthetic) quoted price INR 4,20,00,000. Adders: no excluded items. Leveled total price including freight, testing and all excluded items: INR 4,20,00,000 (INR 4.20 Cr).", "file": "decision record A3_bid_leveling"},
+   {"id": "S3", "text": "Price valid for 30 days from date of quotation.", "file": "bid_vendor_C.pdf", "page": 2, "lines": "3-3"}],
+ "response": {"answer": "Vendor C is recommended because it has the lowest leveled price, INR 4.00 Cr [S1], against INR 4.20 Cr for Vendor A [S2].",
+   "claims": [
+     {"text": "Vendor C is recommended at INR 4.00 Cr because it has the lowest leveled price.", "source_ids": ["S1"], "quote": "Reason: Lowest leveled price", "section": "answer"},
+     {"text": "Vendor A's leveled total is INR 4.20 Cr.", "source_ids": ["S2"], "quote": "Leveled total price including freight, testing and all excluded items: INR 4,20,00,000", "section": "why"},
+     {"text": "Vendor C | INR 4.00 Cr | 30 days", "source_ids": ["S1", "S3"], "quote": "Price valid for 30 days from date of quotation.", "section": "table"},
+     {"text": "Vendor C's price is valid for only 30 days.", "source_ids": ["S3"], "quote": "Price valid for 30 days from date of quotation.", "section": "risk"},
+     {"text": "Ask Vendor C to extend its price validity of 30 days before a decision.", "source_ids": ["S3"], "quote": "Price valid for 30 days from date of quotation.", "section": "next"}],
+   "abstain": false, "abstain_reason": null, "table_headers": ["Vendor", "Leveled total", "Price validity"],
+   "follow_ups": ["Why is Vendor B not comparable?", "What are the risks in Vendor A's bid?", "What is the award readiness status?"]},
+ "expect": {"abstain": false, "claims[3].section": "risk"}}

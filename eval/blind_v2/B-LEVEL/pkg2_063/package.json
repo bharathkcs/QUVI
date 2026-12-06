@@ -1,0 +1,16 @@
+{
+ "_SYNTHETIC": true,
+ "category": "UPS system",
+ "critical_path": true,
+ "currency": "INR",
+ "float_weeks": 13,
+ "fx_rates": {
+  "EUR": {
+   "as_of": "2026-11-28",
+   "rate": 90.4,
+   "source": "_SYNTHETIC fixed rate (blind set v2)"
+  }
+ },
+ "package_code": "PKG2-063",
+ "tax_basis": "ex_tax"
+}

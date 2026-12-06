@@ -1,0 +1,75 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+data/storage/
+data/outbox/
+data/admin_url.txt
+data/geoip/
+.env
+web/node_modules/
+web/.next/
+web/next-env.d.ts
+tools/node_modules/
+backend/.venv/
+.venv/
+.hypothesis/
+backend/.hypothesis/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+web/out/
+*.tsbuildinfo
+*.sqlite
+*.sqlite-*
+*.db-*
+data/checkpoints/
+
+# R-01: local databases, caches and build output never belong in the repo
+pdesk.db*
+*.sqlite*
+data/*.db
+# W7: pickled models are never loaded or stored (app/ml/artifact_store.py writes JSON + LightGBM text with a
+# SHA-256 manifest instead; those files are safe to commit and keep a clean checkout runnable)
+*.pkl
+*.pickle
+*.joblib
+**/node_modules/
+web/out/
+.env
+.env.*
+!.env.example
+
+# local tooling
+.mypy_cache/
+web/test-results/
+web/playwright-report/
+backend/x.png
+
+# W7: hygiene (caches, coverage, runtime logs, editor/OS files)
+.next/
+.coverage.*
+coverage.xml
+.tox/
+.nox/
+*.egg-info/
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+
+# Internal working notes: kept on this machine, never pushed (handoff notes, plans, AI-assistant files, raw reports)
+CLAUDE.md
+AGENTS.md
+HANDOFF.md
+.claude/
+docs/MASTER_PLAN_*.md
+docs/IMPROVEMENT_PLAN.md
+docs/IMPROVEMENT_LOG.md
+docs/TRACEABILITY.md
+docs/demo/
+docs/specification/
+reports/*
+!reports/calibration.md
+web/test-results/

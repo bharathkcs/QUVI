@@ -1,0 +1,2764 @@
+{
+ "_SYNTHETIC": true,
+ "generator": "scripts/make_blind_v3.py",
+ "items": [
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Conductor cross-section",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Overall diameter",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Continuous current rating, buried",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Short-circuit rating (1 s)",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "11 kV power cable",
+   "id": "sub3_01",
+   "item_code": "ITEM3-01",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "numeric_deviation",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Conductor cross-section",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Continuous current rating, buried",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Overall diameter",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Nominal insulation thickness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "11 kV power cable",
+   "id": "sub3_02",
+   "item_code": "ITEM3-02",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "numeric_deviation",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Overall diameter",
+     "status": "MISSING"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Short-circuit rating (1 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Nominal insulation thickness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Continuous current rating, buried",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "11 kV power cable",
+   "id": "sub3_03",
+   "item_code": "ITEM3-03",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "value_missing",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Overall diameter",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Nominal insulation thickness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Short-circuit rating (1 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Conductor cross-section",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "MISSING"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "11 kV power cable",
+   "id": "sub3_04",
+   "item_code": "ITEM3-04",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "standard_blanket",
+   "style": "dots"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Overall diameter",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Short-circuit rating (1 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Nominal insulation thickness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Conductor cross-section",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "MISSING"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "11 kV power cable",
+   "id": "sub3_05",
+   "item_code": "ITEM3-05",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "witness_silent",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Efficiency at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Overload capacity (60 s)",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Variable frequency drive",
+   "id": "sub3_06",
+   "item_code": "ITEM3-06",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "numeric_deviation",
+   "style": "fr"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Airflow",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": false,
+     "parameter": "Power consumption at full load",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Supply air temperature",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Sound pressure level at 2 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Precision air conditioner",
+   "id": "sub3_07",
+   "item_code": "ITEM3-07",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "optional_deviation",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Power consumption at full load",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Sound pressure level at 2 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Supply air temperature",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Total cooling capacity",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Precision air conditioner",
+   "id": "sub3_08",
+   "item_code": "ITEM3-08",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "max_limit_exceeded",
+   "style": "dots"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Input current THD",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Overload capacity (60 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Variable frequency drive",
+   "id": "sub3_09",
+   "item_code": "ITEM3-09",
+   "ocr_required": true,
+   "overall": "APPROVED",
+   "scenario": "scanned",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Input current THD",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Efficiency at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Variable frequency drive",
+   "id": "sub3_10",
+   "item_code": "ITEM3-10",
+   "ocr_required": true,
+   "overall": "APPROVED",
+   "scenario": "scanned",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Nominal insulation thickness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Overall diameter",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Continuous current rating, buried",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Conductor cross-section",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "MISSING"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "11 kV power cable",
+   "id": "sub3_11",
+   "item_code": "ITEM3-11",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "standard_blanket",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Power consumption at full load",
+     "status": "MISSING"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Sound pressure level at 2 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Airflow",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Supply air temperature",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Precision air conditioner",
+   "id": "sub3_12",
+   "item_code": "ITEM3-12",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "to_follow",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Upper MPPT voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Maximum efficiency",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Rated AC power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Total harmonic distortion",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Solar string inverter",
+   "id": "sub3_13",
+   "item_code": "ITEM3-13",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "standard_older",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Continuous current rating, buried",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Conductor cross-section",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Nominal insulation thickness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Short-circuit rating (1 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "11 kV power cable",
+   "id": "sub3_14",
+   "item_code": "ITEM3-14",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "numeric_deviation",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Rated head",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Motor power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Efficiency at duty point",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Rated flow",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Centrifugal fire pump",
+   "id": "sub3_15",
+   "item_code": "ITEM3-15",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "qualifier_label",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Input current THD",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Overload capacity (60 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Variable frequency drive",
+   "id": "sub3_16",
+   "item_code": "ITEM3-16",
+   "ocr_required": true,
+   "overall": "APPROVED",
+   "scenario": "scanned",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Efficiency at duty point",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Rated head",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Motor power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "MISSING"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Centrifugal fire pump",
+   "id": "sub3_17",
+   "item_code": "ITEM3-17",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "witness_silent",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Rated AC power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Maximum efficiency",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Total harmonic distortion",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Upper MPPT voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "MISSING"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Solar string inverter",
+   "id": "sub3_18",
+   "item_code": "ITEM3-18",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "standard_blanket",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Short-circuit rating (1 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Conductor cross-section",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Overall diameter",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Nominal insulation thickness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "MISSING"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "11 kV power cable",
+   "id": "sub3_19",
+   "item_code": "ITEM3-19",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "standard_silent",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Input current THD",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Efficiency at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Overload capacity (60 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "MISSING"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Variable frequency drive",
+   "id": "sub3_20",
+   "item_code": "ITEM3-20",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "witness_silent",
+   "style": "fr"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Supply air temperature",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Sound pressure level at 2 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Power consumption at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Total cooling capacity",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Precision air conditioner",
+   "id": "sub3_21",
+   "item_code": "ITEM3-21",
+   "ocr_required": true,
+   "overall": "APPROVED",
+   "scenario": "scanned",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Short-circuit rating (1 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": false,
+     "parameter": "Conductor cross-section",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Nominal insulation thickness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Overall diameter",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "11 kV power cable",
+   "id": "sub3_22",
+   "item_code": "ITEM3-22",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "optional_deviation",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Efficiency at duty point",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Rated flow",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Rated head",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Motor power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Centrifugal fire pump",
+   "id": "sub3_23",
+   "item_code": "ITEM3-23",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "numeric_deviation",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Upper MPPT voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Total harmonic distortion",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Operating ambient temperature",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Rated AC power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "MISSING"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Solar string inverter",
+   "id": "sub3_24",
+   "item_code": "ITEM3-24",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "standard_blanket",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Supply air temperature",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Power consumption at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Total cooling capacity",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Airflow",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Precision air conditioner",
+   "id": "sub3_25",
+   "item_code": "ITEM3-25",
+   "ocr_required": true,
+   "overall": "APPROVED",
+   "scenario": "scanned",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Sound pressure level at 2 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Supply air temperature",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Total cooling capacity",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Power consumption at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Precision air conditioner",
+   "id": "sub3_26",
+   "item_code": "ITEM3-26",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "witness_refused",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Nominal insulation thickness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Overall diameter",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Short-circuit rating (1 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Conductor cross-section",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "11 kV power cable",
+   "id": "sub3_27",
+   "item_code": "ITEM3-27",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "max_limit_exceeded",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Maximum efficiency",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Upper MPPT voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Rated AC power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Total harmonic distortion",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Solar string inverter",
+   "id": "sub3_28",
+   "item_code": "ITEM3-28",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Overload capacity (60 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Efficiency at full load",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Input current THD",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Variable frequency drive",
+   "id": "sub3_29",
+   "item_code": "ITEM3-29",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "qualifier_label",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Continuous current rating, buried",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Short-circuit rating (1 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Overall diameter",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Conductor cross-section",
+     "status": "MISSING"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "11 kV power cable",
+   "id": "sub3_30",
+   "item_code": "ITEM3-30",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "to_follow",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Rated flow",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Rated head",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Efficiency at duty point",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Motor power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Centrifugal fire pump",
+   "id": "sub3_31",
+   "item_code": "ITEM3-31",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "qualifier_label",
+   "style": "de"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Conductor cross-section",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Short-circuit rating (1 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Nominal insulation thickness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Continuous current rating, buried",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "MISSING"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "11 kV power cable",
+   "id": "sub3_32",
+   "item_code": "ITEM3-32",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "witness_silent",
+   "style": "fr"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Supply air temperature",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Total cooling capacity",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Power consumption at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Sound pressure level at 2 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Precision air conditioner",
+   "id": "sub3_33",
+   "item_code": "ITEM3-33",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Rated flow",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Rated head",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Efficiency at duty point",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Motor power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Centrifugal fire pump",
+   "id": "sub3_34",
+   "item_code": "ITEM3-34",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Overload capacity (60 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Input current THD",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Variable frequency drive",
+   "id": "sub3_35",
+   "item_code": "ITEM3-35",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "standard_older",
+   "style": "dots"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Upper MPPT voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Operating ambient temperature",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Total harmonic distortion",
+     "status": "MISSING"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Rated AC power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Solar string inverter",
+   "id": "sub3_36",
+   "item_code": "ITEM3-36",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "value_missing",
+   "style": "dots"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Power consumption at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Sound pressure level at 2 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Total cooling capacity",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Airflow",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Precision air conditioner",
+   "id": "sub3_37",
+   "item_code": "ITEM3-37",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Efficiency at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Overload capacity (60 s)",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Variable frequency drive",
+   "id": "sub3_38",
+   "item_code": "ITEM3-38",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "numeric_deviation",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Overall diameter",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Short-circuit rating (1 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Continuous current rating, buried",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Conductor cross-section",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "11 kV power cable",
+   "id": "sub3_39",
+   "item_code": "ITEM3-39",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "standard_older",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Airflow",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Supply air temperature",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Sound pressure level at 2 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Total cooling capacity",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Precision air conditioner",
+   "id": "sub3_40",
+   "item_code": "ITEM3-40",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "rotated"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": false,
+     "parameter": "Input current THD",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Efficiency at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Overload capacity (60 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Variable frequency drive",
+   "id": "sub3_41",
+   "item_code": "ITEM3-41",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "optional_deviation",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Power consumption at full load",
+     "status": "MISSING"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Total cooling capacity",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Airflow",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Supply air temperature",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Precision air conditioner",
+   "id": "sub3_42",
+   "item_code": "ITEM3-42",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "value_missing",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Operating ambient temperature",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Maximum efficiency",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Total harmonic distortion",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Rated AC power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Solar string inverter",
+   "id": "sub3_43",
+   "item_code": "ITEM3-43",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "max_limit_exceeded",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Overload capacity (60 s)",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Input current THD",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Efficiency at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Variable frequency drive",
+   "id": "sub3_44",
+   "item_code": "ITEM3-44",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "qualifier_label",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Efficiency at full load",
+     "status": "MISSING"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Overload capacity (60 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Variable frequency drive",
+   "id": "sub3_45",
+   "item_code": "ITEM3-45",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "value_missing",
+   "style": "dots"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Upper MPPT voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Operating ambient temperature",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Maximum efficiency",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Total harmonic distortion",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "MISSING"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Solar string inverter",
+   "id": "sub3_46",
+   "item_code": "ITEM3-46",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "standard_silent",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Motor power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Rated flow",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Rated head",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Efficiency at duty point",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Centrifugal fire pump",
+   "id": "sub3_47",
+   "item_code": "ITEM3-47",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "qualifier_label",
+   "style": "dots"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Nominal insulation thickness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Short-circuit rating (1 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Conductor cross-section",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Overall diameter",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "11 kV power cable",
+   "id": "sub3_48",
+   "item_code": "ITEM3-48",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "de"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Rated AC power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Operating ambient temperature",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Upper MPPT voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Maximum efficiency",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Solar string inverter",
+   "id": "sub3_49",
+   "item_code": "ITEM3-49",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "witness_refused",
+   "style": "de"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Nominal insulation thickness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Conductor cross-section",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Continuous current rating, buried",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Overall diameter",
+     "status": "MISSING"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "11 kV power cable",
+   "id": "sub3_50",
+   "item_code": "ITEM3-50",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "to_follow",
+   "style": "de"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Operating ambient temperature",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Maximum efficiency",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Upper MPPT voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Total harmonic distortion",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Solar string inverter",
+   "id": "sub3_51",
+   "item_code": "ITEM3-51",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "3.1",
+     "mandatory": true,
+     "parameter": "Noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.2",
+     "mandatory": true,
+     "parameter": "Efficiency at duty point",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.3",
+     "mandatory": true,
+     "parameter": "Motor power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "3.4",
+     "mandatory": true,
+     "parameter": "Rated flow",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.1",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.2",
+     "mandatory": true,
+     "parameter": "witness",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "4.3",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Centrifugal fire pump",
+   "id": "sub3_52",
+   "item_code": "ITEM3-52",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "plain"
+  }
+ ],
+ "policy": "- Numeric clause: COMPLIES when the offered value meets the limit after unit conversion (equal complies); DEVIATES when it does   not; MISSING when absent or \"to follow\"/\"TBA\"; NEEDS_REVIEW when the datasheet gives the parameter only under a label that   differs by a qualifier changing its meaning (peak vs rated, 0.5 s vs 1 s, in air vs in ground, ...). - Standard clause (compliance with a named standard, certificate required): COMPLIES only when the datasheet names that   standard; DEVIATES when it names a different or superseded one; MISSING when the datasheet is silent, gives only a blanket   \"conforms to applicable standards\", or says the certificate is \"to follow\" (an unverifiable claim is never a pass). - Witness / test clause (purchaser witnesses a test; a test is performed at a stated value): COMPLIES only when the datasheet   accepts the witnessing or states the required test value; DEVIATES when it refuses or states a lower value; MISSING when silent. - Overall: any mandatory DEVIATES/MISSING -> REVISE_AND_RESUBMIT; else anything not COMPLIES (NEEDS_REVIEW, or a deviation on a   \"preferably\" clause) -> APPROVED_AS_NOTED; APPROVED only if every clause complies.",
+ "seed": "holdout-v3-20261206"
+}

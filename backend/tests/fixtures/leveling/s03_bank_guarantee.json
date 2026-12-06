@@ -1,0 +1,8 @@
+{"_SYNTHETIC": true,
+ "scenario": "3: the largest number is a bank guarantee of INR 10 Cr; the total comes from the Grand Total line",
+ "bids": {
+  "A": ["Freight to site is included in our price.", "Site testing and commissioning is included in our price.",
+        "FAT is included in our price.", "Spares are included in our price.",
+        "A performance bank guarantee of INR 10,00,00,000 will be furnished.", "Grand Total: INR 4,00,00,000"],
+  "B": ["Freight to site is included in our price.", "Site testing and commissioning is included in our price.",
+        "FAT is included in our price.", "Spares are included in our price.", "Grand Total: INR 4,20,00,000"]}}

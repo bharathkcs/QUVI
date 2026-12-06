@@ -1,0 +1,333 @@
+{
+  "task": "delivery range (P50 of log(actual/quote) + split-conformal P10/P90), time-ordered split",
+  "data_hash": "8b63fae1683f53f4",
+  "features": [
+    "category",
+    "rating_class",
+    "manufacturer_region",
+    "customization",
+    "order_quarter",
+    "quantity",
+    "market_tightness_index",
+    "tariff_exposure",
+    "expedite_requested",
+    "vendor_on_time_rate",
+    "vendor_quoted_weeks"
+  ],
+  "baseline": "trust the vendor quote",
+  "algorithm": "LightGBM quantile regression (alpha 0.5) + split-conformal residual interval",
+  "split": "time_ordered",
+  "split_detail": {
+    "train_quarters": "2023Q1..2025Q2",
+    "calib_quarters": "2025Q3..2026Q1",
+    "test_quarters": "2026Q2..2026Q3",
+    "n_train": 1008,
+    "n_calib": 308,
+    "n_test": 184
+  },
+  "hyperparameters": {
+    "num_leaves": 7,
+    "learning_rate": 0.03,
+    "n_estimators": 200,
+    "min_child_samples": 40
+  },
+  "metrics": {
+    "mae_weeks": 9.334704119080719,
+    "coverage_p10_p90": 0.8260869565217391,
+    "p50_within_20pct": 0.8206521739130435,
+    "median_bias": -0.015604284017857982,
+    "coverage_full_features": 0.8315217391304348,
+    "mae_quote_weeks": 10.22445652173913,
+    "quote_within_20pct": 0.782608695652174,
+    "quote_median_bias": -0.06707480539484009,
+    "n_test": 184,
+    "baseline_shift_mae_weeks": 9.367080608775941,
+    "baseline_shift_coverage_p10_p90": 0.7989130434782609
+  },
+  "gates": {
+    "P50 MAE beats vendor quote (time-ordered test)": true,
+    "P10-P90 coverage in [0.78,0.86] (time-ordered test)": true
+  },
+  "passed_gate": true,
+  "qhat": 0.0,
+  "conformal": {
+    "coverage_target": 0.8,
+    "lo": -0.17931120018289748,
+    "hi": 0.21341055803886622,
+    "nominal_level": 0.815607748906531,
+    "backtest_forward_coverage": [
+      0.7807486631016043,
+      0.748898678414097,
+      0.8235294117647058
+    ],
+    "group_bands": {
+      "Busway": [
+        -0.23792139209442234,
+        0.22139681797560423
+      ],
+      "Chiller": [
+        -0.17279322361814936,
+        0.29896001123862864
+      ],
+      "Diesel generator": [
+        -0.18742421329976516,
+        0.1861868936012329
+      ],
+      "GSU transformer": [
+        -0.1727072660511013,
+        0.2411588610901642
+      ],
+      "HV circuit breaker": [
+        -0.18773439120003255,
+        0.25737682611290613
+      ],
+      "LV switchboard": [
+        -0.2131355046466365,
+        0.1954504102703044
+      ],
+      "MV cable": [
+        -0.18631202791735046,
+        0.22836358620757763
+      ],
+      "MV switchgear": [
+        -0.1811676732859776,
+        0.22308560323727303
+      ],
+      "Pad-mount transformer": [
+        -0.22407804740814075,
+        0.21866256361446174
+      ],
+      "Power transformer": [
+        -0.15776773511690018,
+        0.25808932724698286
+      ],
+      "UPS": [
+        -0.14706793384965078,
+        0.24129968777252328
+      ]
+    },
+    "n_calib": 308,
+    "method": "split conformal on log(actual/quote) residuals of the P50 model on the serving view (defaults for features the quote lacks), per-category bands, small groups widened, finite-sample ranks"
+  },
+  "baseline_shift": {
+    "category_log_means": {
+      "Busway": 0.08963211018970582,
+      "Chiller": 0.06267832737073746,
+      "Diesel generator": 0.07081665896350268,
+      "GSU transformer": 0.06795799112394912,
+      "HV circuit breaker": 0.046709322679920784,
+      "LV switchboard": 0.07338086015293974,
+      "MV cable": 0.06260397608633332,
+      "MV switchgear": 0.07606810319964713,
+      "Pad-mount transformer": 0.07633949960945223,
+      "Power transformer": 0.06543489574155698,
+      "UPS": 0.05471630697875681
+    },
+    "pooled_log_mean": 0.06810531426284315,
+    "lo": -0.20496667208409153,
+    "hi": 0.18357931354053966,
+    "metrics": {
+      "mae_weeks": 9.367080608775941,
+      "coverage_p10_p90": 0.7989130434782609,
+      "p50_within_20pct": 0.7880434782608695,
+      "median_bias": 0.005978376416439375
+    },
+    "passed_coverage": true
+  },
+  "quote_band": {
+    "pooled": [
+      -0.13415001312058886,
+      0.25335732991070625
+    ],
+    "by_category": {
+      "Busway": [
+        -0.17589066646366416,
+        0.278125685731563
+      ],
+      "Chiller": [
+        -0.14518200984449783,
+        0.460688398871359
+      ],
+      "Diesel generator": [
+        -0.13415001312058886,
+        0.2195784851497136
+      ],
+      "GSU transformer": [
+        -0.15276275455241028,
+        0.2549084517010353
+      ],
+      "HV circuit breaker": [
+        -0.14987922999830403,
+        0.29348436500796404
+      ],
+      "LV switchboard": [
+        -0.18658595558041205,
+        0.23262229526875366
+      ],
+      "MV cable": [
+        -0.15110653744603003,
+        0.2740019685477008
+      ],
+      "MV switchgear": [
+        -0.1490959091656342,
+        0.282785556993127
+      ],
+      "Pad-mount transformer": [
+        -0.19796433386440832,
+        0.3021988340534529
+      ],
+      "Power transformer": [
+        -0.14223229201010756,
+        0.39089039665627656
+      ],
+      "UPS": [
+        -0.05623971832287619,
+        0.30048634469776864
+      ]
+    }
+  },
+  "per_category": {
+    "Busway": {
+      "n": 18,
+      "model_mae": 1.876801917073139,
+      "quote_mae": 2.4111111111111105,
+      "shift_mae": 1.9042219494994543,
+      "model_coverage": 0.9444444444444444,
+      "shift_coverage": 0.8333333333333334
+    },
+    "Chiller": {
+      "n": 13,
+      "model_mae": 3.3580337058953025,
+      "quote_mae": 3.515384615384615,
+      "shift_mae": 3.8083651735126742,
+      "model_coverage": 0.8461538461538461,
+      "shift_coverage": 0.8461538461538461
+    },
+    "Diesel generator": {
+      "n": 18,
+      "model_mae": 7.220910804230221,
+      "quote_mae": 8.183333333333334,
+      "shift_mae": 7.344967272102123,
+      "model_coverage": 0.7777777777777778,
+      "shift_coverage": 0.7777777777777778
+    },
+    "GSU transformer": {
+      "n": 16,
+      "model_mae": 23.230211331995868,
+      "quote_mae": 23.59375,
+      "shift_mae": 22.144313597981274,
+      "model_coverage": 0.8125,
+      "shift_coverage": 0.8125
+    },
+    "HV circuit breaker": {
+      "n": 18,
+      "model_mae": 19.386069012768587,
+      "quote_mae": 21.255555555555556,
+      "shift_mae": 21.244760012837045,
+      "model_coverage": 0.8888888888888888,
+      "shift_coverage": 0.8333333333333334
+    },
+    "LV switchboard": {
+      "n": 12,
+      "model_mae": 2.482289631501604,
+      "quote_mae": 3.4416666666666664,
+      "shift_mae": 2.460795479659715,
+      "model_coverage": 1.0,
+      "shift_coverage": 1.0
+    },
+    "MV cable": {
+      "n": 14,
+      "model_mae": 3.7782529296565777,
+      "quote_mae": 4.107142857142858,
+      "shift_mae": 4.227214287594532,
+      "model_coverage": 0.7857142857142857,
+      "shift_coverage": 0.7857142857142857
+    },
+    "MV switchgear": {
+      "n": 28,
+      "model_mae": 12.582508789044905,
+      "quote_mae": 13.921428571428576,
+      "shift_mae": 12.407212097532875,
+      "model_coverage": 0.7857142857142857,
+      "shift_coverage": 0.75
+    },
+    "Pad-mount transformer": {
+      "n": 17,
+      "model_mae": 7.058570090273564,
+      "quote_mae": 8.270588235294115,
+      "shift_mae": 7.136008191577499,
+      "model_coverage": 0.8235294117647058,
+      "shift_coverage": 0.7647058823529411
+    },
+    "Power transformer": {
+      "n": 10,
+      "model_mae": 15.551183329718274,
+      "quote_mae": 16.599999999999998,
+      "shift_mae": 13.325554696266959,
+      "model_coverage": 0.9,
+      "shift_coverage": 0.8
+    },
+    "UPS": {
+      "n": 20,
+      "model_mae": 3.9519439845341098,
+      "quote_mae": 4.479999999999999,
+      "shift_mae": 4.007690511943265,
+      "model_coverage": 0.65,
+      "shift_coverage": 0.7
+    }
+  },
+  "feature_medians": {
+    "quantity": 2.0,
+    "market_tightness_index": 1.005,
+    "tariff_exposure": 0.0,
+    "expedite_requested": 0.0,
+    "vendor_on_time_rate": 0.761
+  },
+  "category_counts": {
+    "MV switchgear": 178,
+    "HV circuit breaker": 102,
+    "Power transformer": 99,
+    "Diesel generator": 93,
+    "LV switchboard": 91,
+    "Chiller": 78,
+    "GSU transformer": 77,
+    "Pad-mount transformer": 75,
+    "MV cable": 74,
+    "UPS": 72,
+    "Busway": 69
+  },
+  "drivers": "SHAP values (pred_contrib) on the P50 model",
+  "limitations": "Synthetic history; quarters only (no order dates). Trained on the oldest quarters, so it has seen less data than 2.0.0. Seasonal rules (A5-06) are added by the agent after the model and are not part of these metrics. Versions 1.0.0 and 2.0.0 are kept and can be made current again.",
+  "blind_acceptance": {
+    "B-LEAD_v1": {
+      "p50_mae": 9.04,
+      "quote_mae": 11.06,
+      "coverage": 0.807
+    },
+    "B-LEAD_v2": {
+      "p50_mae": 7.71,
+      "quote_mae": 9.63,
+      "coverage": 0.787
+    },
+    "B-LEAD_v2_with_vendor_history": {
+      "p50_mae": 7.38,
+      "quote_mae": 9.63,
+      "coverage": 0.777
+    },
+    "note": "scored once after calibration was fixed on dev data; not tuned to blind rows"
+  },
+  "name": "lead_time",
+  "version": "3.0.0",
+  "trained_at": "2026-12-05T15:20:37+00:00",
+  "library_versions": {
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.3",
+    "lightgbm": "4.7.0"
+  },
+  "seed": 42,
+  "artifact_key": "lead_time/3.0.0/model.json",
+  "artifact_sha256": "127d4dbcf3241a93a2f975001585070021a16129d1029c6fa75a8ae2123651b5",
+  "manifest_sha256": "bc9b193c6f127a7b3de875f7ae79867d7dd47fe8721b5c0ec24d9f69c425a02c",
+  "gate_enforced": true,
+  "active": true
+}

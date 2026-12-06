@@ -1,0 +1,14 @@
+# A3-04 FX table: INR per unit of foreign currency, dated.
+# _SYNTHETIC: these rates are invented for the demo; they are not market rates.
+# `apply_to_bids: false` means the table is NOT used to convert real bids: a foreign-currency bid stays
+# blocked (CURRENCY_MISMATCH) until an estimator confirms the rate basis named in the RFQ and sets it to true.
+# Tests and callers can pass an explicit table to the agent (`fx_rates=`). A bid that mixes currencies is
+# never converted.
+_SYNTHETIC: true
+as_of: "2026-11-30"
+base: INR
+apply_to_bids: false
+rates:
+  USD: {rate: 84.0, as_of: "2026-11-30", source: "synthetic demo rate (_SYNTHETIC)"}
+  EUR: {rate: 91.0, as_of: "2026-11-30", source: "synthetic demo rate (_SYNTHETIC)"}
+  GBP: {rate: 106.0, as_of: "2026-11-30", source: "synthetic demo rate (_SYNTHETIC)"}

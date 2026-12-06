@@ -1,0 +1,18 @@
+{
+ "note": "_SYNTHETIC: recorded from the hand-written golden fixtures, not from a real model. Guards check every answer; rejected answers fall back to the rules.",
+ "recorded_on": "2026-12-05",
+ "calls": 38,
+ "schemas": [
+  "BidExtraction",
+  "DatasheetParameters",
+  "EmailDraft",
+  "EventClassification",
+  "FoundValue",
+  "Narrative",
+  "Requirements",
+  "ScopeLines",
+  "VendorIdentity"
+ ],
+ "tokens_in": 30400,
+ "tokens_out": 4560
+}

@@ -1,0 +1,14 @@
+{
+  "files": {
+    "booster_0.txt": {
+      "bytes": 270876,
+      "sha256": "8ecf6c70eb96d085c7ac06a499587a53bbf6fcbd3e43f45592ce508541b6fee6"
+    },
+    "model.json": {
+      "bytes": 1528,
+      "sha256": "2b448d6003006a4e5829e37e94df771e2a1004e332df2f10d2265fb51f3b9f6b"
+    }
+  },
+  "format": "pdesk-model-artifact",
+  "format_version": 1
+}

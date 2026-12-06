@@ -1,0 +1,20 @@
+/* Operator console layout (served at /console). Tokens only. */
+@layer components {
+  .admin-shell { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 100vh; background: var(--bg); }
+  .admin-nav { background: var(--panel); border-right: 1px solid var(--line); padding: 16px 10px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .admin-brand { display: flex; align-items: center; gap: 10px; font-weight: 650; padding: 0 8px 14px; }
+  .admin-nav nav { display: grid; gap: 2px; }
+  .admin-nav nav a { padding: 7px 10px; border-radius: 6px; color: var(--ink-2); text-decoration: none; font-size: 13.5px; }
+  .admin-nav nav a:hover { background: var(--panel-3); }
+  .admin-nav nav a.active { background: var(--primary-soft); color: var(--primary-text); font-weight: 600; }
+  .admin-who { margin: 16px 8px; }
+  .admin-main { padding: 20px 24px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+  .admin-main h1 { margin: 0; }
+  .admin-main table { width: 100%; }
+  .admin-kpi-v { font-size: 26px; font-weight: 650; }
+  .admin-w160 { width: 160px; } .admin-w240 { width: 240px; }
+  .admin-pre { white-space: pre-wrap; }
+  .admin-msg { padding: 40px; }
+  .admin-name { max-width: 380px; display: grid; gap: 10px; }
+  @media (max-width: 800px) { .admin-shell { grid-template-columns: 1fr; } .admin-nav { position: static; height: auto; } }
+}

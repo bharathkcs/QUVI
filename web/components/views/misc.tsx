@@ -1,0 +1,183 @@
+"use client";
+import Link from "next/link";
+import { ReactNode, useMemo, useState } from "react";
+import { api, errorText, store } from "@/lib/api";
+import { Me, useApp, useLoad } from "@/lib/app";
+import { useHash } from "@/lib/hooks";
+import { ACCENTS, Appearance } from "@/lib/prefs";
+import { humanize } from "@/lib/humanize";
+import { Icon, IconName } from "../icons";
+import { Seg } from "../table";
+import { Chip, ErrorCard, PageHead, Panel, Skeleton } from "../ui";
+import { AccessSection } from "./access";
+import { PreferencesCard } from "./extra";
+import type { AiModels, Integrations, SettingsResponse } from "@/lib/models";
+
+// ------------------------------------------------------------------ alerts (components/alerts)
+export { AlertsView } from "../alerts/view";
+
+// ------------------------------------------------------------------ settings
+type Section = "profile" | "access" | "appearance" | "notifications" | "connections" | "ai" | "data";
+const SECTIONS: [Section, string, IconName, string][] = [
+  ["profile", "Profile", "users", "Name, language and theme"],
+  ["access", "Sign-in and access", "shield", "Password, PIN and who can open this project"],
+  ["appearance", "Appearance", "brush", "Colour, spacing, motion"],
+  ["notifications", "Notifications", "bell", "How and when we tell you"],
+  ["connections", "Connections", "link", "Email and SMS"],
+  ["ai", "AI & privacy", "shield", "What the AI may do"],
+  ["data", "Project data", "database", "Export or delete"],
+];
+
+function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return <div className="set-row"><div className="set-l"><b>{label}</b>{hint && <span>{hint}</span>}</div><div className="set-c">{children}</div></div>;
+}
+
+function ProfileSection({ st }: { st: SettingsResponse }) {
+  const { t, setMe, toast, lang, setLang } = useApp();
+  return (
+    <Panel icon="users" title={t("Profile")} sub={t("How you appear in decisions and the audit trail")}>
+      <form id="prof" className="set-form" onSubmit={async (e) => {
+        e.preventDefault(); const f = new FormData(e.currentTarget);
+        try { const m = await api<Me>("/me", { method: "PATCH", body: { name: f.get("name"), theme: f.get("theme"), language: f.get("language"), phone: f.get("phone") || null } });
+          setMe(m); if (m.language !== lang) await setLang(m.language); toast(t("Saved."), "ok"); } catch (er) { toast(errorText(er), "bad"); }
+      }}>
+        <Row label={t("Full name")} hint={t("Shown next to every decision you make")}><input name="name" defaultValue={st.profile.name} minLength={2} aria-label={t("Full name")} /></Row>
+        <Row label={t("Email")} hint={t("Used to sign in. It cannot be changed here.")}><input defaultValue={st.profile.email} disabled aria-label={t("Email")} /></Row>
+        <Row label={t("Mobile number")} hint={t("For urgent alerts by SMS or call")}>
+          <input name="phone" defaultValue={st.profile.phone || ""} placeholder="+91…" aria-label={t("Mobile number")} /></Row>
+        <Row label={t("Language")} hint={t("The language of menus and labels")}><select name="language" defaultValue={lang} aria-label={t("Language")}>
+          <option value="en">English</option><option value="ta">தமிழ் (Tamil)</option><option value="hi">हिन्दी (Hindi)</option></select>
+          <p className="small muted i18n-note" id="i18n-note">{t("Hindi and Tamil text is awaiting review by a native speaker.")}</p></Row>
+        <Row label={t("Theme")} hint={t("Light, dark, or follow your computer")}><select name="theme" defaultValue={st.profile.theme} aria-label={t("Theme")}>
+          <option value="system">{t("Same as my computer")}</option><option value="light">{t("Light")}</option><option value="dark">{t("Dark")}</option></select></Row>
+        <div className="set-actions"><button><Icon name="check" size={15} />{t("Save changes")}</button></div>
+      </form>
+    </Panel>);
+}
+
+function AppearanceSection() {
+  const { t, appearance, setAppearance } = useApp();
+  const set = (p: Partial<Appearance>) => setAppearance({ ...appearance, ...p });
+  return (
+    <Panel id="appearance" icon="brush" title={t("Appearance")} sub={t("Saved on this computer only. Changes apply straight away.")}>
+      <div className="set-form">
+        <Row label={t("Accent colour")} hint={t("The colour of buttons and highlights")}>
+          <div className="swatches" role="group" aria-label={t("Accent colour")}>{ACCENTS.map((a) => (
+            <button key={a.key} type="button" className="swatch" style={{ background: a.swatch }} aria-pressed={appearance.accent === a.key}
+              aria-label={a.label} title={a.label} onClick={() => set({ accent: a.key })}>{appearance.accent === a.key && <Icon name="check" size={16} />}</button>))}</div></Row>
+        <Row label={t("Spacing")} hint={t("Compact fits more rows on the screen")}>
+          <Seg label={t("Spacing")} value={appearance.density} onChange={(density) => set({ density })}
+            items={[{ key: "comfortable", label: t("Comfortable") }, { key: "compact", label: t("Compact") }]} /></Row>
+        <Row label={t("Animations")} hint={t("Turn off if movement on screen is distracting")}>
+          <Seg label={t("Animations")} value={appearance.motion} onChange={(motion) => set({ motion })} items={[{ key: "full", label: t("On") }, { key: "reduced", label: t("Off") }]} /></Row>
+      </div>
+    </Panel>);
+}
+
+function NotificationsSection() {
+  const { t, me, setMe, toast } = useApp();
+  const ch: string[] = me?.notify_channels || [];
+  const CH: [string, string, string][] = [["dashboard", "In the app", "The bell at the top of every page"],
+    ["email", "Email", "To your sign-in address"], ["sms", "SMS", "To your mobile number, for critical alerts"]];
+  return (
+    <>
+      <Panel icon="bell" title={t("How we tell you")} sub={t("Choose where alerts are sent")}>
+        <form id="channels" className="set-form" onSubmit={async (e) => {
+          e.preventDefault(); const f = new FormData(e.currentTarget);
+          try { setMe(await api("/me", { method: "PATCH", body: { notify_channels: f.getAll("ch") } })); toast(t("Saved."), "ok"); } catch (er) { toast(errorText(er), "bad"); }
+        }}>
+          {CH.map(([k, label, hint]) => <Row key={k} label={t(label)} hint={t(hint)}><label className="switch">
+            <input type="checkbox" name="ch" value={k} defaultChecked={ch.includes(k)} aria-label={t(label)} /><span /></label></Row>)}
+          <div className="set-actions"><button><Icon name="check" size={15} />{t("Save channels")}</button></div>
+        </form>
+      </Panel>
+      <Panel icon="filter" tone="info" title={t("When we tell you")} sub={t("Filter out minor alerts and set quiet hours")}><PreferencesCard /></Panel>
+    </>);
+}
+
+function ConnectionsSection({ ig }: { ig: Integrations }) {
+  const { t, toast } = useApp();
+  const rows: [string, string, boolean, string | null][] = [
+    ...Object.entries(ig.email || {}).map(([k, v]) => [`${humanize(k)} ${t("mailbox")}`, t("Reads bid emails sent to your purchase inbox"),
+      !!v.connected, k !== "imap" ? k : null] as [string, string, boolean, string | null]),
+    [t("Outgoing email"), t("Sends invitations and alerts"), !!ig.smtp_configured, null],
+    [t("SMS and phone calls"), t("Sends critical alerts to mobiles"), !!ig.twilio_configured, null]];
+  return (
+    <Panel icon="link" tone="info" title={t("Connections")} sub={t("Mailbox access is read-only. The app never sends from your mailbox.")}
+      extra={<button className="ghost sm" id="testalert"
+        onClick={async () => { try { await api("/integrations/test-alert", { method: "POST" }); toast(t("Test alert sent."), "ok"); } catch (e) { toast(errorText(e), "bad"); } }}>
+        <Icon name="bell" size={14} />{t("Send a test alert")}</button>}>
+      <div className="set-form">{rows.map(([label, hint, ok, oauth]) => (
+        <Row key={label} label={label} hint={hint}><span className="row nowrap u-gap-8">
+          <Chip label={ok ? t("Connected") : oauth ? t("Not connected") : t("Kept in outbox (not sent)")} cls={ok ? "ok" : "grey"} />
+          {!ok && oauth && <button className="ghost sm" data-oauth={oauth}
+            onClick={async () => { try { location.href = (await api<{ authorize_url: string }>(`/integrations/${oauth}/connect`)).authorize_url; } catch (e) { toast(errorText(e), "bad"); } }}>{t("Connect")}</button>}</span>
+            </Row>))}</div>
+    </Panel>);
+}
+
+function AiSection({ ai }: { ai?: AiModels }) {
+  const { t } = useApp();
+  const llm = !!ai?.llm_configured;
+  return (
+    <Panel icon="shield" tone="ok" title={t("AI & privacy")} sub={t("A summary. The full picture is on the AI governance page.")}
+      extra={<Link className="btn sm ghost" href="/governance/">{t("Open AI governance")}<Icon name="arrowRight" size={13} /></Link>}>
+      <div className="set-form">
+        <Row label={t("AI mode")} hint={llm ? t("An AI model reads documents and writes answers") : t("Fixed rules only. Nothing is sent to an AI provider.")}>
+          <Chip label={llm ? t("AI model on") : t("Rules only")} cls={llm ? "info" : "ok"} /></Row>
+        <Row label={t("Who decides")} hint={t("The AI recommends. Only a person can award, and their name is recorded.")}><Chip label={t("Always a person")} cls="ok" /></Row>
+        <Row label={t("Assistant permissions")} hint={t("The assistant can read and explain. It cannot change or delete anything.")}><Chip label={t("Read only")} cls="ok" /></Row>
+        <Row label={t("Monthly AI spending cap")} hint={t("At the cap the app switches to rules only")}><b>{ai?.budget_usd ? `USD ${ai.budget_usd}` : t("None")}</b></Row>
+      </div>
+    </Panel>);
+}
+
+function DataSection({ st }: { st: SettingsResponse }) {
+  const { t, project, feature, toast, reloadProjects, confirm } = useApp();
+  if (!project) return <Panel icon="database" tone="grey" title={t("Project data")}><p className="muted">{t("No project selected.")}</p></Panel>;
+  const delProject = async () => {
+    const ok = await confirm({ title: t("Delete this project?"), danger: true, confirmLabel: t("Delete project"),
+      body: <>{t("This removes")} <b>{project.name}</b> {t("and all its documents. This cannot be undone.")}</> });
+    if (!ok) return;
+    try { await api(`/projects/${project.id}`, { method: "DELETE" }); store.set("pd_project", ""); await reloadProjects(); location.href = "/"; // eslint-disable-line @next/next/no-location-assign-relative-destination -- full reload after delete; static export has no basePath
+ }
+    catch (e) { toast(errorText(e), "bad"); }
+  };
+  return (
+    <>
+      <Panel icon="database" tone="grey" title={t("Project data")} sub={project.name}>
+        <div className="set-form">
+          <Row label={t("Download everything")} hint={t("All documents, comparisons and decisions in one ZIP file")}>
+            {feature("project_export") ? <a className="btn ghost sm" href={`/api/v1/projects/${project.id}/export`}>
+              <Icon name="download" size={14} />{t("Export project")}</a> : <span className="muted">{t("Not available")}</span>}</Row>
+          <Row label={t("App version")}><span className="muted">{st.about.app_version}</span></Row>
+        </div>
+      </Panel>
+      <div className="card danger-zone"><div><b>{t("Delete this project")}</b><div className="small muted">{t("Removes the project, its documents and decisions. This cannot be undone.")}</div></div>
+        <button className="danger" id="delp" onClick={delProject}>{t("Delete project")}</button></div>
+    </>);
+}
+
+export function SettingsView() {
+  const { t } = useApp();
+  const hash = useHash();
+  const [picked, setSec] = useState<Section | null>(null);
+  const sec: Section = picked ?? (hash === "appearance" ? "appearance" : "profile");
+  const [d, err, reload] = useLoad(async () => { const [st, ig] = await Promise.all([api<SettingsResponse>("/settings"), api<Integrations>("/integrations")]); return { st, ig }; }, []);
+  const body = useMemo(() => {
+    if (!d) return null;
+    return sec === "profile" ? <ProfileSection st={d.st} /> : sec === "access" ? <AccessSection /> : sec === "appearance" ? <AppearanceSection /> : sec === "notifications" ? <NotificationsSection />
+      : sec === "connections" ? <ConnectionsSection ig={d.ig} /> : sec === "ai" ? <AiSection ai={d.st.ai_models} /> : <DataSection st={d.st} />;
+  }, [d, sec]);
+  if (err) return <ErrorCard err={err} retry={reload} />;
+  return (
+    <><PageHead icon="settings" title={t("Settings")} sub={t("Your profile, how the app looks, how you are notified, and your project data.")} />
+      {!d ? <Skeleton rows={2} height={220} /> : (
+        <div className="settings">
+          <nav className="set-nav card" aria-label={t("Settings sections")}>{SECTIONS.map(([k, label, icon, hint]) => (
+            <button key={k} type="button" className={sec === k ? "on" : ""} aria-current={sec === k ? "page" : undefined} onClick={() => setSec(k)}>
+              <span className={`ptile ${sec === k ? "accent" : "grey"}`}><Icon name={icon} size={15} /></span><span className="grow"><b>{t(label)}</b><span>{t(hint)}</span></span></button>))}</nav>
+          <div className="set-body">{body}</div>
+        </div>)}
+    </>);
+}

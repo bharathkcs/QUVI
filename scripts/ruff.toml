@@ -1,0 +1,2 @@
+# Lint scripts/ with the same rules as the backend (W7) so `ruff check scripts` matches `ruff check app tests`.
+extend = "../backend/pyproject.toml"

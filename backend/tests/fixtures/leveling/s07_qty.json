@@ -1,0 +1,16 @@
+{"_SYNTHETIC": true,
+ "scenario": "7: RFQ asks for 10 panels, a vendor quotes 8: flagged and normalised (unit price x RFQ qty)",
+ "boq": [{"item": "VCB panel", "qty": 10, "unit": "nos"}, {"item": "Power cable", "qty": 1200, "unit": "m"}],
+ "bids": {
+  "A": ["Freight to site is included in our price.", "Site testing and commissioning is included in our price.",
+        "FAT is included in our price.", "Spares are included in our price.",
+        "Item 1: VCB panel, 10 nos @ INR 24,00,000 = INR 2,40,00,000", "Item 2: Power cable, 1200 m @ INR 1,000 = INR 12,00,000",
+        "Total: INR 2,52,00,000"],
+  "B": ["Freight to site is included in our price.", "Site testing and commissioning is included in our price.",
+        "FAT is included in our price.", "Spares are included in our price.",
+        "Item 1: VCB panel, 8 nos @ INR 25,00,000 = INR 2,00,00,000", "Item 2: Power cable, 1.2 km @ INR 10,00,000 = INR 12,00,000",
+        "Total: INR 2,12,00,000"],
+  "C": ["Freight to site is included in our price.", "Site testing and commissioning is included in our price.",
+        "FAT is included in our price.", "Spares are included in our price.",
+        "Item 1: VCB panel, 10 nos @ INR 26,00,000 = INR 2,60,00,000", "Item 2: Power cable, 1 lot @ INR 13,00,000 = INR 13,00,000",
+        "Total: INR 2,73,00,000"]}}

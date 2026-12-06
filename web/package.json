@@ -1,0 +1,28 @@
+{
+  "name": "quvi-web",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "e2e": "playwright test",
+    "test": "node scripts/quality.mjs && node --test scripts/quality.test.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "22.18.1",
+    "@types/react": "19.1.12",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.0",
+    "typescript": "5.9.2",
+    "typescript-eslint": "^8.74.0"
+  }
+}

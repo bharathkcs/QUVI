@@ -1,0 +1,8 @@
+{"_SYNTHETIC": true,
+ "scenario": "4: 'Alternate offer: 3.2 Cr' and 'Total: 4.1 Cr': the total is 4.1 Cr, the alternate is listed separately",
+ "bids": {
+  "A": ["Freight to site is included in our price.", "Site testing and commissioning is included in our price.",
+        "FAT is included in our price.", "Spares are included in our price.",
+        "Alternate offer: INR 3.2 Cr", "Total: INR 4.1 Cr"],
+  "B": ["Freight to site is included in our price.", "Site testing and commissioning is included in our price.",
+        "FAT is included in our price.", "Spares are included in our price.", "Total: INR 4.3 Cr"]}}

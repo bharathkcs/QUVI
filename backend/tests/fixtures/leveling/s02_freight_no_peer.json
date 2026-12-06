@@ -1,0 +1,9 @@
+{"_SYNTHETIC": true,
+ "scenario": "2: B excludes freight, nobody priced freight, no allowance: B is not comparable without clarification",
+ "bids": {
+  "A": ["Freight to site is included in our price.", "Site testing and commissioning is included in our price.",
+        "FAT is included in our price.", "Spares are included in our price.", "Validity 90 days. Delivery 20 weeks.", "Total: INR 3,80,00,000"],
+  "B": ["Freight: not included.", "Site testing and commissioning is included in our price.",
+        "FAT is included in our price.", "Spares are included in our price.", "Validity 90 days. Delivery 20 weeks.", "Total: INR 3,78,00,000"],
+  "C": ["Freight to site is included in our price.", "Site testing and commissioning is included in our price.",
+        "FAT is included in our price.", "Spares are included in our price.", "Validity 90 days. Delivery 20 weeks.", "Total: INR 3,95,00,000"]}}

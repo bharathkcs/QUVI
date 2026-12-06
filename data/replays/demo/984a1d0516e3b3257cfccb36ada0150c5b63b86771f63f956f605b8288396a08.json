@@ -1,0 +1,47 @@
+{
+ "data": {
+  "requirements": [
+   {
+    "mandatory": true,
+    "operator": "min",
+    "parameter": "Rated voltage",
+    "quote": "1.1 Rated voltage: minimum 15 kV",
+    "req_code": "1.1",
+    "source_id": "P1",
+    "text": "Rated voltage at least 15 kV",
+    "unit": "kV",
+    "value": "15"
+   },
+   {
+    "mandatory": true,
+    "operator": "one_of_or_better",
+    "parameter": "Enclosure",
+    "quote": "1.3 Enclosure: IP4X or better",
+    "req_code": "1.3",
+    "source_id": "P1",
+    "text": "Enclosure IP4X or better",
+    "unit": null,
+    "value": "IP4X"
+   },
+   {
+    "mandatory": true,
+    "operator": "equals_or_approved_equal",
+    "parameter": "Type-test certificate",
+    "quote": "1.4 Type tests: IEC 62271-200 or approved equal, certificate required",
+    "req_code": "1.4",
+    "source_id": "P1",
+    "text": "Type tests to IEC 62271-200 or approved equal, with certificate",
+    "unit": null,
+    "value": "IEC 62271-200"
+   }
+  ]
+ },
+ "key": "984a1d0516e3b3257cfccb36ada0150c5b63b86771f63f956f605b8288396a08",
+ "model": "openai/gpt-4.1",
+ "schema": "Requirements",
+ "usage": {
+  "cached_tokens": 0,
+  "tokens_in": 800,
+  "tokens_out": 120
+ }
+}

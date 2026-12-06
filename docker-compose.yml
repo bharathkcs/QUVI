@@ -1,0 +1,183 @@
+# QUVI (W9). One command for a working app at http://localhost:8000 (UI + API on one origin):
+#   docker compose up -d --build                 core: postgres (pgvector) + api (serves the UI; migrations run on start)
+#   docker compose --profile worker up -d        + redis, Celery worker and beat (background agent runs, schedules)
+#   docker compose --profile s3 up -d            + MinIO object storage (then set STORAGE_BACKEND=minio, S3_BUCKET=pdesk-docs)
+#   docker compose --profile mcp up -d           + MCP server on :8765
+#   docker compose --profile offline up -d       + Ollama (LLM_MODE=local)      --profile scan: ClamAV
+#   docker compose --profile observability up -d + Langfuse on :3001
+# Every value can be overridden from .env (copy .env.example). Real secrets have no defaults here; the development
+# placeholders below are refused at start-up when APP_ENV=production (backend/app/config.py validate_startup).
+x-env: &env
+  APP_ENV: ${APP_ENV:-development}
+  APP_VERSION: ${APP_VERSION:-dev}
+  APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8000}
+  PORTAL_BASE_URL: ${PORTAL_BASE_URL:-http://localhost:8000/b}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8000}
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-pdesk}:${POSTGRES_PASSWORD:-pdesk}@postgres:5432/${POSTGRES_DB:-pdesk}
+  DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+  SESSION_SECRET: ${SESSION_SECRET:-change-me-64-random-chars}
+  AUTH_REQUIRED: ${AUTH_REQUIRED:-true}        # false is for tests/local dev only; refused when APP_ENV=production
+  TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:-}
+  ADMIN_URL_TOKEN: ${ADMIN_URL_TOKEN:-}
+  ADMIN_VIEW_TOKEN: ${ADMIN_VIEW_TOKEN:-}
+  ADMIN_IP_ALLOWLIST: ${ADMIN_IP_ALLOWLIST:-}
+  ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+  DEMO_MODE: ${DEMO_MODE:-true}
+  STATE_DIR: /srv/var
+  STORAGE_DIR: /srv/var/storage
+  OUTBOX_DIR: /srv/var/outbox
+  STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+  S3_BUCKET: ${S3_BUCKET:-}
+  S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://minio:9000}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+  # LLM (section 11). replay = the recorded demo run, never calls out; off = rules only; cloud/local need keys/models.
+  LLM_MODE: ${LLM_MODE:-replay}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+  AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+  OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+  EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-local}
+  EMBEDDING_AUTO_DOWNLOAD: ${EMBEDDING_AUTO_DOWNLOAD:-false}
+  HF_HOME: /srv/var/hf
+  LANGFUSE_ENABLED: ${LANGFUSE_ENABLED:-false}
+  LANGFUSE_HOST: ${LANGFUSE_HOST:-http://langfuse:3000}
+  LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+  LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_FROM: ${SMTP_FROM:-QUVI <no-reply@example.com>}
+  TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+  TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+  NEWSAPI_KEY: ${NEWSAPI_KEY:-}
+  GDELT_ENABLED: ${GDELT_ENABLED:-false}
+  CLAMAV_HOST: ${CLAMAV_HOST:-}
+  REGISTRY_MODE: ${REGISTRY_MODE:-mock}
+  EMAIL_INTAKE_MODE: ${EMAIL_INTAKE_MODE:-off}
+  # Operations (W9): metrics are internal (set METRICS_TOKEN when the port is reachable); Sentry-compatible DSN is optional.
+  METRICS_ENABLED: ${METRICS_ENABLED:-false}
+  METRICS_TOKEN: ${METRICS_TOKEN:-}
+  SENTRY_DSN: ${SENTRY_DSN:-}
+  READY_REQUIRE_MIGRATIONS: ${READY_REQUIRE_MIGRATIONS:-true}
+  ANALYTICS_RETENTION_DAYS: ${ANALYTICS_RETENTION_DAYS:-180}
+  # In-process scheduler unless the worker profile runs Celery beat (then set SCHEDULER=off).
+  SCHEDULER: ${SCHEDULER:-on}
+x-app: &app
+  build: {context: ., dockerfile: Dockerfile, args: {APP_VERSION: "${APP_VERSION:-dev}"}}
+  image: quvi:${APP_VERSION:-latest}
+  environment: *env
+  volumes: ["appstate:/srv/var"]
+  read_only: true                              # the image keeps all state in /srv/var; /tmp is a small tmpfs
+  tmpfs: ["/tmp:size=256m"]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  restart: unless-stopped
+  stop_grace_period: 30s                       # uvicorn GRACEFUL_TIMEOUT (25 s) + margin
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pdesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pdesk}
+      POSTGRES_DB: ${POSTGRES_DB:-pdesk}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    ports: ["127.0.0.1:${PG_PORT:-5432}:5432"]  # local only; never publish the database
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pdesk} -h 127.0.0.1"], interval: 5s, retries: 20}
+    restart: unless-stopped
+    stop_grace_period: 30s
+  api:
+    <<: *app
+    ports: ["${API_BIND:-127.0.0.1}:${API_PORT:-8000}:8000"]
+    depends_on: {postgres: {condition: service_healthy}}
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 90s
+      retries: 5
+  redis:
+    image: redis:7
+    profiles: ["worker"]
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 20}
+    restart: unless-stopped
+  worker:
+    <<: *app
+    profiles: ["worker"]
+    environment:
+      <<: *env
+      SCHEDULER: "off"
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+    entrypoint: ["python3", "-m", "celery", "-A", "app.worker", "worker", "-l", "info", "--concurrency", "2", "-Q", "agents,intake,watch,default,celery"]
+    healthcheck: {disable: true}
+    depends_on: {api: {condition: service_healthy}, redis: {condition: service_healthy}}
+  beat:
+    <<: *app
+    profiles: ["worker"]
+    environment:
+      <<: *env
+      SCHEDULER: "off"
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+    entrypoint: ["python3", "-m", "celery", "-A", "app.worker", "beat", "-l", "info", "-s", "/tmp/celerybeat-schedule"]
+    healthcheck: {disable: true}
+    depends_on: {api: {condition: service_healthy}, redis: {condition: service_healthy}}
+  minio:
+    image: minio/minio
+    profiles: ["s3"]
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment: {MINIO_ROOT_USER: "${S3_ACCESS_KEY:-minioadmin}", MINIO_ROOT_PASSWORD: "${S3_SECRET_KEY:-minioadmin}"}
+    volumes: ["miniodata:/data"]
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
+    healthcheck: {test: ["CMD", "mc", "ready", "local"], interval: 5s, retries: 20}
+    restart: unless-stopped
+  minio-init:                                  # creates the bucket once, then exits
+    image: minio/mc
+    profiles: ["s3"]
+    depends_on: {minio: {condition: service_healthy}}
+    entrypoint: ["/bin/sh", "-c", "mc alias set local http://minio:9000 \"$${S3_ACCESS_KEY:-minioadmin}\" \"$${S3_SECRET_KEY:-minioadmin}\" && mc mb -p local/$${S3_BUCKET:-pdesk-docs}"]
+    environment: {S3_ACCESS_KEY: "${S3_ACCESS_KEY:-minioadmin}", S3_SECRET_KEY: "${S3_SECRET_KEY:-minioadmin}", S3_BUCKET: "${S3_BUCKET:-pdesk-docs}"}
+    restart: "no"
+  mcp:
+    <<: *app
+    profiles: ["mcp"]
+    environment:
+      <<: *env
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN:-change-me}          # APP_ENV=production refuses to start with this placeholder
+    entrypoint: ["python3", "-m", "app.mcp_server", "--http"]
+    ports: ["127.0.0.1:8765:8765"]
+    healthcheck: {disable: true}
+    depends_on: {api: {condition: service_healthy}}
+  ollama:
+    image: ollama/ollama
+    profiles: ["offline"]
+    volumes: ["ollama:/root/.ollama"]
+    ports: ["127.0.0.1:11434:11434"]
+    restart: unless-stopped
+  clamav:
+    image: clamav/clamav
+    profiles: ["scan"]
+    ports: ["127.0.0.1:3310:3310"]
+    restart: unless-stopped
+  langfuse-db:
+    image: postgres:16
+    profiles: ["observability"]
+    environment: {POSTGRES_USER: langfuse, POSTGRES_PASSWORD: "${LANGFUSE_DB_PASSWORD:-langfuse}", POSTGRES_DB: langfuse}
+    volumes: ["langfusedb:/var/lib/postgresql/data"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U langfuse -h 127.0.0.1"], interval: 5s, retries: 20}
+  langfuse:
+    image: langfuse/langfuse:2
+    profiles: ["observability"]
+    environment:
+      DATABASE_URL: postgresql://langfuse:${LANGFUSE_DB_PASSWORD:-langfuse}@langfuse-db:5432/langfuse
+      NEXTAUTH_URL: http://localhost:3001
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:-}      # required by Langfuse: set in .env
+      SALT: ${LANGFUSE_SALT:-}                           # required by Langfuse: set in .env
+    ports: ["127.0.0.1:3001:3000"]
+    depends_on: {langfuse-db: {condition: service_healthy}}
+volumes: {pgdata: {}, appstate: {}, miniodata: {}, ollama: {}, langfusedb: {}}

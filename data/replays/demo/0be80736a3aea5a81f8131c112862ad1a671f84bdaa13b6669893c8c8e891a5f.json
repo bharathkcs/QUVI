@@ -1,0 +1,17 @@
+{
+ "data": {
+  "found": true,
+  "quote": "Rated voltage: 12 kV",
+  "source_id": "L1",
+  "unit": "kV",
+  "value": "12"
+ },
+ "key": "0be80736a3aea5a81f8131c112862ad1a671f84bdaa13b6669893c8c8e891a5f",
+ "model": "openai/gpt-4.1",
+ "schema": "FoundValue",
+ "usage": {
+  "cached_tokens": 0,
+  "tokens_in": 800,
+  "tokens_out": 120
+ }
+}

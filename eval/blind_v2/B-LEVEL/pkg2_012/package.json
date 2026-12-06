@@ -1,0 +1,16 @@
+{
+ "_SYNTHETIC": true,
+ "category": "LV switchboard",
+ "critical_path": true,
+ "currency": "INR",
+ "float_weeks": 15,
+ "fx_rates": {
+  "GBP": {
+   "as_of": "2026-11-28",
+   "rate": 105.6,
+   "source": "_SYNTHETIC fixed rate (blind set v2)"
+  }
+ },
+ "package_code": "PKG2-012",
+ "tax_basis": "ex_tax"
+}

@@ -1,0 +1,22 @@
+web/node_modules
+web/.next
+tools/node_modules
+**/__pycache__
+*.db
+.git
+# local state and build output never go into an image (the root Dockerfile builds web/out itself)
+**/.venv
+**/node_modules
+*.sqlite
+*.sqlite-*
+*.db-*
+.env
+data/storage
+data/outbox
+data/admin_url.txt
+data/checkpoints
+data/*.log
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.hypothesis

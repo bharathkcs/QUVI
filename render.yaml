@@ -1,0 +1,45 @@
+# Render blueprint for QUVI (J-01). Hosting CONFIG ONLY: nothing has been deployed, and nothing may be deployed
+# without the owner's explicit approval (plan C8). Builds the root Dockerfile: FastAPI serves the API and the static UI.
+# Secrets are never written here: every `sync: false` value is typed into the Render dashboard by the owner.
+services:
+  - type: web
+    name: quvi
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter
+    autoDeploy: false
+    healthCheckPath: /readyz            # W9: database + migrations at head + storage writable
+    disk:
+      name: pdesk-data
+      mountPath: /srv/var               # the image keeps ALL runtime state here (W9)
+      sizeGB: 1
+    envVars:
+      - key: LLM_MODE            # replay = answers from the recorded demo run; no provider key needed or called
+        value: replay
+      - key: APP_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "true"
+      - key: SCHEDULER
+        value: "off"
+      - key: DATABASE_URL
+        value: sqlite:////srv/var/pdesk.db
+      - key: STORAGE_DIR
+        value: /srv/var/storage
+      - key: OUTBOX_DIR
+        value: /srv/var/outbox
+      - key: SESSION_SECRET      # required in production: at least 32 random characters
+        sync: false
+      - key: ADMIN_URL_TOKEN     # required in production
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: PORTAL_BASE_URL
+        sync: false
+      - key: METRICS_ENABLED     # internal Prometheus endpoint; when on, also set METRICS_TOKEN
+        value: "false"
+      - key: METRICS_TOKEN
+        sync: false
+      - key: SENTRY_DSN          # optional Sentry-compatible error tracking (needs sentry-sdk in the image)
+        sync: false

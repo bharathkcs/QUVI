@@ -1,0 +1,92 @@
+/* QUVI design tokens: the single source for colour, spacing, radius, type, depth, layout and motion.
+   Theme: QUVI green. Text is near-black, surfaces are white on a soft green-grey canvas, the brand green marks
+   actions, the current place and highlights. Status uses soft tints (green fine, amber attention, red critical) only as
+   small labels, always with an icon and a word. System fonts only. */
+
+:root {
+  color-scheme: light;
+  /* surfaces */
+  --bg: #f4f7f5; --panel: #ffffff; --panel-2: #f8fbf9; --panel-3: #eef4f0;
+  --line: #e2eae5; --line-2: #cddad2;
+  /* text: black */
+  --ink: #0f1712; --ink-2: #26302a; --muted: #4f5b54; --faint: #57635c;
+  /* the brand band (landing footer, mobile menu head) */
+  --shell: #0f3b24; --shell-2: #175234; --shell-ink: #f1f8f3; --shell-muted: #a9c7b4; --shell-line: rgba(255, 255, 255, .12);
+  /* brand: QUVI green */
+  --brand: #2f8f4e;
+  --primary: #237a43; --primary-hover: #1b6436; --primary-ink: #ffffff; --primary-soft: #e8f5ec; --primary-text: #1b6b3a;
+  --accent: var(--primary); --accent-text: var(--primary-text); --accent-soft: var(--primary-soft); --accent-2: var(--primary-hover);
+  --hot: #237a43;
+  /* section hues, kept in the green family so the page reads as one theme */
+  --c-iris: #2f8f4e; --c-iris-bg: #e8f5ec; --c-iris-ink: #1b6b3a;
+  --c-teal: #0f8a7a; --c-teal-bg: #e5f5f2; --c-teal-ink: #0b6b5f;
+  --c-sky: #2f7f9e; --c-sky-bg: #e7f2f7; --c-sky-ink: #1f6380;
+  --c-violet: #4f7d5c; --c-violet-bg: #edf3ef; --c-violet-ink: #36583f;
+  --c-amber: #c27c0e; --c-amber-bg: #fdf4e3; --c-amber-ink: #8a5a06;
+  --c-rose: #c2410c; --c-rose-bg: #fdeee7; --c-rose-ink: #9a3412;
+  --c-green: #2f8f4e; --c-green-bg: #e8f5ec; --c-green-ink: #1b6b3a;
+  --grad-brand: linear-gradient(135deg, #2f8f4e 0%, #237a43 60%, #1b6436 100%);
+  --grad-soft: linear-gradient(135deg, #f1f9f4 0%, #ffffff 70%);
+  /* state: soft tints, AA text */
+  --ok: #1b6b3a; --ok-bg: #e8f5ec; --ok-line: #bfe3cb;
+  --warn: #8a5a06; --warn-bg: #fdf4e3; --warn-line: #f2d9a4;
+  --bad: #b42318; --bad-bg: #fdeceb; --bad-line: #f5c2bd;
+  --info: #1f6380; --info-bg: #e7f2f7; --info-line: #c2dde9;
+  --grey: #4b5563; --grey-bg: #f1f4f2; --grey-line: #e2e8e4;
+  --hl: rgba(47, 143, 78, .16); --scrim: rgba(10, 30, 18, .45); --sk: #e8eee9; --sk-hi: #f5f8f6;
+  /* shape and depth */
+  --radius: 12px; --r-ctl: 8px;
+  --shadow: 0 1px 2px rgba(16, 40, 24, .05), 0 1px 3px rgba(16, 40, 24, .04);
+  --shadow-hover: 0 8px 20px -8px rgba(16, 60, 32, .22);
+  --shadow-pop: 0 18px 40px -12px rgba(16, 50, 28, .28), 0 2px 6px rgba(16, 40, 24, .07);
+  /* type: one family everywhere */
+  --font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font);
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, Menlo, monospace;
+  /* layout */
+  --top-h: 56px; --side-w: 236px; --side-w-mini: 56px; --pad-x: 24px; --pad-y: 20px; --gap: 16px; --ctl-h: 34px; --as-w: 420px;
+  --ease: cubic-bezier(.2, .8, .2, 1); --fast: 120ms; --dur: 200ms;
+  /* scale */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-pill: 999px;
+  --text-xs: 12px; --text-sm: 13px; --text-base: 14px; --text-md: 14px; --text-lg: 16px; --text-xl: 18px; --text-2xl: 20px;
+  --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600; --weight-bold: 700;
+  --focus-ring: 2px solid var(--primary); --focus-offset: 2px;
+  --z-tour: 90;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b120e; --panel: #121b16; --panel-2: #16211b; --panel-3: #1c2a22; --line: #24342b; --line-2: #2f4338;
+  --ink: #eef5f0; --ink-2: #d3e0d8; --muted: #9fb2a6; --faint: #8a9e92;
+  --shell: #08100b; --shell-2: #13241a;
+  --brand: #4fbf72;
+  --primary: #4fbf72; --primary-hover: #6fd18e; --primary-ink: #06140b; --primary-soft: #173524; --primary-text: #7fd89d;
+  --hot: #4fbf72;
+  --c-iris: #4fbf72; --c-iris-bg: #173524; --c-iris-ink: #9be3b3;
+  --c-teal: #2fc4b0; --c-teal-bg: #0f2e2a; --c-teal-ink: #84e3d6;
+  --c-sky: #5bb3d6; --c-sky-bg: #10283a; --c-sky-ink: #a3d6ec;
+  --c-violet: #8fbf9c; --c-violet-bg: #1a2a20; --c-violet-ink: #bcdcc5;
+  --c-amber: #f0b14d; --c-amber-bg: #2c2210; --c-amber-ink: #f6cf8a;
+  --c-rose: #f08a5d; --c-rose-bg: #321a10; --c-rose-ink: #f8b896;
+  --c-green: #4fbf72; --c-green-bg: #173524; --c-green-ink: #9be3b3;
+  --grad-brand: linear-gradient(135deg, #4fbf72 0%, #2f8f4e 100%);
+  --grad-soft: linear-gradient(135deg, #142a1d 0%, #121b16 70%);
+  --ok: #7fd89d; --ok-bg: #143022; --ok-line: #24533a;
+  --warn: #f6cf8a; --warn-bg: #2c2210; --warn-line: #5a4116;
+  --bad: #ff9a8f; --bad-bg: #331512; --bad-line: #64291f;
+  --info: #a3d6ec; --info-bg: #10283a; --info-line: #22476a;
+  --grey: #c3cec7; --grey-bg: #1a241e; --grey-line: #2a3830;
+  --hl: rgba(79, 191, 114, .22); --scrim: rgba(0, 0, 0, .6); --sk: #18231d; --sk-hi: #202e26;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .45); --shadow-hover: 0 6px 16px rgba(0, 0, 0, .5);
+  --shadow-pop: 0 14px 34px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .4);
+}
+
+/* density */
+[data-density="compact"] { --ctl-h: 30px; --pad-y: 14px; --pad-x: 18px; --gap: 12px; }
+
+/* optional orange accent (Settings → Appearance); the default is QUVI green */
+[data-accent="orange"] { --brand: #d9480f; --primary: #c2410c; --primary-hover: #9a3412; --primary-soft: #fff1e8; --primary-text: #9a3412; --hl: rgba(194, 65, 12, .16);
+  --grad-brand: linear-gradient(135deg, #ea580c 0%, #c2410c 60%, #9a3412 100%); --grad-soft: linear-gradient(135deg, #fff6ef 0%, #ffffff 70%); --ok-line: #fbd5bd; }
+[data-theme="dark"][data-accent="orange"] { --brand: #fb8a4a; --primary: #fb8a4a; --primary-hover: #fda574; --primary-ink: #1a0b03; --primary-soft: #33190b; --primary-text: #fdae80;
+  --grad-brand: linear-gradient(135deg, #fb8a4a 0%, #ea580c 100%); }

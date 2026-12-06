@@ -1,0 +1,10 @@
+{
+ "_SYNTHETIC": true,
+ "category": "Distribution transformer",
+ "critical_path": false,
+ "currency": "INR",
+ "float_weeks": 9,
+ "fx_rates": {},
+ "package_code": "PKG2-014",
+ "tax_basis": "ex_tax"
+}

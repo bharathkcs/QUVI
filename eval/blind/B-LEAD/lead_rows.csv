@@ -1,0 +1,151 @@
+order_id,order_date,category,rating_class,manufacturer_region,vendor,vendor_quote_weeks,actual_lead_time_weeks
+BL-008,2026-01-02,GSU transformer,200MVA,India,V11,104.3,125.2
+BL-004,2026-01-05,UPS,500kVA,East Asia,V05,24.7,33.6
+BL-007,2026-01-09,UPS,500kVA,Europe,V10,21.5,17.4
+BL-006,2026-01-11,GSU transformer,200MVA,North America,V08,126.7,135.3
+BL-009,2026-01-11,HV circuit breaker,145kV,East Asia,V04,64.5,85.0
+BL-010,2026-01-12,Diesel generator,2MW,India,V09,52.4,64.3
+BL-011,2026-01-15,MV switchgear,15kV,East Asia,V05,48.2,67.0
+BL-012,2026-01-15,Chiller,500TR,Europe,V08,36.4,43.5
+BL-013,2026-01-19,Pad-mount transformer,2500kVA,East Asia,V02,39.5,44.9
+BL-001,2026-01-21,Pad-mount transformer,2500kVA,East Asia,V01,54.9,58.6
+BL-002,2026-01-21,Chiller,500TR,East Asia,V11,33.4,36.1
+BL-003,2026-01-24,Diesel generator,2MW,East Asia,V04,55.7,67.3
+BL-005,2026-01-24,Pad-mount transformer,2500kVA,Europe,V01,41.8,61.6
+BL-014,2026-01-28,Busway,4000A,India,V03,20.6,21.0
+BL-022,2026-02-02,MV cable,15kV 500kcmil,Europe,V08,30.8,36.0
+BL-016,2026-02-03,UPS,500kVA,East Asia,V12,26.0,22.9
+BL-018,2026-02-03,Busway,4000A,East Asia,V05,17.6,16.3
+BL-024,2026-02-05,LV switchboard,4000A,North America,V11,27.2,29.7
+BL-027,2026-02-07,Pad-mount transformer,2500kVA,Europe,V09,47.0,59.7
+BL-015,2026-02-08,Chiller,500TR,India,V02,46.7,61.5
+BL-026,2026-02-11,HV circuit breaker,145kV,North America,V02,74.2,97.8
+BL-023,2026-02-13,Chiller,500TR,India,V02,49.5,51.6
+BL-028,2026-02-18,MV cable,15kV 500kcmil,India,V01,32.5,32.2
+BL-021,2026-02-20,MV switchgear,15kV,Europe,V11,58.5,67.9
+BL-017,2026-02-21,LV switchboard,4000A,East Asia,V11,31.3,32.6
+BL-025,2026-02-23,LV switchboard,4000A,Europe,V06,30.4,36.2
+BL-019,2026-02-24,Diesel generator,2MW,North America,V07,54.6,49.4
+BL-020,2026-02-24,Diesel generator,2MW,North America,V04,42.4,49.6
+BL-029,2026-03-01,MV switchgear,15kV,India,V07,56.2,55.4
+BL-040,2026-03-02,GSU transformer,200MVA,Europe,V10,138.2,157.7
+BL-041,2026-03-05,MV cable,15kV 500kcmil,India,V02,25.0,27.0
+BL-031,2026-03-07,Diesel generator,2MW,East Asia,V03,55.2,69.9
+BL-037,2026-03-11,UPS,500kVA,East Asia,V03,29.8,33.2
+BL-033,2026-03-13,Power transformer,100MVA,North America,V08,83.3,124.9
+BL-038,2026-03-17,LV switchboard,4000A,Europe,V10,21.5,29.5
+BL-036,2026-03-19,Busway,4000A,India,V12,22.8,27.6
+BL-034,2026-03-21,HV circuit breaker,145kV,India,V06,63.9,68.3
+BL-030,2026-03-22,Diesel generator,2MW,India,V01,49.2,55.7
+BL-039,2026-03-22,Pad-mount transformer,2500kVA,India,V06,40.6,45.9
+BL-035,2026-03-24,Power transformer,100MVA,India,V10,124.1,218.9
+BL-032,2026-03-27,Power transformer,100MVA,India,V03,117.9,121.1
+BL-050,2026-04-07,Power transformer,100MVA,India,V12,108.2,138.2
+BL-043,2026-04-08,Power transformer,100MVA,North America,V09,87.9,135.2
+BL-054,2026-04-11,LV switchboard,4000A,India,V11,30.9,31.9
+BL-052,2026-04-13,Power transformer,100MVA,India,V05,106.4,118.2
+BL-055,2026-04-16,MV cable,15kV 500kcmil,Europe,V12,26.4,40.4
+BL-044,2026-04-17,Power transformer,100MVA,North America,V05,84.2,77.7
+BL-047,2026-04-18,UPS,500kVA,Europe,V11,23.0,24.9
+BL-046,2026-04-23,Chiller,500TR,North America,V10,40.4,53.4
+BL-051,2026-04-23,Busway,4000A,North America,V04,26.1,29.5
+BL-053,2026-04-23,MV cable,15kV 500kcmil,India,V02,28.6,28.2
+BL-045,2026-04-24,LV switchboard,4000A,Europe,V12,21.2,24.3
+BL-049,2026-04-24,Busway,4000A,East Asia,V04,23.0,27.5
+BL-042,2026-04-25,MV switchgear,15kV,North America,V05,54.0,63.6
+BL-048,2026-04-28,LV switchboard,4000A,India,V05,30.6,30.6
+BL-060,2026-05-03,Chiller,500TR,East Asia,V07,47.9,38.1
+BL-056,2026-05-06,Power transformer,100MVA,East Asia,V08,107.2,129.1
+BL-066,2026-05-07,MV switchgear,15kV,India,V09,57.5,67.5
+BL-061,2026-05-08,Diesel generator,2MW,Europe,V08,49.7,52.8
+BL-057,2026-05-10,MV cable,15kV 500kcmil,North America,V03,24.0,31.2
+BL-063,2026-05-10,HV circuit breaker,145kV,Europe,V12,55.1,81.7
+BL-069,2026-05-10,Pad-mount transformer,2500kVA,East Asia,V12,45.5,55.8
+BL-058,2026-05-11,Busway,4000A,Europe,V01,20.1,23.5
+BL-064,2026-05-11,Chiller,500TR,Europe,V10,33.8,45.4
+BL-067,2026-05-11,MV switchgear,15kV,East Asia,V01,45.6,60.4
+BL-059,2026-05-18,Chiller,500TR,East Asia,V12,41.4,51.1
+BL-065,2026-05-20,Chiller,500TR,India,V08,40.5,36.0
+BL-068,2026-05-25,UPS,500kVA,India,V08,23.6,27.3
+BL-062,2026-05-26,MV cable,15kV 500kcmil,North America,V09,36.8,35.0
+BL-075,2026-06-02,Power transformer,100MVA,East Asia,V11,117.3,183.9
+BL-071,2026-06-03,MV cable,15kV 500kcmil,India,V03,35.6,42.1
+BL-081,2026-06-04,Power transformer,100MVA,North America,V02,86.3,119.9
+BL-078,2026-06-05,MV cable,15kV 500kcmil,Europe,V04,33.9,32.0
+BL-070,2026-06-09,Diesel generator,2MW,India,V05,44.8,58.8
+BL-082,2026-06-09,Pad-mount transformer,2500kVA,Europe,V08,54.1,65.5
+BL-080,2026-06-11,HV circuit breaker,145kV,East Asia,V07,56.4,50.9
+BL-074,2026-06-19,LV switchboard,4000A,Europe,V04,25.8,26.1
+BL-072,2026-06-22,Diesel generator,2MW,East Asia,V02,46.6,55.5
+BL-073,2026-06-23,Pad-mount transformer,2500kVA,Europe,V08,42.9,50.0
+BL-076,2026-06-27,Diesel generator,2MW,India,V08,50.0,76.8
+BL-079,2026-06-27,Pad-mount transformer,2500kVA,North America,V03,42.5,40.5
+BL-077,2026-06-28,GSU transformer,200MVA,India,V06,133.9,224.9
+BL-095,2026-07-07,Busway,4000A,India,V10,19.7,23.7
+BL-092,2026-07-08,Busway,4000A,India,V03,23.6,30.5
+BL-087,2026-07-10,UPS,500kVA,Europe,V08,22.3,23.6
+BL-086,2026-07-11,LV switchboard,4000A,North America,V06,22.7,19.2
+BL-091,2026-07-11,MV cable,15kV 500kcmil,East Asia,V12,31.8,38.7
+BL-088,2026-07-12,MV switchgear,15kV,East Asia,V03,61.7,93.8
+BL-090,2026-07-12,MV switchgear,15kV,Europe,V02,60.2,73.7
+BL-096,2026-07-14,Pad-mount transformer,2500kVA,Europe,V03,51.1,58.9
+BL-089,2026-07-17,Chiller,500TR,North America,V05,42.9,47.2
+BL-094,2026-07-19,UPS,500kVA,Europe,V09,21.5,27.4
+BL-085,2026-07-20,Power transformer,100MVA,East Asia,V10,121.4,201.7
+BL-083,2026-07-23,Busway,4000A,Europe,V09,24.7,34.4
+BL-093,2026-07-23,Chiller,500TR,North America,V04,42.6,41.0
+BL-084,2026-07-27,LV switchboard,4000A,North America,V01,21.5,22.9
+BL-105,2026-08-01,GSU transformer,200MVA,India,V12,142.9,176.0
+BL-108,2026-08-03,Diesel generator,2MW,North America,V03,46.7,54.3
+BL-109,2026-08-05,Chiller,500TR,North America,V05,48.1,63.6
+BL-102,2026-08-07,Pad-mount transformer,2500kVA,Europe,V01,38.5,40.9
+BL-106,2026-08-09,HV circuit breaker,145kV,India,V01,74.5,96.8
+BL-098,2026-08-14,Power transformer,100MVA,North America,V07,104.4,107.3
+BL-101,2026-08-16,Busway,4000A,Europe,V09,19.6,17.6
+BL-103,2026-08-16,MV switchgear,15kV,East Asia,V05,43.4,59.0
+BL-100,2026-08-17,LV switchboard,4000A,Europe,V04,31.9,42.2
+BL-110,2026-08-18,HV circuit breaker,145kV,North America,V04,67.0,91.4
+BL-097,2026-08-21,Pad-mount transformer,2500kVA,Europe,V02,36.8,49.7
+BL-104,2026-08-22,Chiller,500TR,India,V10,43.2,41.6
+BL-099,2026-08-24,GSU transformer,200MVA,East Asia,V05,145.2,151.4
+BL-107,2026-08-26,GSU transformer,200MVA,East Asia,V09,149.4,146.9
+BL-111,2026-09-02,LV switchboard,4000A,East Asia,V10,26.0,28.4
+BL-117,2026-09-02,Diesel generator,2MW,North America,V09,42.7,49.9
+BL-119,2026-09-05,Busway,4000A,India,V04,20.8,21.2
+BL-123,2026-09-09,LV switchboard,4000A,Europe,V02,27.4,33.9
+BL-120,2026-09-13,Busway,4000A,East Asia,V11,27.1,25.3
+BL-114,2026-09-14,LV switchboard,4000A,India,V09,26.6,29.9
+BL-121,2026-09-17,UPS,500kVA,East Asia,V07,20.7,24.6
+BL-113,2026-09-19,Pad-mount transformer,2500kVA,North America,V09,46.9,52.5
+BL-118,2026-09-19,HV circuit breaker,145kV,North America,V01,50.6,72.0
+BL-122,2026-09-22,MV switchgear,15kV,India,V05,59.6,70.6
+BL-115,2026-09-26,Power transformer,100MVA,North America,V01,80.6,97.2
+BL-112,2026-09-27,MV cable,15kV 500kcmil,North America,V02,29.8,32.7
+BL-116,2026-09-28,Busway,4000A,Europe,V11,25.6,28.9
+BL-133,2026-10-03,HV circuit breaker,145kV,East Asia,V02,74.4,78.9
+BL-125,2026-10-06,Chiller,500TR,India,V01,34.7,40.7
+BL-128,2026-10-07,Busway,4000A,Europe,V09,20.6,24.0
+BL-136,2026-10-07,MV switchgear,15kV,Europe,V04,51.5,53.1
+BL-137,2026-10-07,MV switchgear,15kV,India,V05,51.6,68.7
+BL-130,2026-10-08,LV switchboard,4000A,India,V10,24.5,30.9
+BL-134,2026-10-08,HV circuit breaker,145kV,East Asia,V03,64.8,93.4
+BL-129,2026-10-09,MV cable,15kV 500kcmil,Europe,V12,24.7,27.8
+BL-124,2026-10-11,Chiller,500TR,East Asia,V01,48.3,65.0
+BL-126,2026-10-16,GSU transformer,200MVA,East Asia,V08,137.0,171.2
+BL-132,2026-10-19,MV cable,15kV 500kcmil,North America,V07,31.2,35.9
+BL-127,2026-10-20,MV cable,15kV 500kcmil,India,V09,32.3,37.4
+BL-135,2026-10-24,MV switchgear,15kV,East Asia,V09,44.5,57.9
+BL-131,2026-10-26,Diesel generator,2MW,East Asia,V05,47.6,50.9
+BL-138,2026-11-02,HV circuit breaker,145kV,Europe,V01,50.4,57.7
+BL-148,2026-11-02,Chiller,500TR,India,V06,40.2,44.1
+BL-144,2026-11-04,UPS,500kVA,Europe,V01,24.9,26.9
+BL-150,2026-11-05,UPS,500kVA,Europe,V05,26.3,26.2
+BL-140,2026-11-07,Diesel generator,2MW,North America,V12,54.7,53.0
+BL-149,2026-11-07,MV cable,15kV 500kcmil,North America,V10,32.6,37.2
+BL-141,2026-11-08,LV switchboard,4000A,North America,V12,31.4,43.8
+BL-147,2026-11-08,UPS,500kVA,East Asia,V07,24.3,26.1
+BL-142,2026-11-12,UPS,500kVA,North America,V01,27.6,38.5
+BL-145,2026-11-14,Chiller,500TR,East Asia,V05,44.0,37.0
+BL-139,2026-11-16,LV switchboard,4000A,East Asia,V05,28.8,29.8
+BL-146,2026-11-25,MV switchgear,15kV,East Asia,V09,49.2,67.7
+BL-143,2026-11-26,LV switchboard,4000A,East Asia,V01,26.6,33.5

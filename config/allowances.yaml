@@ -1,0 +1,13 @@
+# A3-01 gap-pricing ladder, step 3: a verified allowance for a scope line nobody priced.
+# _SYNTHETIC: every figure here is invented for the demo; none is a real estimate.
+# An allowance is used as a plug ONLY when `verified: true` (an estimator signed it off, with a date).
+# Unverified rows are never plugged into a leveled total; X-07 may still use them to describe a range.
+# Units: INR, ex-GST, for the whole scope line of one package.
+_SYNTHETIC: true
+as_of: "2026-11-01"
+categories:
+  switchgear:
+    freight:               {amount: 1800000, low: 1000000, high: 3000000, as_of: "2026-11-01", verified: false, source: "synthetic placeholder, not estimator-approved"}
+    testing_commissioning: {amount: 1200000, low: 800000,  high: 2000000, as_of: "2026-11-01", verified: false, source: "synthetic placeholder, not estimator-approved"}
+    fat:                   {amount: 600000,  low: 300000,  high: 1000000, as_of: "2026-11-01", verified: false, source: "synthetic placeholder, not estimator-approved"}
+    spares:                {amount: 900000,  low: 500000,  high: 1500000, as_of: "2026-11-01", verified: false, source: "synthetic placeholder, not estimator-approved"}

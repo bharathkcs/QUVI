@@ -1,0 +1,11 @@
+{
+ "_SYNTHETIC": true,
+ "generator": "scripts/make_blind_v2.py",
+ "items": {
+  "rows": 300,
+  "today": "2026-12-04",
+  "truth_column": "actual_lead_time_weeks"
+ },
+ "policy": "actual lead time comes from a synthetic process (vendor slip, region, market tightness over time, rare disruptions); rows are ordered by order date so a model may only learn from orders delivered before each row.",
+ "seed": "W10-holdout-v2-seed2"
+}

@@ -1,0 +1,762 @@
+[
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Impulse withstand voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Warranty period",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Ambient operating temperature",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Rated current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.6",
+    "parameter": "Weight per panel",
+    "status": "COMPLIES"
+   }
+  ],
+  "id": "sub_01",
+  "overall": "APPROVED",
+  "scenario": "comply"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Weight per panel",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Impulse withstand voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Warranty period",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Ambient operating temperature",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.6",
+    "parameter": "Rated short-time withstand current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.7",
+    "parameter": "Rated current",
+    "status": "COMPLIES"
+   }
+  ],
+  "id": "sub_02",
+  "overall": "APPROVED",
+  "scenario": "comply"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Ambient operating temperature",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Warranty period",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Impulse withstand voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Rated current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.6",
+    "parameter": "Weight per panel",
+    "status": "COMPLIES"
+   }
+  ],
+  "id": "sub_03",
+  "overall": "APPROVED",
+  "scenario": "comply"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Warranty period",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Rated short-time withstand current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Impulse withstand voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Rated current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.6",
+    "parameter": "Ambient operating temperature",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.7",
+    "parameter": "Weight per panel",
+    "status": "COMPLIES"
+   }
+  ],
+  "id": "sub_04",
+  "overall": "APPROVED",
+  "scenario": "comply"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Rated short-time withstand current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Rated current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Impulse withstand voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Warranty period",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Ambient operating temperature",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.6",
+    "parameter": "Weight per panel",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.7",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   }
+  ],
+  "id": "sub_05",
+  "overall": "APPROVED",
+  "scenario": "comply"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Weight per panel",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Ambient operating temperature",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Rated short-time withstand current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Impulse withstand voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.6",
+    "parameter": "Warranty period",
+    "status": "COMPLIES"
+   }
+  ],
+  "id": "sub_06",
+  "overall": "APPROVED",
+  "scenario": "comply"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Rated current",
+    "status": "DEVIATES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Ambient operating temperature",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Rated short-time withstand current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Warranty period",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Impulse withstand voltage",
+    "status": "COMPLIES"
+   }
+  ],
+  "id": "sub_07",
+  "overall": "REVISE_AND_RESUBMIT",
+  "scenario": "deviation"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Weight per panel",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Rated short-time withstand current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Impulse withstand voltage",
+    "status": "DEVIATES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Rated current",
+    "status": "COMPLIES"
+   }
+  ],
+  "id": "sub_08",
+  "overall": "REVISE_AND_RESUBMIT",
+  "scenario": "deviation"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Rated current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Rated short-time withstand current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Weight per panel",
+    "status": "DEVIATES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Ambient operating temperature",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Warranty period",
+    "status": "COMPLIES"
+   }
+  ],
+  "id": "sub_09",
+  "overall": "REVISE_AND_RESUBMIT",
+  "scenario": "deviation"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Rated short-time withstand current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Ambient operating temperature",
+    "status": "DEVIATES"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Impulse withstand voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Warranty period",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   }
+  ],
+  "id": "sub_10",
+  "overall": "REVISE_AND_RESUBMIT",
+  "scenario": "deviation"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Rated short-time withstand current",
+    "status": "DEVIATES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Weight per panel",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Impulse withstand voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Warranty period",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Ambient operating temperature",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.6",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.7",
+    "parameter": "Rated current",
+    "status": "COMPLIES"
+   }
+  ],
+  "id": "sub_11",
+  "overall": "REVISE_AND_RESUBMIT",
+  "scenario": "deviation"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Rated short-time withstand current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Rated voltage",
+    "status": "MISSING"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Impulse withstand voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Ambient operating temperature",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Weight per panel",
+    "status": "COMPLIES"
+   }
+  ],
+  "id": "sub_12",
+  "overall": "REVISE_AND_RESUBMIT",
+  "scenario": "missing"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Warranty period",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Rated current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Rated short-time withstand current",
+    "status": "MISSING"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Ambient operating temperature",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.6",
+    "parameter": "Impulse withstand voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.7",
+    "parameter": "Weight per panel",
+    "status": "COMPLIES"
+   }
+  ],
+  "id": "sub_13",
+  "overall": "REVISE_AND_RESUBMIT",
+  "scenario": "missing"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Impulse withstand voltage",
+    "status": "MISSING"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Weight per panel",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Ambient operating temperature",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Rated short-time withstand current",
+    "status": "COMPLIES"
+   }
+  ],
+  "id": "sub_14",
+  "overall": "REVISE_AND_RESUBMIT",
+  "scenario": "missing"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Weight per panel",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Impulse withstand voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Rated short-time withstand current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Warranty period",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.6",
+    "parameter": "prose clause",
+    "status": "NEEDS_REVIEW"
+   }
+  ],
+  "id": "sub_15",
+  "overall": "APPROVED_AS_NOTED",
+  "scenario": "prose"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Warranty period",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Rated short-time withstand current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Weight per panel",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Rated current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.6",
+    "parameter": "Impulse withstand voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.7",
+    "parameter": "Ambient operating temperature",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.8",
+    "parameter": "prose clause",
+    "status": "NEEDS_REVIEW"
+   }
+  ],
+  "id": "sub_16",
+  "overall": "APPROVED_AS_NOTED",
+  "scenario": "prose"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Weight per panel",
+    "status": "NEEDS_REVIEW"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Warranty period",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Rated short-time withstand current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Impulse withstand voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.6",
+    "parameter": "Ambient operating temperature",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.7",
+    "parameter": "Rated current",
+    "status": "COMPLIES"
+   }
+  ],
+  "id": "sub_17",
+  "overall": "APPROVED_AS_NOTED",
+  "scenario": "equivalent"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Ambient operating temperature",
+    "status": "NEEDS_REVIEW"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Warranty period",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Weight per panel",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Rated short-time withstand current",
+    "status": "COMPLIES"
+   }
+  ],
+  "id": "sub_18",
+  "overall": "APPROVED_AS_NOTED",
+  "scenario": "equivalent"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Rated short-time withstand current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Rated current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Ambient operating temperature",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Impulse withstand voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Weight per panel",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.6",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.7",
+    "parameter": "Enclosure protection",
+    "status": "DEVIATES"
+   }
+  ],
+  "id": "sub_19",
+  "overall": "REVISE_AND_RESUBMIT",
+  "scenario": "ip_x"
+ },
+ {
+  "clauses": [
+   {
+    "code": "1.1",
+    "parameter": "Ambient operating temperature",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.2",
+    "parameter": "Rated short-time withstand current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.3",
+    "parameter": "Warranty period",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.4",
+    "parameter": "Rated voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.5",
+    "parameter": "Rated current",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.6",
+    "parameter": "Weight per panel",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.7",
+    "parameter": "Impulse withstand voltage",
+    "status": "COMPLIES"
+   },
+   {
+    "code": "1.8",
+    "parameter": "Enclosure protection",
+    "status": "NEEDS_REVIEW"
+   }
+  ],
+  "id": "sub_20",
+  "overall": "APPROVED_AS_NOTED",
+  "scenario": "ip_5x"
+ }
+]

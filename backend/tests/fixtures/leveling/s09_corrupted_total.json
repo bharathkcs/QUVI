@@ -1,0 +1,21 @@
+{
+ "_SYNTHETIC": true,
+ "scenario": "9: corrupted claim: the printed total changed by one digit is rejected (VALUE_NOT_IN_QUOTE)",
+ "bids": {
+  "A": [
+   "Freight to site is included in our price.",
+   "Site testing and commissioning is included in our price.",
+   "FAT is included in our price.",
+   "Spares are included in our price.",
+   "Grand Total: INR 4,00,00,000"
+  ],
+  "B": [
+   "Freight to site is included in our price.",
+   "Site testing and commissioning is included in our price.",
+   "FAT is included in our price.",
+   "Spares are included in our price.",
+   "Grand Total: INR 4,20,00,000"
+  ]
+ },
+ "corrupted_value": 41000000
+}

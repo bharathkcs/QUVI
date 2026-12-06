@@ -1,0 +1,3188 @@
+{
+ "_SYNTHETIC": true,
+ "generator": "scripts/make_blind_v2.py",
+ "items": [
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "MISSING"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_01",
+   "item_code": "ITEM2-01",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "to_follow",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": false,
+     "parameter": "Rated power (ONAN)",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_02",
+   "item_code": "ITEM2-02",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "optional_deviation",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_03",
+   "item_code": "ITEM2-03",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Rated voltage",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Lightning impulse withstand voltage",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated short-time withstand current (3 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Rated normal current of main busbar",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "MV switchgear",
+   "id": "sub2_04",
+   "item_code": "ITEM2-04",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "qualifier_and_deviation",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_05",
+   "item_code": "ITEM2-05",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": false,
+     "parameter": "Rated power (ONAN)",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_06",
+   "item_code": "ITEM2-06",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "optional_deviation",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Rated short-time withstand current (3 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated normal current of main busbar",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Ambient temperature rating",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "MV switchgear",
+   "id": "sub2_07",
+   "item_code": "ITEM2-07",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "numeric_deviation",
+   "style": "rotated"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Efficiency in double-conversion mode",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_08",
+   "item_code": "ITEM2-08",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "qualifier_label",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_09",
+   "item_code": "ITEM2-09",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_10",
+   "item_code": "ITEM2-10",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "qualifier_label",
+   "style": "ta"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_11",
+   "item_code": "ITEM2-11",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "max_limit_exceeded",
+   "style": "hi"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_12",
+   "item_code": "ITEM2-12",
+   "ocr_required": true,
+   "overall": "APPROVED",
+   "scenario": "scanned",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Efficiency in double-conversion mode",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Input current THD at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_13",
+   "item_code": "ITEM2-13",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "max_limit_exceeded",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Lightning impulse withstand voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated normal current of main busbar",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated short-time withstand current (3 s)",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Ambient temperature rating",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "MV switchgear",
+   "id": "sub2_14",
+   "item_code": "ITEM2-14",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "qualifier_label",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Lightning impulse withstand voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated short-time withstand current (3 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated normal current of main busbar",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Rated voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "ip",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "DEVIATES"
+    }
+   ],
+   "family": "MV switchgear",
+   "id": "sub2_15",
+   "item_code": "ITEM2-15",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "standard_or_witness",
+   "style": "rotated"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Input current THD at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Efficiency in double-conversion mode",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_16",
+   "item_code": "ITEM2-16",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Lightning impulse withstand voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated normal current of main busbar",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": false,
+     "parameter": "Rated short-time withstand current (3 s)",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Rated voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "ip",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "MV switchgear",
+   "id": "sub2_17",
+   "item_code": "ITEM2-17",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "optional_deviation",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_18",
+   "item_code": "ITEM2-18",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_19",
+   "item_code": "ITEM2-19",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "numeric_deviation",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_20",
+   "item_code": "ITEM2-20",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_21",
+   "item_code": "ITEM2-21",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "qualifier_label",
+   "style": "hi"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "MISSING"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_22",
+   "item_code": "ITEM2-22",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "value_missing",
+   "style": "ta"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Input current THD at full load",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Efficiency in double-conversion mode",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_23",
+   "item_code": "ITEM2-23",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "numeric_deviation",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Efficiency in double-conversion mode",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Input current THD at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_24",
+   "item_code": "ITEM2-24",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "qualifier_label",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Lightning impulse withstand voltage",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated short-time withstand current (3 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Ambient temperature rating",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "MV switchgear",
+   "id": "sub2_25",
+   "item_code": "ITEM2-25",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "numeric_deviation",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Ambient temperature rating",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Lightning impulse withstand voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Rated normal current of main busbar",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "ip",
+     "status": "MISSING"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "MV switchgear",
+   "id": "sub2_26",
+   "item_code": "ITEM2-26",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "to_follow",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Rated short-time withstand current (3 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated normal current of main busbar",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Lightning impulse withstand voltage",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Ambient temperature rating",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "MV switchgear",
+   "id": "sub2_27",
+   "item_code": "ITEM2-27",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "qualifier_label",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Input current THD at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "MISSING"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Efficiency in double-conversion mode",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_28",
+   "item_code": "ITEM2-28",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "value_missing",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Input current THD at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Efficiency in double-conversion mode",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_29",
+   "item_code": "ITEM2-29",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "hi"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_30",
+   "item_code": "ITEM2-30",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "qualifier_and_deviation",
+   "style": "rotated"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Efficiency in double-conversion mode",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Input current THD at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_31",
+   "item_code": "ITEM2-31",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "numeric_deviation",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Ambient temperature rating",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Lightning impulse withstand voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated short-time withstand current (3 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Rated normal current of main busbar",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "MV switchgear",
+   "id": "sub2_32",
+   "item_code": "ITEM2-32",
+   "ocr_required": true,
+   "overall": "APPROVED",
+   "scenario": "scanned",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Efficiency in double-conversion mode",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_33",
+   "item_code": "ITEM2-33",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Ambient temperature rating",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated short-time withstand current (3 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Lightning impulse withstand voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "ip",
+     "status": "MISSING"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "MV switchgear",
+   "id": "sub2_34",
+   "item_code": "ITEM2-34",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "to_follow",
+   "style": "rotated"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_35",
+   "item_code": "ITEM2-35",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "max_limit_exceeded",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Efficiency in double-conversion mode",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Input current THD at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_36",
+   "item_code": "ITEM2-36",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "numeric_deviation",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Ambient temperature rating",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Lightning impulse withstand voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Rated normal current of main busbar",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "MV switchgear",
+   "id": "sub2_37",
+   "item_code": "ITEM2-37",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "rotated"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_38",
+   "item_code": "ITEM2-38",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "MISSING"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_39",
+   "item_code": "ITEM2-39",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "to_follow",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "DEVIATES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_40",
+   "item_code": "ITEM2-40",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "standard_or_witness",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Input current THD at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_41",
+   "item_code": "ITEM2-41",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "numeric_deviation",
+   "style": "table"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_42",
+   "item_code": "ITEM2-42",
+   "ocr_required": true,
+   "overall": "APPROVED",
+   "scenario": "scanned",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Lightning impulse withstand voltage",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated normal current of main busbar",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Rated short-time withstand current (3 s)",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "ip",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "MV switchgear",
+   "id": "sub2_43",
+   "item_code": "ITEM2-43",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "qualifier_and_deviation",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Efficiency in double-conversion mode",
+     "status": "MISSING"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_44",
+   "item_code": "ITEM2-44",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "value_missing",
+   "style": "hi"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Input current THD at full load",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Efficiency in double-conversion mode",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_45",
+   "item_code": "ITEM2-45",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "qualifier_label",
+   "style": "rotated"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_46",
+   "item_code": "ITEM2-46",
+   "ocr_required": true,
+   "overall": "APPROVED",
+   "scenario": "scanned",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_47",
+   "item_code": "ITEM2-47",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "qualifier_and_deviation",
+   "style": "hi"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Efficiency in double-conversion mode",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_48",
+   "item_code": "ITEM2-48",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "numeric_deviation",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Rated short-time withstand current (3 s)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Rated voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Ambient temperature rating",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Rated normal current of main busbar",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "MV switchgear",
+   "id": "sub2_49",
+   "item_code": "ITEM2-49",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "standard_or_witness",
+   "style": "hi"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Ambient temperature rating",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Lightning impulse withstand voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated short-time withstand current (3 s)",
+     "status": "MISSING"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Rated voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "ip",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "MV switchgear",
+   "id": "sub2_50",
+   "item_code": "ITEM2-50",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "to_follow",
+   "style": "hi"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Efficiency in double-conversion mode",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_51",
+   "item_code": "ITEM2-51",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "standard_or_witness",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Input current THD at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_52",
+   "item_code": "ITEM2-52",
+   "ocr_required": true,
+   "overall": "APPROVED",
+   "scenario": "scanned",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_53",
+   "item_code": "ITEM2-53",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "No-load loss",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_54",
+   "item_code": "ITEM2-54",
+   "ocr_required": false,
+   "overall": "APPROVED",
+   "scenario": "all_comply",
+   "style": "hi"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Ambient temperature rating",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Lightning impulse withstand voltage",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated normal current of main busbar",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Rated short-time withstand current (3 s)",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "MV switchgear",
+   "id": "sub2_55",
+   "item_code": "ITEM2-55",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "qualifier_label",
+   "style": "rotated"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": false,
+     "parameter": "No-load loss",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_56",
+   "item_code": "ITEM2-56",
+   "ocr_required": false,
+   "overall": "APPROVED_AS_NOTED",
+   "scenario": "optional_deviation",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Input current THD at full load",
+     "status": "DEVIATES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_57",
+   "item_code": "ITEM2-57",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "max_limit_exceeded",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Efficiency in double-conversion mode",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Battery autonomy at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_58",
+   "item_code": "ITEM2-58",
+   "ocr_required": true,
+   "overall": "APPROVED",
+   "scenario": "scanned",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Input current THD at full load",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Acoustic noise at 1 m",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated output power",
+     "status": "MISSING"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Efficiency in double-conversion mode",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "UPS system",
+   "id": "sub2_59",
+   "item_code": "ITEM2-59",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "value_missing",
+   "style": "plain"
+  },
+  {
+   "clauses": [
+    {
+     "code": "1.1",
+     "mandatory": true,
+     "parameter": "Sound power level",
+     "status": "MISSING"
+    },
+    {
+     "code": "1.2",
+     "mandatory": true,
+     "parameter": "Winding temperature rise",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.3",
+     "mandatory": true,
+     "parameter": "Rated power (ONAN)",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.4",
+     "mandatory": true,
+     "parameter": "Load loss at 75 °C",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "1.5",
+     "mandatory": true,
+     "parameter": "std",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.1",
+     "mandatory": true,
+     "parameter": "warranty",
+     "status": "COMPLIES"
+    },
+    {
+     "code": "2.2",
+     "mandatory": true,
+     "parameter": "fat",
+     "status": "COMPLIES"
+    }
+   ],
+   "family": "Distribution transformer",
+   "id": "sub2_60",
+   "item_code": "ITEM2-60",
+   "ocr_required": false,
+   "overall": "REVISE_AND_RESUBMIT",
+   "scenario": "value_missing",
+   "style": "table"
+  }
+ ],
+ "policy": "- Clause status: COMPLIES when the offered value meets the limit after unit conversion (equal to a minimum/maximum   complies); DEVIATES when it does not, when an older/different standard is offered, or when a required condition   (purchaser witnessing) is refused; MISSING when the value is absent or \"to follow\"/\"TBA\"/\"later\" (BR-31);   NEEDS_REVIEW when the datasheet gives the parameter only under a label that differs by a qualifier that changes its   meaning (peak vs short-time, ONAF vs ONAN, typical vs guaranteed, eco vs double conversion, 50% vs full load, ...). - Overall: any mandatory DEVIATES/MISSING -> REVISE_AND_RESUBMIT; else anything not COMPLIES (NEEDS_REVIEW or a deviation   on an optional \"preferably\" clause) -> APPROVED_AS_NOTED; APPROVED only if every clause complies.",
+ "seed": "W10-holdout-v2-seed2"
+}

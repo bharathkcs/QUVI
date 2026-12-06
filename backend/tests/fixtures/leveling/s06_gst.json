@@ -1,0 +1,10 @@
+{"_SYNTHETIC": true,
+ "scenario": "6: one bid incl. GST, two '+ GST 18%': all normalised to ex-GST; the incl. GST bid wins once normalised",
+ "bids": {
+  "A": ["Freight to site is included in our price.", "Site testing and commissioning is included in our price.",
+        "FAT is included in our price.", "Spares are included in our price.", "Total: INR 4,60,00,000 (inclusive of GST at 18%)"],
+  "B": ["Freight to site is included in our price.", "Site testing and commissioning is included in our price.",
+        "FAT is included in our price.", "Spares are included in our price.", "Total: INR 4,00,00,000 + GST 18%"],
+  "C": ["Freight to site is included in our price.", "Site testing and commissioning is included in our price.",
+        "FAT is included in our price.", "Spares are included in our price.", "Prices are exclusive of taxes.",
+        "Total: INR 4,10,00,000"]}}

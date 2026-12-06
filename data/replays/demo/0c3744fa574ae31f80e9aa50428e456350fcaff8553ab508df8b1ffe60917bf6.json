@@ -1,0 +1,14 @@
+{
+ "data": {
+  "body": "Dear Beta Switchgear team,\n\nAs part of our vendor registration, please send a cancelled cheque and a bank letter confirming the account holder.\n\nRegards",
+  "subject": "Bank details verification - Beta Switchgear Pvt Ltd"
+ },
+ "key": "0c3744fa574ae31f80e9aa50428e456350fcaff8553ab508df8b1ffe60917bf6",
+ "model": "openai/gpt-4.1",
+ "schema": "EmailDraft",
+ "usage": {
+  "cached_tokens": 0,
+  "tokens_in": 800,
+  "tokens_out": 120
+ }
+}

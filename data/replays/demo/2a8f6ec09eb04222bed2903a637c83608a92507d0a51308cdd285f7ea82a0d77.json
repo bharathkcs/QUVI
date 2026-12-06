@@ -1,0 +1,13 @@
+{
+ "data": {
+  "text": "Gamma Electricals is recommended: its leveled price of Rs 4,00,00,000 is 2.5% below the next bid. Beta Switchgear looks cheaper at Rs 3,90,00,000 but rises to Rs 4,20,00,000 once Rs 30,00,000 of excluded items are added. Watch Gamma's 30-day validity and its price-variation clause."
+ },
+ "key": "2a8f6ec09eb04222bed2903a637c83608a92507d0a51308cdd285f7ea82a0d77",
+ "model": "openai/gpt-4.1",
+ "schema": "Narrative",
+ "usage": {
+  "cached_tokens": 0,
+  "tokens_in": 800,
+  "tokens_out": 120
+ }
+}

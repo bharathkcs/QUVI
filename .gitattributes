@@ -1,0 +1,19 @@
+* text=auto eol=lf
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.png binary
+*.jpg binary
+*.zip binary
+*.pkl binary
+*.joblib binary
+*.txt text
+*.bat text eol=crlf
+# Sealed evaluation sets are verified by SHA-256 of their exact bytes: store them as-is, never normalise line endings
+eval/blind/** -text
+eval/blind_v2/** -text
+eval/blind_v3/** -text
+eval/holdout_v2_seed2/** -text
+eval/holdout_v3/** -text
+eval/ask_v3/questions.json -text
+eval/ask_v3/questions.sha256 -text

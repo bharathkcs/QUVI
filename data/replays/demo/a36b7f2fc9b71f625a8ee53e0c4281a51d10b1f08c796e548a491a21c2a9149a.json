@@ -1,0 +1,38 @@
+{
+ "data": {
+  "manufacturer": {
+   "quote": "Manufacturer: Contoso Power (synthetic)",
+   "source_id": "P1",
+   "value": "Contoso Power (synthetic)"
+  },
+  "parameters": [
+   {
+    "parameter": "Rated voltage",
+    "quote": "Rated voltage: 12 kV",
+    "source_id": "P1",
+    "unit": "kV",
+    "value": "12"
+   },
+   {
+    "parameter": "Enclosure",
+    "quote": "Enclosure: IP4X",
+    "source_id": "P1",
+    "unit": null,
+    "value": "IP4X"
+   }
+  ],
+  "product_name": {
+   "quote": "Product datasheet - KX-12 Metal-clad switchgear",
+   "source_id": "P1",
+   "value": "KX-12 Metal-clad switchgear"
+  }
+ },
+ "key": "a36b7f2fc9b71f625a8ee53e0c4281a51d10b1f08c796e548a491a21c2a9149a",
+ "model": "openai/gpt-4.1",
+ "schema": "DatasheetParameters",
+ "usage": {
+  "cached_tokens": 0,
+  "tokens_in": 800,
+  "tokens_out": 120
+ }
+}

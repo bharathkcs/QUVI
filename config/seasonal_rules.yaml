@@ -1,0 +1,26 @@
+# A5-06 seasonal rules: additive shifts, applied only when the P50 completion (fabrication) or arrival
+# (transport) date falls inside the window. Windows are fixed month-day ranges that cover the usual dates;
+# the exact holiday dates move each year, so these are PLANNING ASSUMPTIONS. Edit here; the source is shown
+# with every shift. Synthetic demo config: verify with the vendor before relying on it.
+rules:
+  - id: chinese_new_year
+    label: Chinese New Year factory closure
+    regions: [East Asia]
+    applies_to: fabrication          # added to the A5 lead time
+    window: {start: "01-20", end: "02-20"}
+    shift_days: 14
+    source: "Lunar New Year public holiday (official national holiday calendars); factories commonly close 2-4 weeks around it. Planning assumption."
+  - id: diwali
+    label: Diwali factory slowdown
+    regions: [India]
+    applies_to: fabrication
+    window: {start: "10-15", end: "11-15"}
+    shift_days: 7
+    source: "Diwali national holiday (Government of India holiday list); plants commonly slow for about a week. Planning assumption."
+  - id: monsoon
+    label: South-west monsoon (road and site access)
+    regions: [India]
+    applies_to: transport            # passed to A7 as extra transport days, not added to the factory lead time
+    window: {start: "06-01", end: "09-30"}
+    shift_days: 4
+    source: "India Meteorological Department: south-west monsoon season June-September; slower road haulage and site access. Planning assumption."

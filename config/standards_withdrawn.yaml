@@ -1,0 +1,16 @@
+# Withdrawn / superseded IEC standards and the standard that replaced them (BR-33, A4 "standard" check).
+# Offering a withdrawn standard is not auto-rejected: the clause becomes NEEDS_REVIEW with the note
+# "withdrawn, replaced by X" so an engineer decides whether the older edition is acceptable.
+# Source for every entry: IEC Webstore publication history (the withdrawn publication's page names its
+# replacement). Re-check against the IEC catalogue when editing.
+withdrawn:
+  "IEC 60298": "IEC 62271-200"        # AC metal-enclosed switchgear 1-52 kV; IEC Webstore publication history
+  "IEC 60056": "IEC 62271-100"        # HV AC circuit-breakers; IEC Webstore publication history
+  "IEC 60129": "IEC 62271-102"        # AC disconnectors and earthing switches; IEC Webstore publication history
+  "IEC 60265-1": "IEC 62271-103"      # HV switches 1-52 kV; IEC Webstore publication history
+  "IEC 60694": "IEC 62271-1"          # common specifications for HV switchgear; IEC Webstore publication history
+  "IEC 60466": "IEC 62271-201"        # AC insulation-enclosed switchgear 1-38 kV; IEC Webstore publication history
+  "IEC 60420": "IEC 62271-105"        # HV switch-fuse combinations; IEC Webstore publication history
+  "IEC 60470": "IEC 62271-106"        # HV AC contactors; IEC Webstore publication history
+  "IEC 60439-1": "IEC 61439-1 / 61439-2"  # LV switchgear assemblies; IEC Webstore publication history
+  "IEC 60146-4": "IEC 62040-3"        # UPS performance; IEC Webstore publication history

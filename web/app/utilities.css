@@ -1,0 +1,56 @@
+/* ---------------------------------------------------------------- utilities (replace the old inline styles)
+   In their own layer after `components`, so like the inline styles they replace they win over component rules. */
+@layer utilities {
+  .u-nomb { margin-bottom: 0; }
+  .u-span-all { grid-column: 1 / -1; } .u-min0 { min-width: 0; } .u-align-start { align-items: start; } .u-flex { display: flex; }
+  .u-flex-2 { flex: 2; } .u-static { position: static; } .u-prewrap { white-space: pre-wrap; } .u-fw-500 { font-weight: 500; }
+  .u-m0 { margin: 0; } .u-m-head { margin: 8px 0 6px; } .u-mt-0 { margin-top: 0; } .u-mt-8 { margin-top: var(--space-2); }
+  .u-mt-12 { margin-top: var(--space-3); } .u-mt-14 { margin-top: 14px; } .u-mt-18 { margin-top: 18px; } .u-mt-40 { margin-top: 40px; }
+  .u-mb-8 { margin-bottom: var(--space-2); } .u-mb-12 { margin-bottom: var(--space-3); } .u-mb-16 { margin-bottom: var(--space-4); }
+  .u-mb-20 { margin-bottom: var(--space-5); } .u-mr-8 { margin-right: var(--space-2); }
+  .u-gap-6 { gap: 6px; } .u-gap-8 { gap: var(--space-2); } .u-gap-12 { gap: var(--space-3); }
+  .u-jc-end { justify-content: flex-end; } .u-jc-center { justify-content: center; }
+  .u-w-auto { width: auto; } .u-w-36 { width: 36px; } .u-w-110 { width: 110px; } .u-w-200 { width: 200px; } .u-w-220 { width: 220px; }
+  .u-maxw-760 { max-width: 760px; } .u-maxw-860 { max-width: 860px; } .u-maxw-880 { max-width: 880px; }
+  .u-bare { border: 0; padding: 0; height: auto; }
+  .sk-title { height: 34px; width: 38%; } .sk-48 { height: 48px; } .sk-60 { height: 60px; } .sk-70 { height: 70px; } .sk-220 { height: 220px; }
+  .sk-260 { height: 260px; } .sk-300 { height: 300px; } .sk-420 { height: 420px; }
+  .scrim-top { z-index: 80; }
+  .sbar-empty { width: 100%; background: var(--line); }
+  tr.total td.tone-ok { color: var(--ok); }
+  .chart-table { margin-top: var(--space-2); font-size: var(--text-sm); }
+  .chart-table table { margin-top: var(--space-2); }
+  .chart-table th[scope="row"] { font-weight: var(--weight-medium); color: var(--ink); background: none; height: auto; text-transform: none; letter-spacing: 0; }
+  .ring-wrap .lbl { font-size: 14px; } .ring-wrap .lbl.sm { font-size: 11px; }
+}
+
+/* ---------------------------------------------------------------- must-win rules (unlayered, so they beat the layer above) */
+[hidden] { display: none; }
+input[type="checkbox"], input[type="radio"] { width: 16px; }
+.kpi { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none; transition: none; } }
+[data-motion="reduced"] *, [data-motion="reduced"] *::before, [data-motion="reduced"] *::after { animation: none; transition: none; }
+@media (min-width: 1024px) { .only-mobile { display: none; } }
+@media (max-width: 1023px) { .only-desktop { display: none; } }
+.pop-list a { text-decoration: none; }
+.palette .pin input { box-shadow: none; }
+.pipeline .node { text-decoration: none; }
+@media (max-width: 720px) { .pipeline .node { border-right: 0; } }
+.chip { border: 0; }
+.tabs button, .seg button { border: 0; }
+.brand { text-decoration: none; }
+.facts > div { border: 1px solid var(--line); }
+.stat { text-decoration: none; }
+.stat::after { content: none; }
+.stat-value { color: var(--ink); }
+.stat-value.tone-bad { color: var(--bad); }
+td.exp { padding: 0 0 0 10px; }
+tr.detail-row > td { padding: 0 16px 14px 50px; }
+.pager .pages button { border: 1px solid var(--line); }
+.pager .pages button[aria-current="page"] { border-color: color-mix(in srgb, var(--primary) 30%, var(--line)); }
+.qa-card { text-decoration: none; }
+.switch input { width: 100%; }
+/* WCAG 2.2 focus visible: every keyboard focus gets the same ring, even on controls that drop their outline above. */
+:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.switch input:focus-visible { outline: 0; }
+

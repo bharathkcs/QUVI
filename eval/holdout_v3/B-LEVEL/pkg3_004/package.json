@@ -1,0 +1,10 @@
+{
+ "_SYNTHETIC": true,
+ "category": "Cable containment",
+ "critical_path": true,
+ "currency": "INR",
+ "float_weeks": 2,
+ "fx_rates": {},
+ "package_code": "PKG3-004",
+ "tax_basis": "ex_tax"
+}

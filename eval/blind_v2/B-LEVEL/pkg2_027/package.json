@@ -1,0 +1,10 @@
+{
+ "_SYNTHETIC": true,
+ "category": "Busway",
+ "critical_path": true,
+ "currency": "INR",
+ "float_weeks": 17,
+ "fx_rates": {},
+ "package_code": "PKG2-027",
+ "tax_basis": "ex_tax"
+}

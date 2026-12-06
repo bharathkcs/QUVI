@@ -1,0 +1,21 @@
+{
+ "_SYNTHETIC": true,
+ "category": "Distribution transformer",
+ "critical_path": false,
+ "currency": "INR",
+ "float_weeks": 17,
+ "fx_rates": {
+  "EUR": {
+   "as_of": "2026-11-28",
+   "rate": 90.4,
+   "source": "_SYNTHETIC fixed rate (blind set v2)"
+  },
+  "USD": {
+   "as_of": "2026-11-28",
+   "rate": 83.25,
+   "source": "_SYNTHETIC fixed rate (blind set v2)"
+  }
+ },
+ "package_code": "PKG2-014",
+ "tax_basis": "ex_tax"
+}

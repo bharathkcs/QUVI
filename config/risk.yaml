@@ -1,0 +1,39 @@
+# Distribution parameters for schedule-impact estimates (days).
+# Overridable by REVIEW_CYCLE_DAYS_* environment variables.
+vendor_revision_days: {min: 5, mode: 10, max: 20}
+review_cycle_days:    {min: 7, mode: 14, max: 28}
+simulations: 10000
+rejection_prob_next_cycle: 0.25
+rejection_prob_not_submitted: 0.35
+max_review_cycles: 4
+road_days: {min: 2, mode: 4, max: 8}
+air_days: {min: 3, mode: 5, max: 7}
+customs_days: {min: 3, mode: 7, max: 15}
+last_mile_days: {min: 1, mode: 2, max: 5}
+sea_lognormal_sigma: 0.15
+event_probability: {confirmed: 0.9, reported: 0.5, speculative: 0.2, resolved: 0.0}
+critical_float_days: 10
+expedite_default_pct: 8
+# A5 fallbacks
+quote_optimism: 1.07
+# quote_only is the band for a category the model never saw. Dev history (1,500 orders): median log(actual/quote) +0.069,
+# conformal P10-P90 offsets -0.186 / +0.181 within a known category. A new category has no calibration rows of its own, so the
+# offsets are widened 1.8x (prior: between-category spread equal to the within-category spread, plus a shift margin).
+quote_only: {p10: 0.77, p50: 1.07, p90: 1.48}
+# vendor_on_time_rate has NO default (A5-02): missing -> null + reason; the model uses its training median and says so
+lead_time_defaults: {market_tightness_index: 1.10, tariff_exposure: 0, expedite_requested: 0, customization: configured, quantity: 1}
+# A7-05: chokepoints that are alternatives to each other (a shipment passes one of them, never both)
+# A7-05: share of shipments that divert to the lane's alternative once the primary chokepoint is disrupted
+route_divert_probability: 0.5
+exclusive_route_groups:
+  - [Suez Canal, Bab-el-Mandeb Strait, Cape of Good Hope]
+  - [Strait of Malacca, Sunda Strait]
+  - [Strait of Hormuz, Salalah]
+# A7-03/07: joint Monte Carlo across a project. Items on the same lane share the sea-transit draw and items exposed
+# to the same event share its draw; fabrication draws are correlated through one market factor (Gaussian copula).
+joint:
+  fabrication_correlation: 0.30
+  simulations: 2000
+  default_install_days: 0
+# A7-01: amber when the latest safe PO date is this close
+po_warning_days: 14

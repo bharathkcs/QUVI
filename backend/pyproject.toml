@@ -1,0 +1,54 @@
+[project]
+name = "quvi"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = ["fastapi", "uvicorn[standard]", "pydantic>=2", "pydantic-settings", "email-validator", "sqlalchemy>=2", "alembic",
+                "psycopg[binary]", "pint", "pymupdf", "rapidfuzz", "pyyaml", "numpy", "pandas", "scikit-learn", "python-multipart",
+                "itsdangerous", "httpx", "cryptography", "user-agents", "geoip2", "mcp", "reportlab", "jinja2",
+                "litellm", "instructor", "langgraph", "langgraph-checkpoint-postgres", "langgraph-checkpoint-sqlite",
+                "lightgbm", "pgvector", "celery", "redis", "boto3"]
+
+[project.optional-dependencies]
+# Local embedding + reranker models (bge-m3, bge-reranker-v2-m3). Pulls in torch (~2 GB); without it the
+# built-in LSA embedder is used and retrieval stays fully offline.
+embeddings = ["sentence-transformers"]
+# Scanned pages: RapidOCR (PP-OCR models on onnxruntime, models ship inside the wheel). Tesseract is used first when installed. ADR 0009.
+ocr = ["rapidocr-onnxruntime"]
+test = ["pytest", "playwright", "respx", "aiosmtpd", "moto[server]", "mmdb_writer", "netaddr", "hypothesis", "pytest-cov", "pytest-xdist"]
+# W9: embedded PostgreSQL 16 + pgvector for running the suite on Postgres without Docker (scripts/pg_test.py). Dev only.
+pgtest = ["pgserver"]
+dev = ["ruff", "mypy", "types-PyYAML"]
+
+[tool.setuptools]
+packages = []
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 150
+target-version = "py312"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+ignore = ["E731", "E741", "B008", "I001"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+# PyMuPDF and redis-py ship partial annotations (many methods untyped); calls into them are allowed, our code stays strict.
+untyped_calls_exclude = ["pymupdf", "redis"]
+
+[[tool.mypy.overrides]]
+# Celery ships no type hints, so @celery.task is an untyped decorator; typing the tasks themselves stays strict.
+module = "app.conductor.tasks"
+disallow_untyped_decorators = false
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/mcp_server.py"]
