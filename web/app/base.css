@@ -27,11 +27,11 @@
   /* ---------------------------------------------------------------- buttons */
   button, .btn {
     font: inherit; font-size: 13px; font-weight: 600; line-height: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    height: var(--ctl-h); min-width: var(--ctl-h); padding: 0 12px; border-radius: var(--r-ctl); border: 1px solid var(--primary); cursor: pointer; white-space: nowrap;
-    background: var(--primary); color: var(--primary-ink); text-decoration: none; box-shadow: var(--shadow);
+    height: var(--ctl-h); min-width: var(--ctl-h); padding: 0 12px; border-radius: var(--r-ctl); border: 1px solid var(--action); cursor: pointer; white-space: nowrap;
+    background: var(--action); color: var(--action-ink); text-decoration: none; box-shadow: var(--shadow);
     transition: background-color var(--fast), border-color var(--fast), color var(--fast), box-shadow var(--fast);
   }
-  button:hover:not(:disabled), .btn:hover { background: var(--primary-hover); border-color: var(--primary-hover); text-decoration: none; }
+  button:hover:not(:disabled), .btn:hover { background: var(--action-hover); border-color: var(--action-hover); text-decoration: none; }
   button:active:not(:disabled), .btn:active { transform: translateY(1px); }
   button:disabled { opacity: .5; cursor: not-allowed; }
   button.ghost, .btn.ghost { background: var(--panel); color: var(--ink-2); border-color: var(--line-2); }

@@ -1,44 +1,49 @@
 /* QUVI design tokens: the single source for colour, spacing, radius, type, depth, layout and motion.
-   Theme: QUVI green. Text is near-black, surfaces are white on a soft green-grey canvas, the brand green marks
-   actions, the current place and highlights. Status uses soft tints (green fine, amber attention, red critical) only as
-   small labels, always with an icon and a word. System fonts only. */
+   Theme: neutral canvas, colourful accents. Text is near-black on white panels over a cool grey canvas. QUVI green is
+   the brand: the logo and the main action buttons (--action). Indigo (--primary) marks the current place and selection
+   (nav, tabs, links, focus, pager). Sections and icon tiles each carry their own hue (indigo, violet, sky, teal, amber,
+   rose, pink). Status uses soft tints (green fine, amber attention, red critical) with an icon and a word. */
 
 :root {
   color-scheme: light;
-  /* surfaces */
-  --bg: #f4f7f5; --panel: #ffffff; --panel-2: #f8fbf9; --panel-3: #eef4f0;
-  --line: #e2eae5; --line-2: #cddad2;
+  /* surfaces: neutral, cool grey */
+  --bg: #f5f6fa; --panel: #ffffff; --panel-2: #f9fafb; --panel-3: #f1f3f8;
+  --line: #e4e7ee; --line-2: #d0d5df;
   /* text: black */
-  --ink: #0f1712; --ink-2: #26302a; --muted: #4f5b54; --faint: #57635c;
-  /* the brand band (landing footer, mobile menu head) */
-  --shell: #0f3b24; --shell-2: #175234; --shell-ink: #f1f8f3; --shell-muted: #a9c7b4; --shell-line: rgba(255, 255, 255, .12);
-  /* brand: QUVI green */
+  --ink: #111827; --ink-2: #1f2937; --muted: #4b5563; --faint: #5b6474;
+  /* the brand band (landing footer, mobile menu head): deep indigo */
+  --shell: #1e1b4b; --shell-2: #312e81; --shell-ink: #eef2ff; --shell-muted: #c7d2fe; --shell-line: rgba(255, 255, 255, .14);
+  /* brand: QUVI green, for the logo and the main action buttons */
   --brand: #2f8f4e;
-  --primary: #237a43; --primary-hover: #1b6436; --primary-ink: #ffffff; --primary-soft: #e8f5ec; --primary-text: #1b6b3a;
+  --action: #237a43; --action-hover: #1b6436; --action-ink: #ffffff;
+  /* accent: indigo, for the current place, selection, links and focus */
+  --primary: #4f46e5; --primary-hover: #4338ca; --primary-ink: #ffffff; --primary-soft: #eef2ff; --primary-text: #3730a3;
   --accent: var(--primary); --accent-text: var(--primary-text); --accent-soft: var(--primary-soft); --accent-2: var(--primary-hover);
-  --hot: #237a43;
-  /* section hues, kept in the green family so the page reads as one theme */
-  --c-iris: #2f8f4e; --c-iris-bg: #e8f5ec; --c-iris-ink: #1b6b3a;
-  --c-teal: #0f8a7a; --c-teal-bg: #e5f5f2; --c-teal-ink: #0b6b5f;
-  --c-sky: #2f7f9e; --c-sky-bg: #e7f2f7; --c-sky-ink: #1f6380;
-  --c-violet: #4f7d5c; --c-violet-bg: #edf3ef; --c-violet-ink: #36583f;
-  --c-amber: #c27c0e; --c-amber-bg: #fdf4e3; --c-amber-ink: #8a5a06;
-  --c-rose: #c2410c; --c-rose-bg: #fdeee7; --c-rose-ink: #9a3412;
+  --hot: #e11d48;
+  /* section hues: genuinely different colours, so pages are not one colour */
+  --c-iris: #4f46e5; --c-iris-bg: #eef2ff; --c-iris-ink: #3730a3;
+  --c-teal: #0d9488; --c-teal-bg: #e6f7f5; --c-teal-ink: #0f766e;
+  --c-sky: #0284c7; --c-sky-bg: #e8f4fd; --c-sky-ink: #075985;
+  --c-violet: #7c3aed; --c-violet-bg: #f3eefe; --c-violet-ink: #5b21b6;
+  --c-amber: #d97706; --c-amber-bg: #fef6e6; --c-amber-ink: #92400e;
+  --c-rose: #e11d48; --c-rose-bg: #fdecef; --c-rose-ink: #9f1239;
+  --c-pink: #db2777; --c-pink-bg: #fdeef6; --c-pink-ink: #9d174d;
   --c-green: #2f8f4e; --c-green-bg: #e8f5ec; --c-green-ink: #1b6b3a;
-  --grad-brand: linear-gradient(135deg, #2f8f4e 0%, #237a43 60%, #1b6436 100%);
-  --grad-soft: linear-gradient(135deg, #f1f9f4 0%, #ffffff 70%);
+  --grad-brand: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
+  --grad-vivid: linear-gradient(90deg, #4f46e5 0%, #7c3aed 35%, #db2777 70%, #f59e0b 100%);
+  --grad-soft: linear-gradient(135deg, #eef2ff 0%, #ffffff 70%);
   /* state: soft tints, AA text */
   --ok: #1b6b3a; --ok-bg: #e8f5ec; --ok-line: #bfe3cb;
-  --warn: #8a5a06; --warn-bg: #fdf4e3; --warn-line: #f2d9a4;
+  --warn: #92400e; --warn-bg: #fef6e6; --warn-line: #f6d9a3;
   --bad: #b42318; --bad-bg: #fdeceb; --bad-line: #f5c2bd;
-  --info: #1f6380; --info-bg: #e7f2f7; --info-line: #c2dde9;
-  --grey: #4b5563; --grey-bg: #f1f4f2; --grey-line: #e2e8e4;
-  --hl: rgba(47, 143, 78, .16); --scrim: rgba(10, 30, 18, .45); --sk: #e8eee9; --sk-hi: #f5f8f6;
+  --info: #075985; --info-bg: #e8f4fd; --info-line: #bae0f7;
+  --grey: #4b5563; --grey-bg: #f3f4f6; --grey-line: #e5e7eb;
+  --hl: rgba(79, 70, 229, .16); --scrim: rgba(17, 24, 39, .45); --sk: #eceef3; --sk-hi: #f6f7fa;
   /* shape and depth */
   --radius: 12px; --r-ctl: 8px;
-  --shadow: 0 1px 2px rgba(16, 40, 24, .05), 0 1px 3px rgba(16, 40, 24, .04);
-  --shadow-hover: 0 8px 20px -8px rgba(16, 60, 32, .22);
-  --shadow-pop: 0 18px 40px -12px rgba(16, 50, 28, .28), 0 2px 6px rgba(16, 40, 24, .07);
+  --shadow: 0 1px 2px rgba(17, 24, 39, .05), 0 1px 3px rgba(17, 24, 39, .04);
+  --shadow-hover: 0 8px 20px -8px rgba(30, 27, 75, .22);
+  --shadow-pop: 0 18px 40px -12px rgba(30, 27, 75, .28), 0 2px 6px rgba(17, 24, 39, .07);
   /* type: one family everywhere */
   --font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--font);
@@ -57,27 +62,30 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b120e; --panel: #121b16; --panel-2: #16211b; --panel-3: #1c2a22; --line: #24342b; --line-2: #2f4338;
-  --ink: #eef5f0; --ink-2: #d3e0d8; --muted: #9fb2a6; --faint: #8a9e92;
-  --shell: #08100b; --shell-2: #13241a;
+  --bg: #0d0f17; --panel: #151826; --panel-2: #191d2d; --panel-3: #1f2436; --line: #272c40; --line-2: #343a52;
+  --ink: #eef0f7; --ink-2: #d4d8e6; --muted: #a3a9bf; --faint: #8f96ad;
+  --shell: #0a0b14; --shell-2: #1a1c33;
   --brand: #4fbf72;
-  --primary: #4fbf72; --primary-hover: #6fd18e; --primary-ink: #06140b; --primary-soft: #173524; --primary-text: #7fd89d;
-  --hot: #4fbf72;
-  --c-iris: #4fbf72; --c-iris-bg: #173524; --c-iris-ink: #9be3b3;
-  --c-teal: #2fc4b0; --c-teal-bg: #0f2e2a; --c-teal-ink: #84e3d6;
-  --c-sky: #5bb3d6; --c-sky-bg: #10283a; --c-sky-ink: #a3d6ec;
-  --c-violet: #8fbf9c; --c-violet-bg: #1a2a20; --c-violet-ink: #bcdcc5;
-  --c-amber: #f0b14d; --c-amber-bg: #2c2210; --c-amber-ink: #f6cf8a;
-  --c-rose: #f08a5d; --c-rose-bg: #321a10; --c-rose-ink: #f8b896;
+  --action: #4fbf72; --action-hover: #6fd18e; --action-ink: #06140b;
+  --primary: #818cf8; --primary-hover: #a5b4fc; --primary-ink: #0d0f17; --primary-soft: #23264a; --primary-text: #a5b4fc;
+  --hot: #fb7185;
+  --c-iris: #818cf8; --c-iris-bg: #22254a; --c-iris-ink: #c7d2fe;
+  --c-teal: #2dd4bf; --c-teal-bg: #0f2e2b; --c-teal-ink: #99f6e4;
+  --c-sky: #38bdf8; --c-sky-bg: #0c2a3d; --c-sky-ink: #bae6fd;
+  --c-violet: #a78bfa; --c-violet-bg: #2a2045; --c-violet-ink: #ddd6fe;
+  --c-amber: #fbbf24; --c-amber-bg: #2d230c; --c-amber-ink: #fde68a;
+  --c-rose: #fb7185; --c-rose-bg: #3a1620; --c-rose-ink: #fecdd3;
+  --c-pink: #f472b6; --c-pink-bg: #3a1530; --c-pink-ink: #fbcfe8;
   --c-green: #4fbf72; --c-green-bg: #173524; --c-green-ink: #9be3b3;
-  --grad-brand: linear-gradient(135deg, #4fbf72 0%, #2f8f4e 100%);
-  --grad-soft: linear-gradient(135deg, #142a1d 0%, #121b16 70%);
+  --grad-brand: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
+  --grad-vivid: linear-gradient(90deg, #818cf8 0%, #a78bfa 35%, #f472b6 70%, #fbbf24 100%);
+  --grad-soft: linear-gradient(135deg, #1c1f3a 0%, #151826 70%);
   --ok: #7fd89d; --ok-bg: #143022; --ok-line: #24533a;
-  --warn: #f6cf8a; --warn-bg: #2c2210; --warn-line: #5a4116;
+  --warn: #fde68a; --warn-bg: #2d230c; --warn-line: #5a4116;
   --bad: #ff9a8f; --bad-bg: #331512; --bad-line: #64291f;
-  --info: #a3d6ec; --info-bg: #10283a; --info-line: #22476a;
-  --grey: #c3cec7; --grey-bg: #1a241e; --grey-line: #2a3830;
-  --hl: rgba(79, 191, 114, .22); --scrim: rgba(0, 0, 0, .6); --sk: #18231d; --sk-hi: #202e26;
+  --info: #bae6fd; --info-bg: #0c2a3d; --info-line: #1e4a66;
+  --grey: #c4c9d8; --grey-bg: #1b1f2e; --grey-line: #2b3044;
+  --hl: rgba(129, 140, 248, .22); --scrim: rgba(0, 0, 0, .6); --sk: #1b1f2e; --sk-hi: #23283a;
   --shadow: 0 1px 2px rgba(0, 0, 0, .45); --shadow-hover: 0 6px 16px rgba(0, 0, 0, .5);
   --shadow-pop: 0 14px 34px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .4);
 }
@@ -85,8 +93,6 @@
 /* density */
 [data-density="compact"] { --ctl-h: 30px; --pad-y: 14px; --pad-x: 18px; --gap: 12px; }
 
-/* optional orange accent (Settings → Appearance); the default is QUVI green */
-[data-accent="orange"] { --brand: #d9480f; --primary: #c2410c; --primary-hover: #9a3412; --primary-soft: #fff1e8; --primary-text: #9a3412; --hl: rgba(194, 65, 12, .16);
-  --grad-brand: linear-gradient(135deg, #ea580c 0%, #c2410c 60%, #9a3412 100%); --grad-soft: linear-gradient(135deg, #fff6ef 0%, #ffffff 70%); --ok-line: #fbd5bd; }
-[data-theme="dark"][data-accent="orange"] { --brand: #fb8a4a; --primary: #fb8a4a; --primary-hover: #fda574; --primary-ink: #1a0b03; --primary-soft: #33190b; --primary-text: #fdae80;
-  --grad-brand: linear-gradient(135deg, #fb8a4a 0%, #ea580c 100%); }
+/* optional orange brand (Settings → Appearance): recolours the action buttons; the default is QUVI green */
+[data-accent="orange"] { --brand: #d9480f; --action: #c2410c; --action-hover: #9a3412; }
+[data-theme="dark"][data-accent="orange"] { --brand: #fb8a4a; --action: #fb8a4a; --action-hover: #fda574; --action-ink: #1a0b03; }

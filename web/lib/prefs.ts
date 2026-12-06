@@ -9,8 +9,8 @@ export type Motion = "full" | "reduced";
 export interface Appearance { accent: Accent; density: Density; motion: Motion }
 
 export const ACCENTS: { key: Accent; label: string; swatch: string }[] = [
-  { key: "quvi", label: "QUVI green (default)", swatch: "#237a43" },
-  { key: "orange", label: "Orange", swatch: "#c2410c" },
+  { key: "quvi", label: "QUVI green buttons (default)", swatch: "#237a43" },
+  { key: "orange", label: "Orange buttons", swatch: "#c2410c" },
 ];
 
 const DEFAULTS: Appearance = { accent: "quvi", density: "comfortable", motion: "full" };

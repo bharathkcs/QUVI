@@ -22,7 +22,7 @@ import { BOOT_SCRIPT } from "@/lib/prefs";
 
 export const metadata: Metadata = { title: "QUVI · AI-powered procurement & supply-chain intelligence", description: "QUVI (Quality · Unified · Vendor · Intelligence): bid leveling, vendor checks and delivery risk for project procurement.",
   icons: { icon: "/brand/quvi-icon-64.png", apple: "/brand/quvi-icon-192.png" } };
-export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f4f7f5" }, { media: "(prefers-color-scheme: dark)", color: "#0b120e" }] };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f5f6fa" }, { media: "(prefers-color-scheme: dark)", color: "#0d0f17" }] };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
