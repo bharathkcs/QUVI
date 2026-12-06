@@ -23,6 +23,8 @@ test("walkthrough video", async ({ page }) => {
   await expect(page.locator("#answer-hero")).toBeVisible({ timeout: DEMO_TIMEOUT });
   await pause(2500);
   await page.locator("#answer-hero").getByRole("link").first().click();
+  // the answer's link can open the package on another tab (e.g. Questions); the decision panel lives on Overview
+  await page.getByRole("tab", { name: "Overview" }).click();
   await expect(page.locator("#decision-panel")).toBeVisible();
   await page.getByRole("tab", { name: "Compare & award" }).click();
   await pause(2000);
