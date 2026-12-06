@@ -27,6 +27,18 @@ if ! mkdir -p "$STATE_DIR" "${STORAGE_DIR:-$STATE_DIR/storage}" "${OUTBOX_DIR:-$
   exit 1
 fi
 
+# Optional city/country lookup for the admin console (GEOIP_AUTO_UPDATE=true). The free database is too big for the
+# image, so it is fetched into the state volume on first start and refreshed when older than 30 days. A failed or slow
+# download never stops the server: locations just show "unknown" until the next start.
+if [ "${GEOIP_AUTO_UPDATE:-false}" = "true" ]; then
+  export GEOIP_DB_PATH="${GEOIP_DB_PATH:-$STATE_DIR/geoip/city.mmdb}"
+  if [ ! -s "$GEOIP_DB_PATH" ] || [ -n "$(find "$GEOIP_DB_PATH" -mtime +30 2>/dev/null)" ]; then
+    echo "start.sh: downloading the location database to $GEOIP_DB_PATH"
+    timeout "${GEOIP_DOWNLOAD_TIMEOUT:-120}" python3 /srv/scripts/geoip_update.py \
+      || echo "start.sh: location database download failed; continuing without city/country lookup" >&2
+  fi
+fi
+
 if [ "${MIGRATE_ON_START:-true}" = "true" ]; then
   # alembic itself logs nothing here (env.py does not load alembic.ini logging), so mark start and end for the operator.
   migrate_started=$(date +%s)

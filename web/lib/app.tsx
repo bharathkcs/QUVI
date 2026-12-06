@@ -5,10 +5,13 @@ import { createContext, Dispatch, ReactNode, SetStateAction, useCallback, useCon
 import { api, store } from "./api";
 import { Toasts } from "./overlays";
 import type { ConfirmOpts, DialogState, PromptOpts, Toast, ToastTone } from "./overlays";
-import { Appearance, applyAppearance, readAppearance, saveAppearance } from "./prefs";
+import { Appearance, applyAppearance, DEFAULT_APPEARANCE, effectiveColors, readAppearance, saveAppearance } from "./prefs";
+import { applyPalette } from "./palettes";
 
 export type { ConfirmOpts, PromptOpts, ToastTone };
-export type Me = { id: string; name: string; email: string; theme: string; language: string; phone?: string; notify_channels?: string[] };
+export type Me = { id: string; name: string; email: string; theme: string; language: string; phone?: string; notify_channels?: string[];
+  /** Set when this person may open the admin console (/admin/). */
+  is_admin?: boolean; admin_read_only?: boolean };
 export type Project = { id: string; name: string; is_demo: boolean };
 export type Agent = { code: string; name: string; mode: string; status: string; message?: string; last_run?: { summary: string } };
 /** Public runtime configuration (GET /runtime-config): values are JSON of any shape, so read them through cfgText. */
@@ -35,6 +38,8 @@ type Ctx = {
   /** In-app replacements for window.confirm / window.prompt: styled, keyboard friendly, translated. */
   confirm: (o: ConfirmOpts) => Promise<boolean>; promptText: (o: PromptOpts) => Promise<string | null>;
   appearance: Appearance; setAppearance: (a: Appearance) => void;
+  /** Re-read the public site settings (after the console changes one), so every part of the app sees the new value. */
+  reloadConfig: () => Promise<void>;
 };
 const C = createContext<Ctx>(null as unknown as Ctx);
 /** The app context itself, so a part of a page can re-provide it with a local override (see DetailScope). */
@@ -44,7 +49,9 @@ export const useApp = () => useContext(C);
 
 function applyTheme(cfg: RuntimeConfig, th?: string) {
   const d = cfgText(cfg, "ui.default_theme");
-  const theme = th && th !== "system" ? th : d && d !== "system" ? d : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  // Light is the default: only an explicit "dark" (the person's own choice, else the admin default) turns dark. "system" means light.
+  const pick = (v?: string) => (v === "light" || v === "dark" ? v : undefined);
+  const theme = pick(th) ?? pick(d) ?? "light";
   document.documentElement.dataset.theme = theme;
 }
 
@@ -141,6 +148,20 @@ function useLiveUpdates({ project, refreshAgents, setLang, lang, setRc, bumpTick
   }, [projectId, refreshAgents, setLang, lang, setRc, bumpTick]);
 }
 
+/** Colours: the site theme (console) or this person's own, re-applied whenever either changes. Site settings also
+ *  reload when the tab comes back into view, so a console change reaches pages that have no live event stream open. */
+function usePalette(rc: RuntimeConfig, appearance: Appearance, setRc: (c: RuntimeConfig) => void) {
+  useEffect(() => {
+    if (Object.keys(rc).length === 0) return;             // before /bootstrap: keep the remembered palette from BOOT_SCRIPT
+    applyPalette(effectiveColors(rc, appearance));
+  }, [rc, appearance]);
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === "visible") api<RuntimeConfig>("/runtime-config").then(setRc).catch(() => { /* offline: keep current */ }); };
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, [setRc]);
+}
+
 interface BootArgs { setRc: (c: RuntimeConfig) => void; setMe: Dispatch<SetStateAction<Me | null | undefined>>; setLangDict: (l: string, d: Record<string, string>) => void;
   setLang: (l: string) => Promise<void>; applyProjects: (ps: Project[]) => void; setAppearance: (a: Appearance) => void;
   setAnnouncements: (a: Announcement[]) => void }
@@ -178,7 +199,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [rc, setRc] = useState<RuntimeConfig>({});
   const [tick, setTick] = useState(0);
-  const [appearance, setAppearanceState] = useState<Appearance>({ accent: "quvi", density: "comfortable", motion: "full" });
+  const [appearance, setAppearanceState] = useState<Appearance>(DEFAULT_APPEARANCE);
   const [dr, setDr] = useState<{ title: string; body: ReactNode } | null>(null);
   const { toasts, toast, dismiss } = useToasts();
   const { dlg, setDlg, confirm, promptText } = useDialogs();
@@ -191,12 +212,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const bumpTick = useCallback(() => setTick((x) => x + 1), []);
   useBootstrap({ setRc, setMe, setLangDict, setLang, applyProjects, setAppearance: setAppearanceState, setAnnouncements: setBoot0 });
   useLiveUpdates({ project, refreshAgents, setLang, lang, setRc, bumpTick });
+  usePalette(rc, appearance, setRc);
 
   const value: Ctx = {
     me, setMe: (m) => { setMe(m); applyTheme(rc, m.theme); }, project, projects, selectProject, reloadProjects, rc, t, lang, setLang,
     agents, refreshAgents, tick, toast, feature, locale: LOCALES[lang] || "en-IN", confirm, promptText,
     drawer, drawerOpen: !!dr, appearance,
     setAppearance: (a) => { saveAppearance(a); setAppearanceState(a); },
+    reloadConfig: async () => { setRc(await api<RuntimeConfig>("/runtime-config")); },
   };
   return (
     <C.Provider value={value}>

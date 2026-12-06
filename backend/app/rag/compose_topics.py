@@ -23,10 +23,17 @@ from app.rag.compose_model import (
     trust_reasons,
 )
 from app.rag.compose_facts import Statement
-from app.rag.compose_plan import Plan, Table, flags_of, row, stmt, words
+from app.rag.compose_plan import Plan, Table, compare_question, flags_of, row, stmt, words
 
 _TOKEN = re.compile(r"[a-z0-9]{4,}")
 _GENERIC = {"what", "does", "require", "requires", "spec", "specification", "submittal", "which", "value", "this", "that", "with", "have", "from"}
+
+
+def _delivery_question(pm: ProjectModel) -> str:
+    """A delivery follow-up that names an item this project actually has (never a fixed demo code)."""
+    lt = lead_time(pm)
+    return f"What is the delivery risk for {lt[0]['item']}?" if lt else "What is the delivery risk?"
+
 TOPICS = [
     ("alternatives", r"alternative|datasheet|substitut|equivalent product|other products?"),
     ("watch", r"\bwatch\b|hormuz|suez|bab[- ]el|chokepoint|supply[- ]chain|shipping|\broute|red sea|geopolit|disruption|\bevents?\b"),
@@ -111,8 +118,8 @@ def submittal_plan(q: str, pm: ProjectModel, fl: set[str]) -> Plan | None:
     p.numbers = [stmt(f"Clause {d['code']} {d['param']}: spec {d['spec']}, submittal {d['sub']}.", r) for d, r in shown[:6]]
     _submittal_risks_next(p, pm, bad, focus, ov)
     p.evidence = [stmt(f"The spec says: \"{plain(f.quote)}\"", f) for d, _ in shown[:3] for f in pm.spec_lines(rf"^{re.escape(d['code'])}\b")[:1]]
-    p.followups = ["Why was the submittal marked revise and resubmit?", "What is the delivery risk for SWG-01?",
-        "Which alternatives meet every requirement?"]
+    p.followups = [f"Why is the submittal verdict {words(ov[0])}?" if ov else "Which clauses deviate from the spec?", _delivery_question(pm),
+        *(["Which alternatives meet every requirement?"] if pm.agent("A8") else [])]
     p.guidance = "Submittal approval is a human decision; use the Approve or Reject button on the submittal screen."
     return p
 
@@ -197,7 +204,7 @@ def watch_plan(q: str, pm: ProjectModel, fl: set[str]) -> Plan | None:
         if aff:
             p.nxt.append(stmt(f"Check {aff.group(1)} with its supplier for a different route or a revised delivery date, "
                 f"because of the event at {d['loc']}.", r))
-    p.followups = ["What is the delivery risk for SWG-01?", "Compare the three bids side by side.", "What should I do next on this package?"]
+    p.followups = [_delivery_question(pm), *([compare_question(len(pm.vendors))] if pm.vendors else []), "What should I do next on this package?"]
     return p
 
 
@@ -237,8 +244,8 @@ def trust_plan(q: str, pm: ProjectModel, fl: set[str]) -> Plan | None:
     if not p.nxt:
         p.nxt.append(stmt("No trust follow-up is needed; re-run Vendor trust if a vendor's documents change.", scope[0][2]))
     p.numbers = [stmt(f"{label(v.name)}: {m.group('label')}, {m.group('pct')}% of checks completed.", r) for v, m, r in scope]
-    p.followups = ["What are the risks in Vendor B's bid?", "Compare the three bids side by side.",
-                   "What should we ask Vendor B before proceeding?"]
+    vendor = label(scope[0][0].name)
+    p.followups = [f"What are the risks in {vendor}'s bid?", compare_question(len(pm.vendors)), f"What should we ask {vendor} before proceeding?"]
     return p
 
 
@@ -314,7 +321,7 @@ def overview_plan(q: str, pm: ProjectModel, fl: set[str]) -> Plan | None:
         p.nxt += sp.nxt[:1]
     for d, r in ev[:1]:
         p.risks.append(stmt(f"{d['loc']}: {d['cat']} (severity {d['sev']}, {d['st']}).", r))
-    p.followups = ["Compare the three bids side by side.", "Why is the delivery risk so high?",
+    p.followups = [compare_question(len(pm.vendors)), "Why is the delivery risk so high?",
         "What clarifications should we request before awarding?"]
     p.guidance = GUIDANCE
     return p

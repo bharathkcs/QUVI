@@ -5,16 +5,29 @@ import { adminApi, AdminProvider } from "./common";
 import type { AdminWho } from "@/lib/types";
 import { Analytics, Audit, Health, Maintenance } from "./activity";
 import { Agents, Features, Models, Overview, Settings } from "./config";
+import { Colours } from "./colours";
 import { Content, Templates } from "./content";
 import { Announcements, People, Places, Projects, Users } from "./people";
+import { AiPage } from "./ai";
+import { SignIns } from "./signins";
 
-const PAGES: [string, string, ComponentType][] = [
-  ["overview", "Overview", Overview], ["agents", "Agents", Agents], ["features", "Features", Features], ["settings", "Rules and settings", Settings],
-  ["content", "Content (languages)", Content], ["templates", "Templates", Templates], ["announcements", "Announcements", Announcements],
-  ["places", "Places and routes", Places], ["models", "ML models", Models], ["users", "Users", Users], ["projects", "Projects and data", Projects],
-  ["analytics", "Usage analytics", Analytics], ["people", "People and live now", People], ["audit", "Activity and audit", Audit],
-  ["health", "System health", Health], ["maintenance", "Maintenance", Maintenance],
+type Page = [string, string, ComponentType];
+/** The console menu in sections. The keys are the hash routes (#users …), so older links keep working. */
+const SECTIONS: [string, Page[]][] = [
+  ["Dashboard", [["overview", "Overview", Overview]]],
+  ["People", [["users", "Users", Users], ["sign-ins", "Sign-ins & devices", SignIns], ["people", "People and live now", People]]],
+  ["Product", [["features", "Features", Features], ["content", "Content", Content], ["templates", "Templates", Templates],
+    ["announcements", "Announcements", Announcements], ["colours", "Colours", Colours]]],
+  ["AI", [["ai", "AI settings & logs", AiPage], ["agents", "Agents", Agents], ["models", "ML models", Models]]],
+  ["System", [["settings", "Rules and settings", Settings], ["places", "Places and routes", Places], ["projects", "Projects and data", Projects],
+    ["analytics", "Usage analytics", Analytics], ["health", "System health", Health], ["maintenance", "Maintenance", Maintenance], ["audit", "Activity and audit", Audit]]],
 ];
+const PAGES: Page[] = SECTIONS.flatMap(([, pages]) => pages);
+
+function ConsoleNav({ page }: { page: string }) {
+  return (<nav>{SECTIONS.map(([section, pages]) => (<div key={section} className="admin-sec"><div className="admin-sec-label">{section}</div>
+    {pages.map(([k, label]) => <a key={k} href={`#${k}`} aria-current={page === k ? "page" : undefined} className={page === k ? "active" : ""}>{label}</a>)}</div>))}</nav>);
+}
 
 function NameForm({ onDone }: { onDone: (who: AdminWho) => void }) {
   const [err, setErr] = useState("");
@@ -45,8 +58,8 @@ export function AdminApp() {
   return (
     <AdminProvider readOnly={!!who.read_only}>
       <div className="admin-shell">
-        <aside className="admin-nav" aria-label="Console navigation"><div className="admin-brand"><span className="logo" aria-hidden="true">C</span>Console</div>
-          <nav>{PAGES.map(([k, label]) => <a key={k} href={`#${k}`} aria-current={page === k ? "page" : undefined} className={page === k ? "active" : ""}>{label}</a>)}</nav>
+        <aside className="admin-nav" aria-label="Console navigation"><div className="admin-brand"><span className="logo" aria-hidden="true">Q</span>Admin console</div>
+          <ConsoleNav page={page} />
           <p className="small muted admin-who">{who.name || ""}{who.read_only ? " · read-only" : ""}</p></aside>
         <main id="main" className="admin-main">{who.name ? <Current key={page} /> : <NameForm onDone={setWho} />}</main>
       </div>

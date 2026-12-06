@@ -1,6 +1,7 @@
 "use client";
-/** Alerts: disruptions on your delivery routes, from the route watch and from your own team. Headline figures, a route
- *  map strip, filters, one card per alert, the world events behind them, and "create an alert / try a what-if". */
+/** Alerts: disruptions on your delivery routes, from the route watch and from your own team. A compact figure strip,
+ *  the route watch corridor table, one row of filters, the alert table (details open inline), the world events behind
+ *  them, and "create an alert / try a what-if". */
 import { useMemo, useState } from "react";
 import { api, errorText } from "@/lib/api";
 import { useApp, useLoad } from "@/lib/app";
@@ -8,8 +9,9 @@ import { humanize } from "@/lib/humanize";
 import type { AlertRow, ItemRow, WorldEvent } from "@/lib/models";
 import { Icon } from "../icons";
 import { Column, DataTable, Hi, SearchField, Seg } from "../table";
-import { Chip, Empty, ErrorCard, PageHead, Skeleton, Stat } from "../ui";
-import { Act, AlertCard } from "./card";
+import { Chip, Empty, ErrorCard, PageHead, Skeleton } from "../ui";
+import { KpiStrip } from "../x";
+import { Act, AlertDetail, useAlertColumns } from "./card";
 import { CreateAlertDialog } from "./create";
 import { AlertsData, CustomAlert, headline, ScenarioKind, SEV_LABEL, sevBand, ShownAlert } from "./model";
 import { RouteWatch } from "./routes";
@@ -35,11 +37,13 @@ function AlertStats({ al }: { al: ShownAlert[] }) {
   const affected = new Set(open.flatMap((a) => a.affected_items || [])).size;
   const team = al.filter((a) => a.custom).length;
   return (
-    <div className="stats">
-      <Stat label={t("Need action")} value={open.length} icon="bell" tone={open.length ? "warn" : "ok"} hint={t("open alerts")} />
-      <Stat label={t("Critical")} value={critical} icon="alert" tone={critical ? "bad" : "ok"} tip={t("Severity 8 or higher.")} hint={t("severity 8 and above")} />
-      <Stat label={t("Equipment affected")} value={affected} icon="truck" tone={affected ? "info" : "ok"} hint={t("items on a disrupted route")} />
-      <Stat label={t("From your team")} value={team} icon="users" tone="accent" hint={t("alerts and what-ifs you created")} />
+    <div className="al-kpis">
+      <KpiStrip label={t("Alerts at a glance")} items={[
+        { label: t("Need action"), value: open.length, hint: t("open alerts"), strong: open.length > 0 },
+        { label: t("Critical"), value: critical, hint: t("severity 8 and above"), strong: critical > 0 },
+        { label: t("Equipment affected"), value: affected, hint: t("on a disrupted route") },
+        { label: t("From your team"), value: team, hint: t("alerts and what-ifs") },
+      ]} />
     </div>);
 }
 
@@ -55,20 +59,20 @@ function applyFilters(al: ShownAlert[], f: Filters): ShownAlert[] {
     .sort((a, b) => Number(b.status === "open") - Number(a.status === "open") || b.severity - a.severity || b.created_at.localeCompare(a.created_at));
 }
 
+/** Every filter on one line: search, status, severity, source and equipment, all the same height. */
 function FilterBar({ f, set, items }: { f: Filters; set: (p: Partial<Filters>) => void; items: ItemRow[] }) {
   const { t } = useApp();
   return (
-    <div className="al-filters card">
+    <div className="toolbar al-filters" role="search" aria-label={t("Filter alerts")}>
       <SearchField value={f.q} onChange={(q) => set({ q })} placeholder={t("Search alerts, places or equipment")} />
       <Seg label={t("Status")} value={f.status} onChange={(status) => set({ status })}
         items={[{ key: "open", label: t("Needs action") }, { key: "done", label: t("Handled") }, { key: "all", label: t("All") }]} />
-      <Seg label={t("Severity")} value={f.sev} onChange={(sev) => set({ sev })}
-        items={[{ key: "all", label: t("Any severity") }, ...(["critical", "high", "medium", "low"] as const).map((k) => ({ key: k, label: t(SEV_LABEL[k]) }))]} />
-      <Seg label={t("Source")} value={f.source} onChange={(source) => set({ source })}
-        items={[{ key: "all", label: t("All sources") }, { key: "feed", label: t("Route watch") }, { key: "team", label: t("Your team") }]} />
-      <label className="al-item-f"><span className="sr-only">{t("Equipment")}</span>
-        <select value={f.item} onChange={(e) => set({ item: e.target.value })} aria-label={t("Equipment")}>
-          <option value="">{t("All equipment")}</option>{items.map((i) => <option key={i.id} value={i.code}>{i.code} · {i.name}</option>)}</select></label>
+      <select value={f.sev} onChange={(e) => set({ sev: e.target.value as SevF })} aria-label={t("Severity")}>
+        <option value="all">{t("Any severity")}</option>{(["critical", "high", "medium", "low"] as const).map((k) => <option key={k} value={k}>{t(SEV_LABEL[k])}</option>)}</select>
+      <select value={f.source} onChange={(e) => set({ source: e.target.value as SourceF })} aria-label={t("Source")}>
+        <option value="all">{t("All sources")}</option><option value="feed">{t("Route watch")}</option><option value="team">{t("Your team")}</option></select>
+      <select className="al-eq" value={f.item} onChange={(e) => set({ item: e.target.value })} aria-label={t("Equipment")}>
+        <option value="">{t("All equipment")}</option>{items.map((i) => <option key={i.id} value={i.code}>{i.code} · {i.name}</option>)}</select>
     </div>);
 }
 
@@ -76,16 +80,20 @@ function AlertList({ d, act, onCreate }: { d: AlertsData; act: Act; onCreate: (k
   const { t } = useApp();
   const [f, setF] = useState<Filters>({ q: "", status: "open", sev: "all", source: "all", item: "" });
   const rows = useMemo(() => applyFilters(d.alerts, f), [d.alerts, f]);
+  const columns = useAlertColumns(d.itemId, act, f.q);
+  const filtered = f.q.trim() !== "" || f.status !== "open" || f.sev !== "all" || f.source !== "all" || f.item !== "";
   return (
     <>
       <AlertStats al={d.alerts} />
       <RouteWatch alerts={d.alerts} events={d.events} items={d.items} itemId={d.itemId} />
-      <FilterBar f={f} set={(p) => setF({ ...f, ...p })} items={d.items} />
-      <p className="small muted al-count" role="status">{rows.length} {t(rows.length === 1 ? "alert shown" : "alerts shown")}</p>
-      {rows.length ? <div className="al-list">{rows.map((a) => <AlertCard key={a.id} a={a} act={act} itemId={d.itemId} />)}</div>
-        : <div className="card"><Empty icon="checkCircle" tone="ok" title={t(f.status === "open" ? "Nothing needs action." : "No alerts match these filters.")}
-          hint={t("Your delivery routes look clear. Heard about something the feeds missed? Add it yourself.")}
-          action={<button className="ghost" onClick={() => onCreate("alert")}><Icon name="plus" size={15} />{t("Create an alert")}</button>} /></div>}
+      <section className="x-card al-box" aria-label={t("Your alerts")}>
+        <FilterBar f={f} set={(p) => setF({ ...f, ...p })} items={d.items} />
+        <DataTable rows={rows} columns={columns} rowKey={(a) => a.id} noun="alerts" expand={(a) => <AlertDetail a={a} />}
+          empty={<Empty icon="checkCircle" tone="ok" title={t(!filtered ? "Nothing needs action." : "No alerts match these filters.")}
+            hint={filtered ? undefined : t("Your delivery routes look clear. Heard about something the feeds missed? Add it yourself.")}
+            action={filtered ? <button className="ghost sm" onClick={() => setF({ q: "", status: "open", sev: "all", source: "all", item: "" })}>{t("Clear filters")}</button>
+              : <button className="ghost" onClick={() => onCreate("alert")}><Icon name="plus" size={15} />{t("Create an alert")}</button>} />} />
+      </section>
     </>);
 }
 

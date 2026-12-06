@@ -17,7 +17,7 @@ from typing import Any
 
 from app.rag.compose_facts import Citations, Statement, source_label, statement_ok
 from app.rag.compose_model import ProjectModel, build_model, label, lead_time
-from app.rag.compose_plan import Plan, Table, flags_of
+from app.rag.compose_plan import Plan, Table, compare_question, flags_of
 from app.rag.compose_topics import plan_for
 from app.trust.numbers import numbers_in
 
@@ -105,7 +105,7 @@ def _followup_lines(followups: list[str], sections: list[dict[str, str]]) -> lis
 def default_followups(pm: ProjectModel) -> list[str]:
     out: list[str] = []
     if pm.vendors:
-        out += ["Compare the three bids side by side.", "What is the award readiness status?"]
+        out += [compare_question(len(pm.vendors)), "What is the award readiness status?"]
     if pm.agent("A4"):
         out.append("What is the status of the submittal?")
     if pm.agent("A7"):

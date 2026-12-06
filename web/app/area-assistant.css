@@ -193,11 +193,11 @@
   @media (max-width: 760px) { .as-work { grid-template-columns: minmax(0, 1fr); } .hist-col { display: none; } .assistant.as2.as-side { width: 100vw; } }
 
   [data-motion="reduced"] .as2 *, [data-motion="reduced"] .assistant.as2 { animation: none; transition: none; }
-  @media (prefers-reduced-motion: reduce) { .as2 *, .assistant.as2 { animation: none; transition: none; } }
+  /* tables scroll sideways instead of breaking words into one-letter columns */
+  .ans-sec .md-table table { width: max-content; min-width: 100%; }
+  .ans-sec .md-table td { min-width: 88px; max-width: 260px; overflow-wrap: normal; word-break: normal; }
+  
 }
 
 /* Unlayered on purpose: the global focus outline is unlayered too; the compose box shows its own focus ring instead. */
-.cmp-box textarea:focus, .cmp-box textarea:focus-visible { outline: none; box-shadow: none;   /* tables scroll sideways instead of breaking words into one-letter columns */
-  .ans-sec .md-table table { width: max-content; min-width: 100%; }
-  .ans-sec .md-table td { min-width: 88px; max-width: 260px; overflow-wrap: normal; word-break: normal; }
-}
+.cmp-box textarea:focus, .cmp-box textarea:focus-visible { outline: none; box-shadow: none; }

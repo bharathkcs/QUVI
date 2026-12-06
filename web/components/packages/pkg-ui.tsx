@@ -2,7 +2,7 @@
 /** Small visual pieces of the package screens: category tile, stage track, deadline chip and supplier avatar. */
 import { useApp } from "@/lib/app";
 import { trust } from "@/lib/humanize";
-import { Icon } from "../icons";
+import { Icon, IconName } from "../icons";
 import { Badge, toneOf } from "../x";
 import { categoryLook, deadlineInfo, hueOf, initialsOf } from "./pkg-data";
 
@@ -20,7 +20,7 @@ export function StageTrack({ steps, mini }: { steps: [string, boolean][]; mini?:
     <ol className={`pk-track ${mini ? "mini" : ""}`} aria-label={`${t("Progress")}: ${done} / ${steps.length}`}>
       {steps.map(([label, ok], i) => (
         <li key={label} className={ok ? "on" : i === now ? "now" : ""} aria-current={i === now ? "step" : undefined} title={t(label)}>
-          <span className="pk-dot" aria-hidden="true">{ok ? <Icon name="check" size={mini ? 9 : 12} strokeWidth={3} /> : i + 1}</span>
+          <span className="pk-dot" aria-hidden="true">{ok ? <Icon name="check" size={mini ? 11 : 12} strokeWidth={3} /> : i + 1}</span>
           {!mini && <span className="pk-step-l">{t(label)}</span>}
           {mini && <span className="sr-only">{t(label)}{ok ? `: ${t("done")}` : ""}</span>}
         </li>))}
@@ -57,4 +57,16 @@ export function Figure({ label, value, tone, sub }: { label: string; value: Reac
       <b className="pk-fig-v">{value}</b>
       {sub && <span className="pk-fig-s">{sub}</span>}
     </div>);
+}
+
+export interface FactTile { icon: IconName; hue: string; label: string; value: string; hint?: string; meter?: number; who?: string }
+
+/** Key facts as slim rows: a coloured icon, a small label and the value. Shared by the package and equipment rows. */
+export function FactTiles({ items }: { items: FactTile[] }) {
+  return (
+    <ul className="pk2-tiles">{items.map((f) => (
+      <li key={f.label} className={`hue-${f.hue}`}><span className="pk2-tile-ic"><Icon name={f.icon} size={15} /></span>
+        <span className="u-min0"><span className="pk2-tile-l">{f.label}</span>
+          <b className="pk2-tile-v" title={f.value}>{f.who && <SupplierAvatar name={f.who} />}{f.value}</b>
+          {f.hint && <span className="pk2-tile-h">{f.hint}</span>}</span></li>))}</ul>);
 }

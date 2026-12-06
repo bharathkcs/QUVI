@@ -1,10 +1,11 @@
 "use client";
-import Link from "next/link";
 import { ReactNode, useMemo, useState } from "react";
 import { api, errorText, store } from "@/lib/api";
 import { Me, useApp, useLoad } from "@/lib/app";
 import { useHash } from "@/lib/hooks";
-import { ACCENTS, Appearance } from "@/lib/prefs";
+import { Appearance, PaletteChoice, paletteLocked } from "@/lib/prefs";
+import { colorsFor } from "@/lib/palettes";
+import { PalettePicker } from "../palette-picker";
 import { humanize } from "@/lib/humanize";
 import { Icon, IconName } from "../icons";
 import { Seg } from "../table";
@@ -28,8 +29,8 @@ const SECTIONS: [Section, string, IconName, string][] = [
   ["data", "Project data", "database", "Export or delete"],
 ];
 
-function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
-  return <div className="set-row"><div className="set-l"><b>{label}</b>{hint && <span>{hint}</span>}</div><div className="set-c">{children}</div></div>;
+function Row({ label, hint, wide, children }: { label: string; hint?: string; wide?: boolean; children: ReactNode }) {
+  return <div className={wide ? "set-row set-wide" : "set-row"}><div className="set-l"><b>{label}</b>{hint && <span>{hint}</span>}</div><div className="set-c">{children}</div></div>;
 }
 
 function ProfileSection({ st }: { st: SettingsResponse }) {
@@ -48,23 +49,26 @@ function ProfileSection({ st }: { st: SettingsResponse }) {
         <Row label={t("Language")} hint={t("The language of menus and labels")}><select name="language" defaultValue={lang} aria-label={t("Language")}>
           <option value="en">English</option><option value="ta">தமிழ் (Tamil)</option><option value="hi">हिन्दी (Hindi)</option></select>
           <p className="small muted i18n-note" id="i18n-note">{t("Hindi and Tamil text is awaiting review by a native speaker.")}</p></Row>
-        <Row label={t("Theme")} hint={t("Light, dark, or follow your computer")}><select name="theme" defaultValue={st.profile.theme} aria-label={t("Theme")}>
-          <option value="system">{t("Same as my computer")}</option><option value="light">{t("Light")}</option><option value="dark">{t("Dark")}</option></select></Row>
+        <Row label={t("Theme")} hint={t("Light or dark")}><select name="theme" defaultValue={st.profile.theme === "dark" ? "dark" : "light"} aria-label={t("Theme")}>
+          <option value="light">{t("Light")}</option><option value="dark">{t("Dark")}</option></select></Row>
         <div className="set-actions"><button><Icon name="check" size={15} />{t("Save changes")}</button></div>
       </form>
     </Panel>);
 }
 
 function AppearanceSection() {
-  const { t, appearance, setAppearance } = useApp();
+  const { t, appearance, setAppearance, rc } = useApp();
   const set = (p: Partial<Appearance>) => setAppearance({ ...appearance, ...p });
+  const locked = paletteLocked(rc);
+  const siteColors = colorsFor(String(rc["ui.palette"] ?? "quvi"), rc["ui.custom_colors"]);
   return (
     <Panel id="appearance" icon="brush" title={t("Appearance")} sub={t("Saved on this computer only. Changes apply straight away.")}>
       <div className="set-form">
-        <Row label={t("Accent colour")} hint={t("The colour of buttons and highlights")}>
-          <div className="swatches" role="group" aria-label={t("Accent colour")}>{ACCENTS.map((a) => (
-            <button key={a.key} type="button" className="swatch" style={{ background: a.swatch }} aria-pressed={appearance.accent === a.key}
-              aria-label={a.label} title={a.label} onClick={() => set({ accent: a.key })}>{appearance.accent === a.key && <Icon name="check" size={16} />}</button>))}</div></Row>
+        <Row wide label={t("Colour theme")}
+          hint={locked ? t("Your admin has set the colours for everyone.") : t("Recolours buttons, highlights and the brand band on every page")}>
+          <PalettePicker label={t("Colour theme")} value={locked ? "site" : appearance.palette} disabled={locked} t={t}
+            onChange={(k) => set({ palette: k as PaletteChoice })} custom={appearance.custom} onCustom={(custom) => set({ custom, palette: "custom" })}
+            site={{ label: t("Site colours (set by your admin)"), colors: siteColors }} /></Row>
         <Row label={t("Spacing")} hint={t("Compact fits more rows on the screen")}>
           <Seg label={t("Spacing")} value={appearance.density} onChange={(density) => set({ density })}
             items={[{ key: "comfortable", label: t("Comfortable") }, { key: "compact", label: t("Compact") }]} /></Row>
@@ -120,8 +124,7 @@ function AiSection({ ai }: { ai?: AiModels }) {
   const { t } = useApp();
   const llm = !!ai?.llm_configured;
   return (
-    <Panel icon="shield" tone="ok" title={t("AI & privacy")} sub={t("A summary. The full picture is on the AI governance page.")}
-      extra={<Link className="btn sm ghost" href="/governance/">{t("Open AI governance")}<Icon name="arrowRight" size={13} /></Link>}>
+    <Panel icon="shield" tone="ok" title={t("AI & privacy")} sub={t("How AI is used for your projects.")}>
       <div className="set-form">
         <Row label={t("AI mode")} hint={llm ? t("An AI model reads documents and writes answers") : t("Fixed rules only. Nothing is sent to an AI provider.")}>
           <Chip label={llm ? t("AI model on") : t("Rules only")} cls={llm ? "info" : "ok"} /></Row>

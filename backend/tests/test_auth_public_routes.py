@@ -41,6 +41,8 @@ PUBLIC: dict[tuple[str, str], str] = {
     ("GET", "/api/v1/proof"): "public proof page (synthetic evidence only)",
     ("GET", "/console/{token}"): "old secret-URL console: 404 unless AUTH_REQUIRED=false",
     ("GET", "/console"): "admin console page: 404 unless the signed-in user is an admin",
+    ("GET", "/admin"): "admin console page (main address): 404 unless the signed-in user is an admin",
+    ("GET", "/admin/"): "admin console page (main address): 404 unless the signed-in user is an admin",
     ("GET", "/health"): "container health check",
     ("GET", "/healthz"): "liveness probe (W9)",
     ("GET", "/readyz"): "readiness probe (W9)",

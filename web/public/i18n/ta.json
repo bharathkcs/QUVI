@@ -499,5 +499,16 @@
 "suspicious text flagged": "சந்தேகத்திற்குரிய உரை குறிக்கப்பட்டது",
 "up to 10 MB": "10 MB வரை",
 "yes": "ஆம்",
-"{checked} of {total} clauses checked, {n} need a person": "{total} இல் {checked} பிரிவுகள் சரிபார்க்கப்பட்டன, {n} க்கு ஒருவர் தேவை"
+"{checked} of {total} clauses checked, {n} need a person": "{total} இல் {checked} பிரிவுகள் சரிபார்க்கப்பட்டன, {n} க்கு ஒருவர் தேவை",
+"Colour theme": "வண்ணக் கருப்பொருள்",
+"Your admin has set the colours for everyone.": "உங்கள் நிர்வாகி அனைவருக்குமான வண்ணங்களை அமைத்துள்ளார்.",
+"Recolours buttons, highlights and the brand band on every page": "ஒவ்வொரு பக்கத்திலும் பொத்தான்கள், சிறப்பம்சங்கள் மற்றும் பிராண்ட் பட்டையின் வண்ணத்தை மாற்றும்",
+"Site colours (set by your admin)": "தள வண்ணங்கள் (நிர்வாகி அமைத்தவை)",
+"Custom (pick your own)": "உங்கள் சொந்த வண்ணங்கள்",
+"Buttons": "பொத்தான்கள்",
+"Highlights": "சிறப்பம்சங்கள்",
+"Brand band": "பிராண்ட் பட்டை",
+"Main buttons and the logo": "முதன்மை பொத்தான்கள் மற்றும் லோகோ",
+"Selected menu item, tabs, links and focus": "தேர்ந்தெடுத்த மெனு, தாவல்கள், இணைப்புகள் மற்றும் கவனம்",
+"Dark band in the menu header and footer": "மெனு தலைப்பு மற்றும் அடிக்குறிப்பில் உள்ள அடர் பட்டை"
 }

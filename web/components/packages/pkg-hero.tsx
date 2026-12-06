@@ -1,5 +1,6 @@
 "use client";
-/** The package page header, like a profile: who/what it is, where it stands, and its key numbers as coloured tiles. */
+/** The package page header: one card with what it is, its five key numbers and its progress through the stages. */
+import Link from "next/link";
 import { inr } from "@/lib/api";
 import { useApp } from "@/lib/app";
 import { humanize, niceDate, packageStage } from "@/lib/humanize";
@@ -7,10 +8,10 @@ import type { BidsResponse, Clarification, LevelingEnvelope, PackageRow, Pending
 import type { PackageAnswer } from "@/lib/types";
 import { ReadinessChip } from "../answerhero";
 import { useAssistant } from "../assistant";
-import { Icon } from "../icons";
-import { Badge, KpiStrip, PageTitle, toneOf } from "../x";
+import { Icon, IconName } from "../icons";
+import { Badge, toneOf } from "../x";
 import { deadlineInfo, flagCount, isOpenStage, lowestOf, stageSteps } from "./pkg-data";
-import { DeadlineChip, StageTrack } from "./pkg-ui";
+import { CategoryTile, DeadlineChip } from "./pkg-ui";
 
 export interface PackageData {
   p: PackageRow; bids: BidsResponse; vendors: VendorRow[]; clar: Clarification[]; dec: PendingDecision[]; lev: LevelingEnvelope | null; answer: PackageAnswer | null;
@@ -25,22 +26,32 @@ function deadlineHint(d: PackageData, t: (k: string) => string): string {
   return `${niceDate(d.p.deadline)}${isOpenStage(d.p.status) && days >= 0 ? ` · ${days} ${t(days === 1 ? "day left" : "days left")}` : ""}`;
 }
 
-function HeroStats({ d }: { d: PackageData }) {
-  const { t } = useApp();
+interface Fact { key: string; label: string; value: React.ReactNode; hint?: string; hue: string; icon: IconName }
+
+function heroFacts(d: PackageData, t: (k: string) => string): Fact[] {
   const low = lowestOf(d.lev);
   const flags = flagCount(d.vendors);
   const invited = Math.max(d.bids.tracker.length, d.bids.bids.length);
   const rec = d.p.awarded_vendor || d.lev?.result.recommended?.vendor;
-  return <KpiStrip label={t("Package at a glance")} items={[
-    { label: t("Bids received"), value: <>{d.bids.bids.length}{invited ? <small> / {invited}</small> : null}</>,
+  return [
+    { key: "bids", label: t("Bids received"), value: <>{d.bids.bids.length}{invited ? <small> / {invited}</small> : null}</>, hue: "iris", icon: "users",
       hint: d.bids.not_yet_submitted.length ? `${d.bids.not_yet_submitted.length} ${t("still awaited")}` : t("every invited supplier has bid") },
-    { label: t("Lowest true price"), value: low ? inr(low.leveled_total) : t("Not yet"), hint: low ? low.vendor : t("shown once bids are compared") },
-    { label: t(d.p.awarded_vendor ? "Awarded to" : "Recommended"), value: <span className="x-kpi-word">{rec || t("Not decided yet")}</span>,
+    { key: "low", label: t("Lowest true price"), value: low ? inr(low.leveled_total) : t("Not yet"), hint: low ? low.vendor : t("shown once bids are compared"), hue: "teal", icon: "wallet" },
+    { key: "rec", label: t(d.p.awarded_vendor ? "Awarded to" : "Recommended"), value: rec || t("Not decided yet"), hue: "violet", icon: "award",
       hint: d.answer ? `${d.answer.comparable_vendors ?? 0} ${t("comparable bids")}` : undefined },
-    { label: t("Supplier checks"), value: flags ? `${flags} ${t("to review")}` : d.vendors.length ? t("All clear") : t("Not run yet"), strong: flags > 0,
+    { key: "checks", label: t("Supplier checks"), value: flags ? `${flags} ${t("to review")}` : d.vendors.length ? t("All clear") : t("Not run yet"), hue: flags ? "rose" : "green", icon: "shield",
       hint: d.vendors.length ? `${d.vendors.length - flags} ${t("of")} ${d.vendors.length} ${t("verified")}` : undefined },
-    { label: t("Bid deadline"), value: <span className="x-kpi-word">{d.p.deadline ? niceDate(d.p.deadline) : t("Not set")}</span>, hint: deadlineHint(d, t) },
-  ]} />;
+    { key: "due", label: t("Bid deadline"), value: d.p.deadline ? niceDate(d.p.deadline) : t("Not set"), hint: deadlineHint(d, t), hue: "amber", icon: "calendar" },
+  ];
+}
+
+/** "Stage 4 of 5 · Supplier awarded next": where the package is, in one chip. */
+function StageChip({ steps }: { steps: [string, boolean][] }) {
+  const { t } = useApp();
+  const done = steps.filter(([, ok]) => ok).length;
+  const next = steps.find(([, ok]) => !ok);
+  return <span className="pk3-tag" title={steps.map(([l, ok]) => `${ok ? "✓" : "○"} ${t(l)}`).join(" · ")}><Icon name="flag" size={12} />
+    {t("Stage")} {Math.min(done + 1, steps.length)} {t("of")} {steps.length}{next ? ` · ${t(next[0])}` : ` · ${t("done")}`}</span>;
 }
 
 export function PackageHero({ d }: { d: PackageData }) {
@@ -49,16 +60,24 @@ export function PackageHero({ d }: { d: PackageData }) {
   const { p } = d;
   const stage = packageStage(p.status);
   return (
-    <header className="pk-hero">
-      <PageTitle crumbs={[{ href: "/packages/", label: t("Packages & bids") }]}
-        title={<>{p.code} <span className="title-soft">{p.title}</span></>}
-        sub={<span className="pk-hero-meta">
-          {d.answer && !p.awarded_vendor ? <ReadinessChip status={d.answer.award_readiness} /> : <Badge tone={toneOf(stage.tone)}>{t(stage.label)}</Badge>}
-          <span>{humanize(p.category)}</span><span>{t("Reference")} <b className="mono">{p.rfq_ref}</b></span>
-          {isOpenStage(p.status) && <DeadlineChip deadline={p.deadline} open />}
-          {p.opened_early_by && <b>{t("Opened early by")} {p.opened_early_by}</b>}</span>}
-        actions={feature("ask_why") ? <button className="ghost" onClick={() => ask(`Summarise the bids for ${p.code}`)}><Icon name="sparkles" size={15} />{t("Ask about this package")}</button> : undefined} />
-      <HeroStats d={d} />
-      <StageTrack steps={packageSteps(d)} />
+    <header className="pk2-hero pk3-hero">
+      <span className="pk3-glow" aria-hidden="true" />
+      <div className="pk2-hero-top">
+        <CategoryTile category={p.category} lg />
+        <div className="u-min0 grow">
+          <nav className="pk2-crumb" aria-label={t("Breadcrumb")}><Link href="/packages/">{t("Packages & bids")}</Link><Icon name="chevronRight" size={12} /><span>{p.code}</span></nav>
+          <h1>{p.code} <span className="title-soft">{p.title}</span></h1>
+          <p className="pk-hero-meta">
+            {d.answer && !p.awarded_vendor ? <ReadinessChip status={d.answer.award_readiness} /> : <Badge tone={toneOf(stage.tone)}>{t(stage.label)}</Badge>}
+            <span className="pk3-tag"><Icon name="layers" size={12} />{humanize(p.category)}</span><span className="pk3-tag"><Icon name="file" size={12} />{t("Reference")} <b className="mono">{p.rfq_ref}</b></span>
+            <StageChip steps={packageSteps(d)} />
+            {isOpenStage(p.status) && <DeadlineChip deadline={p.deadline} open />}
+            {p.opened_early_by && <b>{t("Opened early by")} {p.opened_early_by}</b>}</p>
+        </div>
+        {feature("ask_why") && <button className="ghost pk3-ask" onClick={() => ask(`Summarise the bids for ${p.code}`)}><Icon name="sparkles" size={15} />{t("Ask about this package")}</button>}
+      </div>
+      <ul className="pk3-strip" aria-label={t("Package at a glance")}>{heroFacts(d, t).map((f) => (
+        <li key={f.key} className={`hue-${f.hue}`} title={f.hint}><span className="pk3-strip-ic"><Icon name={f.icon} size={14} /></span>
+          <span className="u-min0"><small>{f.label}</small><b>{f.value}</b></span></li>))}</ul>
     </header>);
 }

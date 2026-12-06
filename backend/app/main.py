@@ -22,7 +22,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import runtime_config
-from app.analytics import client_ip, geo, parse_ua, redact, truncate_ip
+from app.analytics import client_ip, parse_ua, place, redact, truncate_ip
 from app.api import routes_admin, routes_agents, routes_core, routes_corrections, routes_items, routes_packages
 from app.config import REPO_ROOT, get_settings
 from app.db import get_engine, init_db
@@ -194,7 +194,25 @@ FEATURE_ROUTES = [
     ("/api/v1/intake", "features.email_intake"),
     ("/api/v1/watch", "features.global_watch"),
     ("/api/v1/alerts", "features.global_watch"),
+    ("/api/v1/packages/", "features.packages"),
+    ("/api/v1/items/", "features.items"),
+    ("/api/v1/demo/upload", "features.supplier_check"),
 ]
+# Project-scoped lists of a module (console > Features): /api/v1/projects/<id>/packages, .../items, .../critical-path.
+FEATURE_PATTERNS = [
+    (re.compile(r"^/api/v1/projects/[^/]+/packages(?:/|$)"), "features.packages"),
+    (re.compile(r"^/api/v1/projects/[^/]+/(?:items|critical-path)(?:/|$)"), "features.items"),
+]
+_FEATURE_OFF = {"type": "feature_disabled", "title": "This feature is turned off by your administrator.", "status": 403}
+
+
+def _feature_off(db: Any, path: str) -> bool:
+    if any(path.startswith(prefix) and not runtime_config.get(db, key) for prefix, key in FEATURE_ROUTES):  # AC-AD-04
+        return True
+    if any(rx.match(path) and not runtime_config.get(db, key) for rx, key in FEATURE_PATTERNS):
+        return True
+    return ("/alternatives" in path and not runtime_config.get(db, "features.alternatives")) or (
+        path.endswith("/what-if") and not runtime_config.get(db, "features.what_if"))
 
 
 PROBE_PATHS = frozenset({"/healthz", "/readyz", "/metrics"})
@@ -207,13 +225,8 @@ def _gate_response(path: str, method: str) -> JSONResponse | None:
     threadpool so a slow or locked database never blocks the event loop (W13)."""
     Session = sessionmaker(get_engine(), expire_on_commit=False)
     with Session() as db:
-        for prefix, key in FEATURE_ROUTES:  # AC-AD-04
-            if path.startswith(prefix) and not runtime_config.get(db, key):
-                return JSONResponse({"type": "feature_disabled", "title": "This feature is switched off.", "status": 403}, status_code=403)
-        if ("/alternatives" in path and not runtime_config.get(db, "features.alternatives")) or (
-            path.endswith("/what-if") and not runtime_config.get(db, "features.what_if")
-        ):
-            return JSONResponse({"type": "feature_disabled", "title": "This feature is switched off.", "status": 403}, status_code=403)
+        if _feature_off(db, path):
+            return JSONResponse(_FEATURE_OFF, status_code=403)
         if (
             runtime_config.get(db, "maintenance.on")
             and method in ("POST", "PUT", "PATCH", "DELETE")
@@ -222,6 +235,30 @@ def _gate_response(path: str, method: str) -> JSONResponse | None:
         ):
             return JSONResponse({"type": "maintenance", "title": runtime_config.get(db, "maintenance.message"), "status": 503}, status_code=503)
     return None
+
+
+def _cookie_uid(request: Request) -> str | None:
+    """The signed-in user's id from the session cookie (no database read), or None."""
+    raw = request.cookies.get("pd_uid")
+    if not raw:
+        return None
+    try:
+        from app.deps import _signer
+
+        return str(_signer().loads(raw).partition(":")[0]) or None
+    except (BadData, AttributeError):  # tampered/expired cookie, or a payload that is not "uid:epoch"
+        return None
+
+
+_PROJECT_IN_PATH = re.compile(r"^/api/v1/projects/([A-Za-z0-9_-]{1,32})(?:/|$)")
+_SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
+
+
+def _request_project(request: Request, path: str) -> str | None:
+    """The project a request is about (path or ?project_id=), validated; used only to attribute AI calls."""
+    m = _PROJECT_IN_PATH.match(path)
+    pid = m.group(1) if m else request.query_params.get("project_id")
+    return pid if pid and _SAFE_ID.match(pid) else None
 
 
 def _record_usage(request: Request, path: str, status: int, latency_ms: int) -> None:
@@ -240,14 +277,7 @@ def _record_usage(request: Request, path: str, status: int, latency_ms: int) -> 
                     if path.startswith(("/api/v1/portal", "/b/"))
                     else "user"
                 )
-                uid = None
-                if request.cookies.get("pd_uid"):
-                    try:
-                        from app.deps import _signer
-
-                        uid = _signer().loads(request.cookies["pd_uid"]).partition(":")[0]
-                    except (BadData, AttributeError):  # tampered/expired cookie, or a payload that is not "uid:epoch"
-                        uid = None
+                uid = _cookie_uid(request)
                 db.add(
                     UsageEvent(
                         user_id=uid,
@@ -260,7 +290,7 @@ def _record_usage(request: Request, path: str, status: int, latency_ms: int) -> 
                         device=ua["device"],
                         browser=ua["browser"],
                         latency_ms=latency_ms,
-                        **geo(ip),
+                        **place(ip),
                     )
                 )
                 db.commit()
@@ -289,14 +319,17 @@ async def platform(request: Request, call_next: Any) -> Any:
     gate = await run_in_threadpool(_gate_response, path, request.method)
     if gate is not None:
         return gate
-    from app.logctx import accept_request_id, reset_request_id, set_request_id
+    from app.logctx import accept_request_id, reset_request_actor, reset_request_id, set_request_actor, set_request_id
 
     rid = accept_request_id(request.headers.get("x-request-id"))
     _rid_token = set_request_id(rid)
+    _actor_token = set_request_actor(_cookie_uid(request), _request_project(request, path)) if path.startswith("/api/") else None
     try:
         resp = await call_next(request)
     finally:
         reset_request_id(_rid_token)
+        if _actor_token is not None:
+            reset_request_actor(_actor_token)
     resp.headers["X-Request-ID"] = rid
     if path.startswith("/api/") and not path.endswith("/events/stream"):
         reqlog.info(

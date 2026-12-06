@@ -1,6 +1,6 @@
 /* Premium layer: the calm, colourful finish over the base component styles. Loaded after highlights.css in the same
    `components` layer, so equal-specificity rules here win by order. Colour comes only from tokens.css (soft section hues,
-   never saturated fills behind text). Motion respects [data-motion="reduced"] and prefers-reduced-motion. */
+   never saturated fills behind text). Motion respects [data-motion="reduced"] and the reduced-motion setting. */
 @layer components {
   /* ------------------------------------------------------------ canvas */
   body { background:
@@ -147,7 +147,7 @@
   .ai-fab { transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), opacity var(--dur) var(--ease); }
   @keyframes fab-ring { 0% { opacity: .9; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.18); } }
   [data-motion="reduced"] .ai-fab::after { animation: none; opacity: 0; }
-  @media (prefers-reduced-motion: reduce) { .ai-fab::after { animation: none; opacity: 0; } }
+  
   @media (max-width: 860px) { .ai-fab { display: none; } }
   .brand .mark { background: var(--grad-brand); border-radius: 7px; }
 

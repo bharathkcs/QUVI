@@ -7,18 +7,20 @@ import { useApp } from "@/lib/app";
 import { assistantName, docName } from "@/lib/humanize";
 import type { AskSource, DocRow } from "@/lib/models";
 import type { AssistantMode } from "./assistant";
-import { AnswerCard, BlockedAnswer, GuideAnswer, Progress, SourceList, withCitations } from "./assistant-answers";
+import { AnswerCard, BlockedAnswer, GuideAnswer, Progress } from "./assistant-answers";
 import { guideFor, PageGuide } from "./assistant-guides";
 import { currentChat, forget, openChat, reset, subscribe, turnsFor } from "./assistant-engine";
 import type { SourceView, Turn } from "./assistant-rules";
 import { HistoryList } from "./assistant/history-list";
+import { usePageTab } from "./assistant/page-tab";
 import { useSideWidth } from "./assistant/resize";
+import type { SubjectFacts } from "./assistant/suggest";
 import { AssistantWelcome } from "./assistant/welcome";
 import { Icon } from "./icons";
-import { Avatar, PdfHighlight } from "./ui";
+import { PdfHighlight } from "./ui";
 
 interface PanelProps {
-  path: string; projectId: string; owner: string; subject?: string; view: SourceView | null; setView: (v: SourceView | null) => void;
+  path: string; projectId: string; owner: string; subject?: string; facts?: SubjectFacts; view: SourceView | null; setView: (v: SourceView | null) => void;
   onAsk: (q: string) => void; onClose: () => void; asDrawer: boolean; mode: AssistantMode; setMode: (m: AssistantMode) => void;
 }
 
@@ -70,21 +72,22 @@ function SourceDetail({ view, onBack }: { view: SourceView; onBack: () => void }
   );
 }
 
-interface TurnProps { tn: Turn; guide: PageGuide; docs: number | null; suggestions: string[]; onAsk: (q: string) => void; onSource: (s: AskSource, n: number) => void; full: boolean }
+interface TurnProps { tn: Turn; guide: PageGuide; docs: number | null; onAsk: (q: string) => void; onSource: (s: AskSource, n: number) => void }
 
-function TurnView({ tn, guide, docs, suggestions, onAsk, onSource, full }: TurnProps) {
-  const { t, me } = useApp();
+function TurnView({ tn, guide, docs, onAsk, onSource }: TurnProps) {
+  const { t } = useApp();
   let body;
-  if (tn.kind === "guide") body = <GuideAnswer guide={guide} faq={tn.guide || null} onAsk={onAsk} />;
+  if (tn.kind === "guide") body = <GuideAnswer guide={guide} faq={tn.guide || null} />;
   else if (tn.kind === "blocked") body = <BlockedAnswer />;
-  else if (tn.err) body = <div className="ans-card bad"><div className="ans-head"><Icon name="xCircle" size={16} />{t("Something went wrong")}</div>
-    <p>{tn.err}</p><button type="button" className="ghost sm" onClick={() => onAsk(tn.q)}><Icon name="refresh" size={14} />{t("Try again")}</button></div>;
+  else if (tn.err) body = <div className="ans-card flat"><p className="as-err">{t("Something went wrong")}: {tn.err}</p>
+    <button type="button" className="link small" onClick={() => onAsk(tn.q)}>{t("Try again")}</button></div>;
   else if (!tn.a) body = <Progress step={tn.step} docs={docs} />;
-  else body = <AnswerCard tn={tn} suggestions={suggestions} onAsk={onAsk} onSource={onSource} showSources={!full} />;
+  else body = <AnswerCard tn={tn} onSource={onSource} onAsk={onAsk} />;
   return (
     <div className="as-turn">
-      <div className="as-q"><Avatar name={me?.name || "?"} /><div className="bubble">{tn.q}</div></div>
-      <div className="as-a"><span className="as-orb sm" aria-hidden="true"><Icon name="sparkles" size={12} /></span><div className="grow u-min0">{body}</div></div>
+      <div className="as-q"><div className="bubble">{tn.q}</div></div>
+      <div className="as-a"><span className="as-av" aria-hidden="true"><Icon name="sparkles" size={13} /></span>
+        <div className="grow u-min0">{body}</div></div>
     </div>
   );
 }
@@ -103,7 +106,6 @@ function Compose({ onAsk, full }: { onAsk: (q: string) => void; full: boolean })
           aria-label={t("Message the assistant")} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }} />
         <button disabled={!text.trim()} aria-label={t("Send")} className="cmp-send"><Icon name="send" size={15} /></button>
       </div>
-      <div className="as-foot2">{t("Enter to send, Shift + Enter for a new line. Answers come only from this project and link to their source.")}</div>
     </form>
   );
 }
@@ -120,18 +122,13 @@ function useEscape(view: SourceView | null, setView: (v: SourceView | null) => v
   }, [view, setView, mode, setMode, close, active]);
 }
 
-/** The latest answered turn's sources (shown in the right column of the workspace). */
-function lastSources(turns: Turn[]): AskSource[] {
-  const tn = [...turns].reverse().find((x) => x.a && !x.a.abstain);
-  return tn?.a ? withCitations(tn.a).sources || [] : [];
-}
-
 function useScrollEnd(turns: Turn[]) {
   const end = useRef<HTMLDivElement>(null);
   const count = turns.length;
   const last = turns[count - 1];
   const settled = !!last?.a || !!last?.err;
-  useEffect(() => { if (count) end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [count, settled]);
+  const revealed = settled && !last?.fresh;                  // a fresh answer is revealed block by block, then settles
+  useEffect(() => { if (count) end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [count, settled, revealed]);
   return end;
 }
 
@@ -147,7 +144,8 @@ export function AssistantPanel(p: PanelProps) {
   const end = useScrollEnd(turns);
   const { width, handle } = useSideWidth(!full);
   useEscape(view, setView, mode, setMode, p.onClose, p.asDrawer || full);
-  const suggestions = guide.suggestions(subject);
+  const tab = usePageTab();
+  const suggestions = guide.suggestions({ subject, title: p.facts?.title, vendors: p.facts?.vendors ?? [], tab });
   const onSource = useCallback((src: AskSource, num: number) => setView({ src, num }), [setView]);
   const newChat = () => { reset(); setView(null); setHistOpen(false); };
   const open = (id: string) => { openChat(owner, projectId, id); setView(null); setHistOpen(false); };
@@ -155,11 +153,10 @@ export function AssistantPanel(p: PanelProps) {
   const history = <HistoryList owner={owner} projectId={projectId} activeId={chatId} onOpen={open} onNew={newChat} onDeleted={(id) => forget(id)} />;
   const chat = (
     <div className="as-body2" aria-live="polite">
-      {turns.length === 0 && <AssistantWelcome guide={guide} suggestions={suggestions} onAsk={ask} owner={owner} projectId={projectId} onOpenChat={open} compactRecent={full} />}
-      {turns.map((tn) => <TurnView key={tn.n} tn={tn} guide={guide} docs={docs} suggestions={suggestions} onAsk={ask} onSource={onSource} full={full} />)}
+      {turns.length === 0 && <AssistantWelcome guide={guide} suggestions={suggestions} onAsk={ask} />}
+      {turns.map((tn) => <TurnView key={tn.n} tn={tn} guide={guide} docs={docs} onAsk={ask} onSource={onSource} />)}
       <div ref={end} />
     </div>);
-  const srcs = lastSources(turns);
   return (
     <aside className={`assistant as2 ${full ? "full" : "as-side"}`} id={p.asDrawer ? "drawer" : "assistant"} aria-label={t("Assistant")}
       role={full ? "dialog" : "complementary"} aria-modal={full || undefined} style={full ? undefined : { width }}>
@@ -167,12 +164,10 @@ export function AssistantPanel(p: PanelProps) {
       <PanelHead guide={guide} subject={subject} mode={mode} histOpen={histOpen} onHistory={() => setHistOpen(!histOpen)} onNew={newChat}
         onMode={() => setMode(full ? "side" : "full")} onClose={p.onClose} />
       {full ? (
-        <div className="as-work">
+        <div className={`as-work ${view ? "has-src" : ""}`}>
           <div className="as-col hist-col">{history}</div>
           <div className="as-col chat-col">{chat}<Compose onAsk={ask} full /></div>
-          <div className="as-col src-col">{view ? <SourceDetail view={view} onBack={() => setView(null)} />
-            : srcs.length ? <SourceList sources={srcs} onSource={onSource} open />
-              : <div className="src-empty"><Icon name="link" size={20} /><p>{t("Sources for the latest answer appear here. Select a numbered citation to read the exact line.")}</p></div>}</div>
+          {view && <div className="as-col src-col"><SourceDetail view={view} onBack={() => setView(null)} /></div>}
         </div>) : (<>
           {histOpen ? <div className="as-body2">{history}</div> : view ? <div className="as-body2"><SourceDetail view={view} onBack={() => setView(null)} /></div> : chat}
           <Compose onAsk={ask} full={false} />

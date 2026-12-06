@@ -4,7 +4,7 @@ from typing import Any
 
 from datetime import datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, Integer, String, Text, UniqueConstraint
+from sqlalchemy import JSON, Boolean, DateTime, Float, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, new_id, now
@@ -97,6 +97,24 @@ class UsageEvent(Base):
     device: Mapped[str | None] = mapped_column(String(20))
     browser: Mapped[str | None] = mapped_column(String(30))
     latency_ms: Mapped[int] = mapped_column(Integer)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    region: Mapped[str | None] = mapped_column(String(80))                    # state / province (local GeoIP database)
+
+
+class SignInEvent(Base):
+    """One row per successful sign-in: where (local GeoIP, truncated IP) and on what device. Same retention as usage_events."""
+    __tablename__ = "sign_in_events"
+    __table_args__ = (Index("ix_sign_in_events_at", "at"),)
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    user_id: Mapped[str | None] = mapped_column(String(32))
+    method: Mapped[str] = mapped_column(String(20), default="password")       # password | reset | dev
+    country: Mapped[str | None] = mapped_column(String(60))
+    region: Mapped[str | None] = mapped_column(String(80))
+    city: Mapped[str | None] = mapped_column(String(80))
+    ip_trunc: Mapped[str | None] = mapped_column(String(60))
+    device: Mapped[str | None] = mapped_column(String(20))
+    os: Mapped[str | None] = mapped_column(String(40))
+    browser: Mapped[str | None] = mapped_column(String(40))
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 

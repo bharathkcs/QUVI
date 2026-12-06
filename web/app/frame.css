@@ -1,0 +1,65 @@
+/* App frame: the slim top bar (Settings, notifications, theme on the right) and the sidebar footer (search, project,
+   tour, signed-in account). Menus in the footer open upwards. */
+@layer mono {
+  .topbar { gap: 4px; padding: 0 14px; }
+  .topbar .pop { right: 10px; }
+
+  .sf { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 12px; border-top: 1px solid var(--line); background: var(--panel-2); }
+  .sf-search .omni { flex: none; width: 100%; min-width: 0; max-width: none; display: block; }
+  .sf-search .omni-pop { top: auto; bottom: calc(100% + 6px); width: 340px; max-height: 60vh; }
+  .sf .pswitch { width: 100%; }
+  .sf .pswitch-btn { width: 100%; max-width: none; justify-content: flex-start; background: var(--panel); }
+  .sf .pswitch-btn .pname { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sf .pswitch-menu { top: auto; bottom: calc(100% + 6px); width: 300px; }
+  .sf .tour-btn { width: 100%; justify-content: flex-start; height: 32px; padding: 0 10px; color: var(--ink-2); }
+  .sf-me { position: relative; }
+  .sf-me-btn { width: 100%; height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 6px; border-radius: 10px; color: var(--ink);
+    background: var(--panel); border: 1px solid var(--line); box-shadow: none; }
+  .sf-me-btn:hover:not(:disabled) { background: var(--primary-soft); }
+  .sf-me-btn > svg { color: var(--muted); flex: none; }
+  .sf-who { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; line-height: 16px; }
+  .sf-who b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sf-who span { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .sf-me .menu { top: auto; bottom: calc(100% + 6px); left: 0; right: auto; width: 100%; min-width: 220px; }
+
+  /* folded sidebar: icons only */
+  .shell.mini .sf { padding: 8px 6px; align-items: center; }
+  .shell.mini .sf .pswitch-btn .pname, .shell.mini .sf .pswitch-btn > svg, .shell.mini .sf .tour-label, .shell.mini .sf-who, .shell.mini .sf-me-btn > svg { display: none; }
+  .shell.mini .sf .pswitch-btn, .shell.mini .sf .tour-btn, .shell.mini .sf-me-btn { width: 40px; padding: 0; justify-content: center; }
+  .shell.mini .sf .pswitch-menu, .shell.mini .sf-me .menu { left: 0; width: 280px; }
+
+  /* phone menu drawer: the footer sits at its bottom */
+  .navdrawer { display: flex; flex-direction: column; }
+  .navdrawer .nav { flex: 1; }
+  .navdrawer .sf { margin-top: auto; }
+  .sf .tour-btn .tour-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+}
+
+@layer mono {
+  /* Dark theme: the wordmark is dark blue, so it sits on a light chip to stay visible. */
+  [data-theme="dark"] .brand .quvi-wordmark, [data-theme="dark"] .brand .quvi-icon { background: #f5f7fb; border-radius: 10px; padding: 3px 8px; }
+}
+
+/* Turn 8: top bar = project (left), search-or-ask (centre), tour + notifications + theme (right); logo row lines up with it */
+@layer mono {
+  .topbar { gap: 12px; padding: 0 16px; }
+  .tb-left { flex: 1 1 0; min-width: 0; display: flex; align-items: center; }
+  .tb-center { flex: 0 1 560px; min-width: 0; display: flex; justify-content: center; }
+  .tb-right { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+  .tb-center .omni { flex: 1 1 auto; width: 100%; max-width: 560px; min-width: 0; }
+  .tb-center .omni > svg { left: 14px; }
+  .tb-center .omni input { height: 38px; padding-left: 40px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); font-size: 14px; transition: box-shadow var(--dur), background var(--dur); }
+  .tb-center .omni input:focus { background: var(--panel); box-shadow: var(--focus-ring, 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent)); }
+  .tb-center .omni-pop { left: 0; right: 0; width: auto; }
+  .tb-left .pswitch-btn { height: 38px; max-width: 260px; padding: 0 10px 0 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); }
+  .tb-left .pswitch-menu { left: 0; right: auto; }
+  .tb-right .tour-btn { height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); }
+  .tb-right .tour-btn .tour-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  @media (max-width: 1023px) { .tb-center { flex: 1 1 auto; } .tb-right { flex: none; } }
+
+  .side-brand { height: var(--top-h); padding: 0 8px 0 20px; }
+  .side-brand .brand { display: flex; align-items: center; height: 100%; }
+  .brand .quvi-wordmark { height: 32px; }
+  .shell.mini .side-brand { padding: 0; }
+  .sf { padding: 12px 10px; }
+}

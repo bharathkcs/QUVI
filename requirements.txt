@@ -1,0 +1,36 @@
+# QUVI backend dependencies (same list as backend/pyproject.toml). Python 3.12+.
+# You don't need to install these by hand: `python run.py` does it for you.
+fastapi
+uvicorn[standard]
+pydantic>=2
+pydantic-settings
+email-validator
+sqlalchemy>=2
+alembic
+psycopg[binary]
+pint
+pymupdf
+rapidfuzz
+pyyaml
+numpy
+pandas
+scikit-learn
+python-multipart
+itsdangerous
+httpx
+cryptography
+user-agents
+geoip2
+mcp
+reportlab
+jinja2
+litellm
+instructor
+langgraph
+langgraph-checkpoint-postgres
+langgraph-checkpoint-sqlite
+lightgbm
+pgvector
+celery
+redis
+boto3

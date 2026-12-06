@@ -7,27 +7,62 @@ import type { AdminProject, AdminUser, Announcement, LiveVisitor, PersonEvent, P
 
 function errMsg(e: unknown) { return e instanceof Error ? e.message : String(e); }
 
-export function Users() {
-  const { readOnly } = useAdmin();
+const DAY_MS = 864e5;
+const ACTIVE_DAYS = 30;
+const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : "—");
+const isActive = (x: AdminUser) => !!x.last_seen_at && Date.now() - new Date(x.last_seen_at).getTime() < ACTIVE_DAYS * DAY_MS;
+
+/** Totals: how many registered, how many really used it in the last 30 days, how many never came back after signing up. */
+function UserTotals({ u }: { u: AdminUser[] }) {
+  const active = u.filter(isActive).length;
+  const never = u.filter((x) => !x.last_seen_at).length;
+  const items: [string, number, string][] = [["Registered", u.length, "iris"], [`Active (last ${ACTIVE_DAYS} days)`, active, "green"],
+    ["Signed up, never used", never, "amber"], ["Blocked", u.filter((x) => x.status === "blocked").length, "rose"]];
+  return <div className="ad-totals">{items.map(([k, n, h]) => <div key={k} className={`ad-total hue-${h}`}><b>{n}</b><span>{k}</span></div>)}</div>;
+}
+
+function UserActions({ x, reload }: { x: AdminUser; reload: () => void }) {
   const { promptText, toast, confirm } = useApp();
-  const [u, , reload] = useLoad(() => adminApi<AdminUser[]>("/users"), []);
-  if (!u) return <p className="muted">Loading…</p>;
-  const block = async (id: string) => {
+  const block = async () => {
     const reason = await promptText({ title: "Block this user?", label: "Reason for blocking", minLength: 2, confirmLabel: "Block", danger: true });
     if (reason === null) return;
-    await adminApi(`/users/${id}/block`, { method: "POST", body: { reason } }); reload();
+    await adminApi(`/users/${x.id}/block`, { method: "POST", body: { reason } }); reload();
   };
-  const reset = async (id: string) => {
+  const reset = async () => {
     if (!(await confirm({ title: "Reset this password?", body: "Their sessions end; the next sign-in sets a new password or PIN.", confirmLabel: "Reset" }))) return;
-    await adminApi(`/users/${id}/reset-password`, { method: "POST" }); toast("Password cleared."); reload();
+    await adminApi(`/users/${x.id}/reset-password`, { method: "POST" }); toast("Password cleared."); reload();
   };
-  return (<><h1>Users</h1><Card><table><thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Last seen</th><th /></tr></thead><tbody>{u.map((x) => (
-    <tr key={x.id}><td>{x.name}</td><td>{x.email}</td><td>{x.status}</td><td className="small">{x.last_seen_at}</td>
-      <td>{!readOnly && (<>
-        {x.status === "blocked" && <button type="button" className="ghost" onClick={async () => { await adminApi(`/users/${x.id}/unblock`, { method: "POST" }); reload(); }}>Unblock</button>}
-        {x.status === "active" && <><button type="button" className="ghost" onClick={() => block(x.id)}>Block</button>{" "}
-          <button type="button" className="ghost" onClick={async () => { await adminApi(`/users/${x.id}/signout`, { method: "POST" }); toast("Signed out."); }}>Sign out</button>{" "}
-          <button type="button" className="ghost" onClick={() => reset(x.id)}>Reset password</button></>}</>)}</td></tr>))}</tbody></table></Card></>);
+  if (x.status === "blocked") return <button type="button" className="ghost" onClick={async () => { await adminApi(`/users/${x.id}/unblock`, { method: "POST" }); reload(); }}>Unblock</button>;
+  return (<><button type="button" className="ghost" onClick={block}>Block</button>{" "}
+    <button type="button" className="ghost" onClick={async () => { await adminApi(`/users/${x.id}/signout`, { method: "POST" }); toast("Signed out."); }}>Sign out</button>{" "}
+    <button type="button" className="ghost" onClick={reset}>Reset password</button></>);
+}
+
+const csvCell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+function exportUsers(u: AdminUser[]) {
+  const rows = [["Name", "Email", "Status", "Joined", "Sign-ins", "Last sign-in", "Last seen"],
+    ...u.map((x) => [x.name, x.email, x.status, x.created_at, x.sign_ins ?? 0, x.last_sign_in, x.last_seen_at])];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map(csvCell).join(",")).join("\n")], { type: "text/csv" }));
+  a.download = "users.csv"; a.click(); URL.revokeObjectURL(a.href);
+}
+
+export function Users() {
+  const { readOnly } = useAdmin();
+  const [q, setQ] = useState("");
+  const [u, , reload] = useLoad(() => adminApi<AdminUser[]>("/users"), []);
+  if (!u) return <p className="muted">Loading…</p>;
+  const needle = q.trim().toLowerCase();
+  const shown = needle ? u.filter((x) => `${x.name} ${x.email}`.toLowerCase().includes(needle)) : u;
+  return (<><h1>Users</h1><UserTotals u={u} />
+    <Card><div className="ad-tools"><input type="search" placeholder="Search name or email" aria-label="Search users" value={q} onChange={(e) => setQ(e.target.value)} />
+      <span className="muted small">{shown.length} of {u.length}</span><button type="button" className="ghost" onClick={() => exportUsers(shown)}>Export CSV</button></div>
+      <table><thead><tr><th>Name</th><th>Email</th><th>Joined</th><th className="num">Sign-ins</th><th>Last sign-in</th><th>Last seen</th><th>Status</th><th /></tr></thead>
+        <tbody>{shown.map((x) => (
+          <tr key={x.id}><td>{x.name || "—"}</td><td>{x.email}</td><td className="small">{when(x.created_at)}</td><td className="num">{x.sign_ins ?? 0}</td>
+            <td className="small">{when(x.last_sign_in)}</td><td className="small">{when(x.last_seen_at)}</td>
+            <td><span className={`chip nodot ${x.status === "blocked" ? "bad" : isActive(x) ? "ok" : x.last_seen_at ? "" : "warn"}`}>{x.status === "blocked" ? "Blocked" : isActive(x) ? "Active" : x.last_seen_at ? "Inactive" : "Never used"}</span></td>
+            <td>{!readOnly && <UserActions x={x} reload={reload} />}</td></tr>))}</tbody></table></Card></>);
 }
 
 export function Projects() {

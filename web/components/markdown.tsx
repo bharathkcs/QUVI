@@ -13,11 +13,15 @@ type Block =
 
 const CITE = /\[(S\d+)\]/;
 const INLINE = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|(?<!\w)_[^_\n]+_(?!\w)|\[[^\]]+\]\((?:https?:\/\/|\/)[^)\s]+\)|\[S\d+\]|\[[^\[\]\n]{2,160}\](?!\())/g;
+/** Table cells this short (dates, amounts, codes) never wrap; the table scrolls sideways instead. */
+const SHORT_CELL = 28;
 const SEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
 
 export interface MarkdownProps { text: string; onCite?: (id: string) => void; citeNumber?: (id: string) => number | null;
   /** Reader-facing citation label ("bid_B.pdf p.2") to source id, for answers that cite by label. */
-  labels?: Record<string, string> }
+  labels?: Record<string, string>;
+  /** Show only the first `limit` blocks (an answer being revealed block by block); all blocks when left out. */
+  limit?: number }
 
 const cells = (line: string): string[] => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
 const isRow = (l: string | undefined): l is string => !!l && l.includes("|");
@@ -112,7 +116,7 @@ function Table({ b, ...rest }: { b: Extract<Block, { kind: "table" }> } & Markdo
       <table>
         <thead><tr>{b.head.map((h, i) => <th key={i} scope="col" style={{ textAlign: b.align[i] as "left" }}><Inline {...rest} text={h} /></th>)}</tr></thead>
         <tbody>{b.rows.map((r, ri) => (
-          <tr key={ri}>{b.head.map((_, ci) => <td key={ci} style={{ textAlign: b.align[ci] as "left" }}><Inline {...rest} text={r[ci] ?? ""} /></td>)}</tr>))}</tbody>
+          <tr key={ri}>{b.head.map((_, ci) => <td key={ci} className={(r[ci] ?? "").length <= SHORT_CELL ? "nw" : undefined} style={{ textAlign: b.align[ci] as "left" }}><Inline {...rest} text={r[ci] ?? ""} /></td>)}</tr>))}</tbody>
       </table>
     </div>
   );
@@ -131,6 +135,7 @@ function BlockView({ b, ...rest }: { b: Block } & MarkdownProps) {
 }
 
 export function Markdown(props: MarkdownProps): ReactNode {
-  const blocks = parseBlocks(props.text);
+  const all = parseBlocks(props.text);
+  const blocks = props.limit == null ? all : all.slice(0, props.limit);
   return <div className="md">{blocks.map((b, i) => <BlockView key={i} b={b} text={props.text} onCite={props.onCite} citeNumber={props.citeNumber} labels={props.labels} />)}</div>;
 }

@@ -49,7 +49,7 @@ COPY models models
 COPY data data
 COPY deploy/start.sh /srv/deploy/start.sh
 # Operator scripts inside the image: `docker compose exec api python /srv/scripts/backup.py --out /srv/var/backups`.
-COPY scripts/backup.py scripts/restore.py scripts/smoke_deploy.py /srv/scripts/
+COPY scripts/backup.py scripts/restore.py scripts/smoke_deploy.py scripts/geoip_update.py /srv/scripts/
 COPY --from=web /web/out web/out
 # GET /api/v1/proof reads web/public/proof.json (routes_proof.PROOF); ship that one file, not the whole public folder.
 COPY --from=web /web/public/proof.json web/public/proof.json

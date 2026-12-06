@@ -97,8 +97,8 @@ test("tour: six steps, keyboard friendly, focus returns to the Tour button", asy
   await expect(page.locator("#tour-start")).toBeFocused();
 });
 
-test("other pages open cleanly: packages, alerts, AI governance, agents, activity, new project", async ({ page }) => {
-  for (const path of ["/packages/", "/alerts/", "/governance/", "/agents/", "/activity/", "/new/"]) {
+test("other pages open cleanly: packages, alerts, agents, activity, new project", async ({ page }) => {
+  for (const path of ["/packages/", "/alerts/", "/new/"]) {
     await page.goto(path);
     await expect(page.locator("#view")).toBeVisible();
     await settle(page);

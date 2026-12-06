@@ -19,7 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.analytics import client_ip, truncate_ip
+from app.analytics import client_ip, record_sign_in, truncate_ip
 from app.auth import hashing, limits, lockout, reset_code, roles
 from app.auth.clock import Clock, get_clock
 from app.auth.session import METHOD_PASSWORD, clear_session_cookie, set_session_cookie
@@ -209,6 +209,7 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
         if problem is not None:
             return problem
     set_session_cookie(response, request, user.id, user.session_epoch, METHOD_PASSWORD)
+    record_sign_in(db, request, user.id, "signup" if created else "password")
     return {**user_out(user), "created": created}
 
 
@@ -302,4 +303,5 @@ def reset_password(
     db.commit()
     log.info("password reset", extra={"user_id": user.id})
     set_session_cookie(response, request, user.id, user.session_epoch, METHOD_PASSWORD)
+    record_sign_in(db, request, user.id, "reset")
     return user_out(user)

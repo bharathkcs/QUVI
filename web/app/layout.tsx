@@ -14,15 +14,22 @@ import "./utilities.css";
 import "./login.css";
 import "./answer.css";
 import "./landing.css";
+import "./landing-visual.css";
 import "./admin.css";
 import "./mono.css";
+import "./home.css";
+import "./frame.css";
+import "./packages.css";
+import "./package-tabs.css";
+import "./equipment.css";
+import "./assistant-chat.css";
 import { AppProvider } from "@/lib/app";
 import { AssistantProvider } from "@/components/assistant";
 import { BOOT_SCRIPT } from "@/lib/prefs";
 
 export const metadata: Metadata = { title: "QUVI · AI-powered procurement & supply-chain intelligence", description: "QUVI (Quality · Unified · Vendor · Intelligence): bid leveling, vendor checks and delivery risk for project procurement.",
   icons: { icon: "/brand/quvi-icon-64.png", apple: "/brand/quvi-icon-192.png" } };
-export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f5f6fa" }, { media: "(prefers-color-scheme: dark)", color: "#0d0f17" }] };
+export const viewport: Viewport = { themeColor: "#f5f6fa" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

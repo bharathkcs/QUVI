@@ -1,42 +1,100 @@
-/* Sign-in card (W1): one calm centred card. Reads tokens only. */
-@layer components {
-  .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); }
-  .login-card { width: min(400px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-pop); padding: 24px 24px 18px; display: grid; gap: 12px; }
-  .login-brand { display: flex; align-items: center; gap: 10px; font-weight: 650; color: var(--ink-2); }
-  .login-card h1 { font-size: 18px; line-height: 24px; margin: 0; }
-  .login-help { margin: 0; font-size: 13.5px; line-height: 20px; }
-  .login-card label { display: grid; gap: 6px; font-weight: 600; font-size: 13px; color: var(--ink-2); }
-  .login-card input { height: 40px; font-size: 16px; }
+/* Sign-in / create account / forgot password: a split screen. Left, a colourful brand panel (brand band tokens, white
+   text, the animated agent hub); right, a clean form card with black text. Tokens only, so light and dark both work.
+   Below 900px only the form card shows. Motion sits under the reduced-motion setting: no-preference. */
+@layer components, utilities, mono;
+@layer mono {
+  .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 32px 16px;
+    background: radial-gradient(800px 520px at 0% 0%, var(--c-iris-bg), transparent 62%), radial-gradient(700px 520px at 100% 100%, var(--c-pink-bg), transparent 62%),
+      radial-gradient(600px 400px at 100% 0%, var(--c-teal-bg), transparent 60%), var(--bg); }
+  .login-shell { width: min(1040px, 100%); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-radius: 24px; overflow: hidden;
+    background: var(--panel); border: 1px solid var(--line); box-shadow: 0 40px 80px -36px rgba(30, 27, 75, .45), var(--shadow); }
+
+  /* brand panel */
+  .login-side { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: 18px; padding: 40px 40px 32px; color: var(--shell-ink);
+    background: radial-gradient(70% 60% at 100% 0%, rgba(124, 58, 237, .55), transparent 62%), radial-gradient(60% 60% at 0% 100%, rgba(13, 148, 136, .45), transparent 62%),
+      linear-gradient(160deg, var(--shell) 0%, var(--shell-2) 100%); }
+  .login-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .login-glow span { position: absolute; width: 300px; height: 300px; border-radius: 50%; filter: blur(60px); opacity: .35; background: #6366f1; top: -100px; left: -80px; }
+  .login-glow span + span { background: #db2777; top: auto; left: auto; bottom: -140px; right: -100px; opacity: .25; }
+  .login-logo { align-self: flex-start; display: inline-flex; padding: 8px 14px; border-radius: 14px; background: #fff; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .5); }
+  .login-logo .quvi-wordmark { height: 34px; width: auto; display: block; }
+  .login-promise { margin: 4px 0 0; font-size: 24px; line-height: 31px; font-weight: 700; letter-spacing: -.015em; color: #fff; text-wrap: balance; }
+  .login-values { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .login-values li { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; color: var(--shell-ink); }
+  .login-vic { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; color: #fff; background: rgba(255, 255, 255, .12);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
+  .login-values li:nth-child(1) .login-vic { background: rgba(129, 140, 248, .35); }
+  .login-values li:nth-child(2) .login-vic { background: rgba(251, 191, 36, .3); }
+  .login-values li:nth-child(3) .login-vic { background: rgba(45, 212, 191, .3); }
+  .login-side .lv-mini { align-self: center; margin: 6px 0 0; }
+  .login-side-foot { margin: auto 0 0; font-size: 12.5px; color: var(--shell-muted); text-align: center; }
+
+  /* form card */
+  .login-card { width: 100%; background: var(--panel); padding: 36px 40px 24px; display: grid; gap: 14px; align-content: center; }
+  .login-brand { position: relative; display: flex; align-items: center; justify-content: flex-end; min-height: 22px; }
+  .login-brand .quvi-full { display: none; }
+  .login-brand .login-back { color: var(--primary-text); font-weight: 600; text-decoration: none; }
+  .login-brand .login-back:hover { text-decoration: underline; }
+  .login-card h1 { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -.015em; margin: 0; color: var(--ink); }
+  .login-help { margin: 0; font-size: 14px; line-height: 21px; }
+  .login-form { display: grid; gap: 16px; }
+  .login-fields { display: grid; gap: 12px; }
+  .login-card label { display: grid; gap: 6px; margin-bottom: 0; font-weight: 600; font-size: 13px; color: var(--ink-2); }
+  .login-card input { height: 44px; font-size: 16px; border-radius: 10px; padding: 0 12px; }
   .login-pw { position: relative; display: block; }
-  .login-pw input { width: 100%; padding-right: 46px; }
+  .login-pw input { width: 100%; padding-right: 48px; }
   .login-eye { position: absolute; right: 4px; top: 4px; width: 36px; height: 36px; margin: 0; }
   .login-card .err { min-height: 18px; margin: 0; }
-  .login-go { width: 100%; height: 44px; font-size: 15px; }
-  .login-lang { grid-auto-flow: column; justify-content: space-between; align-items: center; font-weight: 500; }
-  .login-lang select { width: auto; height: 32px; }
+  .login-go { width: 100%; height: 46px; font-size: 15px; border-radius: 10px; box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--action) 80%, transparent); }
+  .login-links { display: flex; justify-content: space-between; gap: 12px; margin-top: -2px; }
+  .login-links .link { color: var(--primary-text); font-weight: 600; }
+  .login-lang { grid-auto-flow: column; justify-content: space-between; align-items: center; font-weight: 500; padding-top: 12px; border-top: 1px solid var(--line); }
+  .login-lang select { width: auto; height: 34px; }
   .login-foot { margin: 0; text-align: center; }
   .i18n-note { margin: 12px 0 0; }
-}
-@layer components {
-  .login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; background: var(--panel-3); border-radius: var(--r-ctl); }
-  .login-tabs button { height: 30px; background: transparent; border-color: transparent; color: var(--muted); box-shadow: none; font-weight: 600; }
+
+  /* sign in / create account switch */
+  .login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--panel-3); border-radius: 12px; }
+  .login-tabs button { height: 36px; background: transparent; border-color: transparent; color: var(--muted); box-shadow: none; font-weight: 600; border-radius: 9px; }
   .login-tabs button:hover:not(:disabled) { background: var(--panel-2); border-color: transparent; color: var(--ink); }
   .login-tabs button.on { background: var(--panel); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow); }
-  .login-fields { display: grid; gap: 10px; }
-  .login-fields label { margin-bottom: 0; }
+
+  /* first-run demo progress (shared with the start page) */
   .login-brand .grow { flex: 1; }
   .demo-prog { grid-column: 1 / -1; display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
   .pbar { height: 6px; border-radius: 3px; background: var(--panel-3); overflow: hidden; }
   .pbar span { display: block; height: 100%; background: var(--primary); border-radius: 3px; transition: width var(--dur) var(--ease); }
+
+  [data-theme="dark"] .login-shell { box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .7), var(--shadow); }
+
+  @media (max-width: 899px) {
+    .login-shell { grid-template-columns: minmax(0, 1fr); width: min(440px, 100%); }
+    .login-side { display: none; }
+    .login-card { padding: 24px 22px 18px; }
+    .login-brand { justify-content: center; padding: 4px 0 2px; }
+    .login-brand .quvi-full { display: block; width: 190px; height: auto; }
+    .login-brand .login-back { position: absolute; top: 0; right: 0; }
+    .login-shell { box-shadow: var(--shadow-pop), inset 0 3px 0 var(--brand); }
+  }
+
+  .login-shell { animation: login-in .6s var(--ease) both; }
+    .login-glow span { animation: login-drift 16s ease-in-out infinite alternate; }
+    .login-glow span + span { animation-duration: 20s; animation-direction: alternate-reverse; }
+    .login-values li { animation: login-rise .5s var(--ease) both; }
+    .login-vic svg { animation: login-beat 3s ease-in-out infinite; }
+    .login-values li:nth-child(2) .login-vic svg { animation-delay: 1s; }
+    .login-values li:nth-child(3) .login-vic svg { animation-delay: 2s; }
+    .login-fields { animation: login-rise .35s var(--ease) both; }
+  @keyframes login-in { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes login-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes login-drift { to { transform: translate(50px, 40px) scale(1.15); } }
+  @keyframes login-beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
 }
-@layer components {
-  .login-form { display: grid; gap: 12px; }
-  .login-brand { position: relative; display: grid; place-items: center; padding: 6px 0 2px; }
-  .login-brand .quvi-full { width: 210px; height: auto; }
-  .login-brand .login-back { position: absolute; top: 0; right: 0; }
-  .login-links { display: flex; justify-content: space-between; gap: 12px; margin-top: -2px; }
-  .login-links .link { color: var(--primary-text); font-weight: 600; }
-  .login-wrap { background: radial-gradient(900px 420px at 50% -120px, var(--primary-soft), transparent 70%), var(--bg); }
-  .login-card { box-shadow: var(--shadow-pop), inset 0 3px 0 var(--brand); }
-  .login-tabs button.on { color: var(--primary-text); }
+
+@layer mono {
+  .login-hint { margin: -6px 0 0; font-size: 12.5px; line-height: 18px; }
+  .login-hint code, .login-example code { padding: 1px 6px; border-radius: 5px; background: var(--panel-3); color: var(--ink); font-size: 12.5px; }
+  .login-example { display: grid; gap: 3px; margin: 4px 0 0; padding: 10px 12px; border: 1px dashed var(--line-2); border-radius: 10px;
+    background: var(--c-sky-bg, var(--panel-2)); font-size: 12.5px; line-height: 19px; color: var(--ink); }
+  .login-example b { font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
 }

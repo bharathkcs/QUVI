@@ -34,13 +34,34 @@ export function Agents() {
       {Object.entries(x.settings).map(([k, v]) => <SettingRow key={k} k={k} v={v} />)}</Card>))}</>);
 }
 
-export function Features() {
+/** The user-facing modules, shown first: [flag, name, what switching it off does]. */
+const MODULES: [string, string, string][] = [
+  ["packages", "Packages & bids", "Invite suppliers, compare bids and award. Off hides it from menus and Home."],
+  ["items", "Equipment tracker", "When each item will arrive and what is at risk. Off hides it from menus and Home."],
+  ["global_watch", "Alerts", "Disruptions on delivery routes (Global watch). Off hides the Alerts page."],
+  ["ask_why", "Ask AI assistant", "The assistant that answers questions about a project, with sources."],
+  ["supplier_check", "Upload / check supplier file", "The Home panel that checks a supplier file before you trust it."],
+  ["bid_links", "Supplier portal", "Bid links that let suppliers upload their bids themselves."],
+  ["tour", "Guided tour", "The Tour button that walks a new user through the app."],
+];
+
+function FeatureSwitch({ k, label, hint, on, reload }: { k: string; label: string; hint?: string; on: boolean; reload: () => void }) {
   const { readOnly, setKey } = useAdmin();
+  return (<div className="admin-switch-row"><div><b>{label}</b>{hint && <div className="small muted">{hint}</div>}</div>
+    <span className={`chip ${on ? "ok" : "grey"}`}>{on ? "On" : "Off"}</span>
+    <label className="switch"><input type="checkbox" checked={on} disabled={readOnly} aria-label={label}
+      onChange={async (e) => { await setKey(`features.${k}`, e.target.checked); reload(); }} /><span /></label></div>);
+}
+
+export function Features() {
   const [f, , reload] = useLoad(() => adminApi<Record<string, boolean>>("/features"), []);
   if (!f) return <p className="muted">Loading…</p>;
-  return (<><h1>Features</h1><Card>{Object.entries(f).map(([k, v]) => (
-    <label key={k} className="row"><input type="checkbox" checked={!!v} disabled={readOnly}
-      onChange={async (e) => { await setKey(`features.${k}`, e.target.checked); reload(); }} /> {k.replace(/_/g, " ")}</label>))}</Card></>);
+  const moduleKeys = new Set(MODULES.map((m) => m[0]));
+  const others = Object.entries(f).filter(([k]) => !moduleKeys.has(k));
+  return (<><h1>Features</h1>
+    <Card title="Modules"><p className="small muted">Switch a whole part of the app on or off for everyone.</p>
+      {MODULES.map(([k, label, hint]) => <FeatureSwitch key={k} k={k} label={label} hint={hint} on={f[k] !== false} reload={reload} />)}</Card>
+    <Card title="Other features">{others.map(([k, v]) => <FeatureSwitch key={k} k={k} label={featureName(k)} on={!!v} reload={reload} />)}</Card></>);
 }
 
 function SettingField({ r, value }: { r: ConfigSetting; value: unknown }) {
@@ -61,7 +82,7 @@ function SettingField({ r, value }: { r: ConfigSetting; value: unknown }) {
 export function Settings() {
   const [d] = useLoad(async () => { const [reg, cfg] = await Promise.all([adminApi<ConfigSetting[]>("/config/registry"), adminApi<Rec>("/config")]); return { reg, cfg }; }, []);
   if (!d) return <p className="muted">Loading…</p>;
-  const rows = d.reg.filter((r) => !r.key.startsWith("agents.") && !r.key.startsWith("features."));
+  const rows = d.reg.filter((r) => !r.key.startsWith("agents.") && !r.key.startsWith("features.") && r.category !== "Look and colours");   // Colours has its own page
   const cats = [...new Set(rows.map((r) => r.category))];
   return (<><h1>Rules and settings</h1>{cats.map((c) => (
     <Card key={c} title={c}>{rows.filter((r) => r.category === c).map((r) => <SettingField key={r.key} r={r} value={d.cfg[r.key]} />)}</Card>))}</>);
@@ -79,4 +100,13 @@ export function Models() {
       <p className="small mono">{JSON.stringify(c.metrics)}</p><p className="small muted">{c.limitations}</p>
       <div className="row"><button type="button" className="ghost" disabled={readOnly} onClick={() => act(() => adminApi(`/ml-models/${c.name}`, { method: "PATCH", body: { active: !c.active } }))}>{c.active ? "Deactivate" : "Activate"}</button>
         <button type="button" className="ghost" disabled={readOnly} onClick={() => act(() => adminApi(`/ml-models/${c.name}/retrain`, { method: "POST" }))}>Retrain</button></div></Card>))}</>);
+}
+
+const FEATURE_NAMES: Record<string, string> = {
+  email_intake: "Email intake", alternatives: "Alternatives", what_if: "What if", demo_project: "Sample project",
+  project_export: "Project export", sms: "SMS and WhatsApp alerts", voice: "Voice call alerts", analytics: "Usage analytics",
+};
+function featureName(k: string): string {
+  const name = FEATURE_NAMES[k] ?? k.replace(/_/g, " ");
+  return name.charAt(0).toUpperCase() + name.slice(1);
 }

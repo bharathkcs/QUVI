@@ -31,6 +31,8 @@ class LlmCall(Base):
     cache_hit: Mapped[bool] = mapped_column(Boolean, default=False)
     error: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    user_id: Mapped[str | None] = mapped_column(String(32))                     # who asked (the signed-in user of the request)
+    project_id: Mapped[str | None] = mapped_column(String(32))                  # the request's project, when known
 
 
 class AskSession(Base):

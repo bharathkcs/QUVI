@@ -39,6 +39,10 @@ interface DataTableProps<T> {
   /** Detail shown under a row when it is clicked: a short summary and a link to the full record. */
   expand?: (row: T) => ReactNode;
   onRowClick?: (row: T) => void;
+  /** Extra class for a row (e.g. to highlight the recommended one). */
+  rowClass?: (row: T) => string;
+  /** Key of the row shown expanded on first render. */
+  initialOpen?: string;
   /** File name for "Export CSV"; omit to hide the button. */
   exportName?: string;
   toolbar?: ReactNode;
@@ -46,7 +50,7 @@ interface DataTableProps<T> {
   noun?: string;
 }
 
-const SIZES = [10, 20, 50, 100];
+const SIZES = [5, 10, 20, 50, 100];
 
 /** Highlights the search words inside a cell's text. */
 export function Hi({ text, q }: { text: string | null | undefined; q: string }) {
@@ -228,7 +232,7 @@ function TableRow<T>({ p, r, needle, isOpen, toggle }: RowProps<T>) {
   const clickable = !!(p.expand || p.onRowClick);
   return (
     <Fragment>
-      <tr className={`${clickable ? "clickable" : ""} ${isOpen ? "open" : ""}`}
+      <tr className={`${clickable ? "clickable" : ""} ${isOpen ? "open" : ""} ${p.rowClass?.(r) ?? ""}`}
         onClick={clickable ? (e) => { if (!(e.target as HTMLElement).closest("a,button,input,select,label")) toggle(r); } : undefined}>
         {p.expand && <td className="exp"><button type="button" className="icon sm" aria-label={isOpen ? t("Hide details") : t("Show details")} aria-expanded={isOpen} onClick={() => toggle(r)}>
           <Icon name={isOpen ? "chevronDown" : "chevronRight"} size={15} /></button></td>}
@@ -243,7 +247,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const s = useTableRows(p);
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(p.pageSize || 10);
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(p.initialOpen ?? null);
   const resetKey = JSON.stringify([s.needle, s.facet, size, s.filters]);
   const [seenKey, setSeenKey] = useState(resetKey);
   if (seenKey !== resetKey) { setSeenKey(resetKey); setPage(1); }

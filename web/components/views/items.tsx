@@ -9,6 +9,7 @@ import { useApp, useLoad } from "@/lib/app";
 import { useHash } from "@/lib/hooks";
 import type { PassportEvent } from "@/lib/models";
 import { useAssistant } from "../assistant";
+import { announceTab } from "../assistant/page-tab";
 import { Icon, IconName } from "../icons";
 import { ErrorCard, PageHead, RiskChip, Skeleton } from "../ui";
 import { DocumentsTab } from "../items/documents";
@@ -70,12 +71,13 @@ function tabsFor(it: ItemFull, pp: PassportEvent[]): TabDef[] {
 function ItemBody({ it, pp, reload }: { it: ItemFull; pp: PassportEvent[]; reload: () => void }) {
   const { t, tick } = useApp();
   const [cur, set] = useTab();
+  useEffect(() => { announceTab(cur); }, [cur]);
   const rk = riskOf(it), mode = modeOf(it);
   const stops = useMemo(() => stopsOf(it, t("Site")), [it, t]);
   const stages = useMemo(() => stagesOf(it, rk, mode), [it, rk, mode]);
   const body: Record<TabKey, () => ReactNode> = {
     overview: () => <OverviewTab it={it} rk={rk} mode={mode} stops={stops} stages={stages} go={(k) => set(k as TabKey)} />,
-    journey: () => <div className="card"><Journey stops={stops} stages={stages} mode={mode} /></div>,
+    journey: () => <Journey stops={stops} stages={stages} mode={mode} />,
     schedule: () => <ScheduleTab it={it} rk={rk} />,
     documents: () => <DocumentsTab it={it} reload={reload} tick={tick} />,
     alternatives: () => <AlternativesTab it={it} rk={rk} />,
@@ -94,7 +96,7 @@ export function ItemView({ id }: { id: string }) {
   const [d, err, reload] = useLoad(async () => {
     const [it, pp] = await Promise.all([api<ItemFull>(`/items/${id}`), api<PassportEvent[]>(`/items/${id}/passport`)]); return { it, pp };
   }, [id, tick]);
-  useEffect(() => { if (d?.it) setSubject(d.it.code); }, [d?.it, setSubject]);
+  useEffect(() => { if (d?.it) setSubject(d.it.code, { title: d.it.name, vendors: d.it.vendor ? [d.it.vendor] : [] }); }, [d?.it, setSubject]);
   if (err) return <ErrorCard err={err} retry={reload} />;
   if (!d) return <Skeleton rows={2} height={220} />;
   return (

@@ -28,6 +28,9 @@ for (const scheme of SCHEMES) {
       test.setTimeout(180_000);
       await page.setViewportSize({ width, height: width === 375 ? 812 : 900 });
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      // Light is the default whatever the computer prefers; dark is the person's own choice, saved on their profile.
+      const me = await page.request.patch("/api/v1/me", { data: { theme: scheme } });
+      expect(me.status()).toBe(200);
       const pages: [string, string, string][] = [
         ["home", "/", "#answer-hero"], ["package", `/package/?id=${owner.packageId}`, "#decision-panel"],
         ["item", `/item/?id=${owner.itemIds[0]}`, "main h1"], ["proof", "/proof/", "#baseline-wins"], ["items", "/items/", "#critical-path"],

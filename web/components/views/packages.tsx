@@ -10,8 +10,7 @@ import type { PackageAnswer } from "@/lib/types";
 import { useAssistant } from "../assistant";
 import { Icon } from "../icons";
 import { Empty, ErrorCard, Skeleton } from "../ui";
-import { KpiStrip, PageTitle } from "../x";
-import { WaterfallPanel } from "../waterfall";
+import { PageTitle } from "../x";
 import { FilesTab, QuestionsTab, TabDef, Tabs } from "./extra";
 import { Leveling } from "./leveling";
 import { BidsPanel, InvitePanels } from "./package-panels";
@@ -19,20 +18,6 @@ import { loadSummaries, NOT_COMPARED, PackageSummary } from "../packages/pkg-dat
 import { FilterSelects, NO_FILTERS, StageTabs, PackageTable, useFiltered, useListState } from "../packages/pkg-list";
 import { PackageData, PackageHero } from "../packages/pkg-hero";
 import { OverviewTab } from "../packages/pkg-overview";
-
-function PackageStats({ ps, sums }: { ps: PackageRow[]; sums: Record<string, PackageSummary> }) {
-  const { t } = useApp();
-  const count = (st: string[]) => ps.filter((p) => st.includes(p.status)).length;
-  const flags = Object.values(sums).reduce((n, s) => n + s.flags, 0);
-  const ready = count(["awaiting_award"]);
-  return <KpiStrip label={t("Packages at a glance")} items={[
-    { label: t("All packages"), value: ps.length, hint: t("things you are buying") },
-    { label: t("Collecting bids"), value: count(["draft", "open", "sealed", "closing"]), hint: t("bids still coming in"), href: "/packages/?stage=collecting" },
-    { label: t("Ready to award"), value: ready, hint: t("waiting for your decision"), href: "/packages/?stage=ready", strong: ready > 0 },
-    { label: t("Awarded"), value: count(["awarded"]), hint: t("supplier chosen"), href: "/packages/?stage=awarded" },
-    { label: t("Supplier flags"), value: flags, hint: t(flags ? "suppliers to review" : "no supplier concerns"), strong: flags > 0 },
-  ]} />;
-}
 
 function NewPackageForm({ onCreated }: { onCreated: () => void }) {
   const { t, project, toast } = useApp();
@@ -73,9 +58,8 @@ export function PackagesView() {
   return (
     <>
       <PageTitle title={t("Packages & bids")}
-        sub={t("A package is one thing you are buying, for example MV switchgear. Invite suppliers, compare their bids on the same basis, then award.")}
+        sub={t("Invite suppliers, compare their bids on the same basis, then award.")}
         actions={<button onClick={() => setAdding(!adding)} aria-expanded={adding}><Icon name={adding ? "close" : "plus"} size={15} />{t(adding ? "Cancel" : "New package")}</button>} />
-      <PackageStats ps={ps} sums={sums} />
       {adding && <NewPackageForm onCreated={() => { setAdding(false); reload(); }} />}
       {ps.length === 0 ? <div className="x-card"><Empty icon="package" tone="grey" title={t("No packages yet.")} hint={t("Create one to invite suppliers.")}
         action={<button className="sm" onClick={() => setAdding(true)}><Icon name="plus" size={14} />{t("New package")}</button>} /></div> :
@@ -103,9 +87,10 @@ function usePackageData(id: string) {
 interface TabsProps { id: string; d: PackageData; reload: () => void }
 
 function CompareTab({ id, d }: TabsProps) {
-  const { t, tick } = useApp();
+  const { t } = useApp();
   if (!d.lev) return <div className="x-card"><Empty icon="scale" tone="grey" title={t("No comparison yet.")} hint={t("Bids are compared automatically once they are opened after the deadline.")} /></div>;
-  return <><Leveling lev={d.lev} vendors={d.vendors} /><WaterfallPanel pkgId={id} tick={tick} /></>;
+  const emails = Object.fromEntries(d.bids.tracker.map((x) => [x.vendor, x.email]));
+  return <div className="x-stack"><Leveling pkgId={id} lev={d.lev} vendors={d.vendors} emails={emails} subject={`${d.p.code} ${d.p.title}`} reference={d.p.rfq_ref} /></div>;
 }
 
 function PackageTabs({ id, d, reload }: TabsProps) {
@@ -119,14 +104,14 @@ function PackageTabs({ id, d, reload }: TabsProps) {
   ];
   if (feature("bid_links")) tabs.push(["invite", t("Invitations"), <InvitePanels key="invite" id={id} bids={bids} call={call} />, "send", bids.tracker.length]);
   tabs.push(["questions", t("Questions"), <QuestionsTab key="questions" pkgId={id} clar={clar} invited={bids.tracker.map((x) => x.vendor)} onChange={reload} />, "ask", clar.length]);
-  tabs.push(["files", t("Documents"), <FilesTab key="files" pkgId={id} />, "file"]);
+  tabs.push(["files", t("Documents"), <FilesTab key="files" pkgId={id} lev={d.lev} />, "file"]);
   return <Tabs tabs={tabs} />;
 }
 
 export function PackageView({ id }: { id: string }) {
   const { setSubject } = useAssistant();
   const [d, err, reload] = usePackageData(id);
-  useEffect(() => { if (d?.p) setSubject(d.p.code); }, [d?.p, setSubject]);
+  useEffect(() => { if (d?.p) setSubject(d.p.code, { title: d.p.title, vendors: d.vendors.map((v) => v.name) }); }, [d?.p, d?.vendors, setSubject]);
   if (err) return <ErrorCard err={err} retry={reload} />;
   if (!d) return <Skeleton rows={2} height={200} />;
   return (

@@ -467,6 +467,7 @@
   .set-form { display: grid; }
   .set-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 340px); gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .set-row:first-child { padding-top: 4px; }
+  .set-row.set-wide { grid-template-columns: 1fr; gap: 10px; } .set-row.set-wide .set-c { display: block; }
   .set-l b { display: block; font-size: 13.5px; font-weight: 500; } .set-l > span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 1px; }
   .set-c { display: flex; justify-content: flex-end; } .set-c > input, .set-c > select { width: 100%; margin: 0; }
   .set-row > input, .set-row > select { width: 100%; justify-self: end; margin: 0; } .set-row > .switch { justify-self: end; }

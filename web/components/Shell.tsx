@@ -1,6 +1,6 @@
 "use client";
-/** The app frame: sidebar (folds to icons; a drawer on phones), top bar (project, one search-or-ask box, assistant,
- *  notifications, theme, account), and an error boundary around every page. */
+/** The app frame: sidebar (folds to icons; a drawer on phones) with search, project, tour and the signed-in account at its
+ *  bottom; a slim top bar with only Settings, notifications and theme; and an error boundary around every page. */
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,7 +11,8 @@ import { useStoredString } from "@/lib/hooks";
 import { useAssistant } from "./assistant";
 import { Icon } from "./icons";
 import { useInbox } from "./inbox";
-import { NavItem, NavList, navLabel, ProjectPick, ROUTES } from "./nav";
+import { NavItem, NavList, navLabel, ROUTES } from "./nav";
+import { SideFoot } from "./sidefoot";
 import { TopBar } from "./topbar";
 import { useTour } from "./tour";
 import { Empty } from "./ui";
@@ -38,26 +39,27 @@ class PageBoundary extends Component<BoundaryProps, { failed: boolean }> {
 }
 
 
+/** Menu entries that an administrator can switch off (console > Features), with the flag that controls each. */
+const MODULE_FLAGS: Record<string, string> = { packages: "packages", items: "items", alerts: "global_watch" };
+
 /** The nav entries the config asks for, limited to routes this app has. */
 function useNav(): NavItem[] {
   const { rc, feature } = useApp();
   return useMemo(() => {
     const raw = ((rc["ui.nav"] as NavItem[]) || []).filter((n) => n.visible !== false);
-    const keys = new Set(raw.map((n) => n.key));
-    const out = raw.filter((n) => n.key in ROUTES).filter((n) => n.key !== "alerts" || feature("global_watch"));
-    if ((keys.has("agents") || keys.has("activity")) && !keys.has("governance")) out.push({ key: "governance", label: "AI governance" });
+    const out = raw.filter((n) => n.key in ROUTES && (!(n.key in MODULE_FLAGS) || feature(MODULE_FLAGS[n.key])));
     if (!out.some((n) => n.key === "home")) out.unshift({ key: "home", label: "Home" });
     return out;
   }, [rc, feature]);
 }
 
 const isActive = (path: string, k: string): boolean => (k === "home" ? path === "/" : path.startsWith(ROUTES[k]?.replace(/\/$/, "") || "~") ||
-  (k === "packages" && path.startsWith("/package")) || (k === "items" && path.startsWith("/item")) ||
-  (k === "governance" && (path.startsWith("/agents") || path.startsWith("/activity"))));
+  (k === "packages" && path.startsWith("/package")) || (k === "items" && path.startsWith("/item")));
 
-interface SideProps { nav: NavItem[]; active: (k: string) => boolean; counts: Record<string, number>; mini: boolean; toggleMini: () => void }
+interface FootProps { me: Me; canAsk: boolean; onTour: () => void }
+interface SideProps extends FootProps { nav: NavItem[]; active: (k: string) => boolean; counts: Record<string, number>; mini: boolean; toggleMini: () => void }
 
-function SideBar({ nav, active, counts, mini, toggleMini }: SideProps) {
+function SideBar({ nav, active, counts, mini, toggleMini, me, canAsk, onTour }: SideProps) {
   const { t } = useApp();
   const label = t(mini ? "Expand menu" : "Collapse menu");
   return (
@@ -68,13 +70,14 @@ function SideBar({ nav, active, counts, mini, toggleMini }: SideProps) {
           <Icon name={mini ? "chevronsRight" : "chevronsLeft"} size={16} /></button>
       </div>
       <NavList nav={nav} active={active} counts={counts} withId />
+      <SideFoot me={me} nav={nav} canAsk={canAsk && !mini} onTour={onTour} />
     </div></aside>
   );
 }
 
-interface DrawerProps { nav: NavItem[]; active: (k: string) => boolean; counts: Record<string, number>; close: () => void }
+interface DrawerProps extends FootProps { nav: NavItem[]; active: (k: string) => boolean; counts: Record<string, number>; close: () => void }
 
-function NavDrawer({ nav, active, counts, close }: DrawerProps) {
+function NavDrawer({ nav, active, counts, close, me, canAsk, onTour }: DrawerProps) {
   const { t } = useApp();
   return (
     <>
@@ -82,8 +85,8 @@ function NavDrawer({ nav, active, counts, close }: DrawerProps) {
       <div className="navdrawer" role="dialog" aria-modal="true" aria-label={t("Menu")} onKeyDown={(e) => e.key === "Escape" && close()}>
         <div className="brand"><BrandLogo kind="wordmark" /><span className="grow" />
           <button className="icon" autoFocus onClick={close} aria-label={t("Close menu")}><Icon name="close" /></button></div>
-        <ProjectPick onPick={close} />
         <NavList nav={nav} active={active} counts={counts} onNavigate={close} />
+        <SideFoot me={me} nav={nav} canAsk={canAsk} onTour={() => { close(); onTour(); }} onPick={close} full />
       </div>
     </>
   );
@@ -121,10 +124,9 @@ function ShellFrame({ me, children, requireProject, crumb }: FrameProps) {
   return (
     <div className={`shell ${mini ? "mini" : ""} ${assistant.open && canAsk ? "with-assistant" : ""}`}>
       <a href="#main" className="skip">{t("Skip to content")}</a>
-      <SideBar nav={nav} active={active} counts={counts} mini={mini} toggleMini={() => setMiniRaw(mini ? "0" : "1")} />
-      <TopBar me={me} project={project} product={product} pageTitle={pageTitle} nav={nav} box={box} canAsk={canAsk} assistant={assistant}
-        onTour={tour.start} onOpenNav={() => setNavOpen(true)} menu={menu} setMenu={setMenu} />
-      {navOpen && <NavDrawer nav={nav} active={active} counts={counts} close={() => setNavOpen(false)} />}
+      <SideBar nav={nav} active={active} counts={counts} mini={mini} toggleMini={() => setMiniRaw(mini ? "0" : "1")} me={me} canAsk={canAsk} onTour={tour.start} />
+      <TopBar project={project} product={product} box={box} onOpenNav={() => setNavOpen(true)} menu={menu} setMenu={setMenu} nav={nav} canAsk={canAsk} onTour={tour.start} />
+      {navOpen && <NavDrawer nav={nav} active={active} counts={counts} close={() => setNavOpen(false)} me={me} canAsk={canAsk} onTour={tour.start} />}
       <div className="content">
         <BudgetBanner />
         <main id="main" tabIndex={-1}>

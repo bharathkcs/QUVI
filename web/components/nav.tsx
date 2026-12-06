@@ -6,15 +6,14 @@ import { useDemoLoader } from "./demo";
 import { useApp } from "@/lib/app";
 import { Icon, NAV_ICON } from "./icons";
 
-export const ROUTES: Record<string, string> = { home: "/", packages: "/packages/", items: "/items/", alerts: "/alerts/", governance: "/governance/", settings: "/settings/" };
+export const ROUTES: Record<string, string> = { home: "/", packages: "/packages/", items: "/items/", alerts: "/alerts/", settings: "/settings/" };
 /** Plain names for sections whose stored label is jargon. Home keeps its stored (translated) label. */
-const LABELS: Record<string, string> = { packages: "Packages & bids", items: "Equipment tracker", alerts: "Alerts", governance: "AI governance", settings: "Settings" };
+const LABELS: Record<string, string> = { packages: "Packages & bids", items: "Equipment tracker", alerts: "Alerts", settings: "Settings" };
 const HINTS: Record<string, string> = {
   home: "What needs your attention today", packages: "Buy equipment: invite suppliers, compare bids, award",
-  items: "When each item will arrive, and what is at risk", alerts: "Disruptions on your delivery routes",
-  governance: "How AI is used, its safeguards and audit trail", settings: "Profile, notifications and connections",
+  items: "When each item will arrive, and what is at risk", alerts: "Disruptions on your delivery routes", settings: "Profile, notifications and connections",
 };
-const GROUPS: [string, string[]][] = [["Work", ["home", "packages", "items", "alerts"]], ["Oversight", ["governance"]], ["Administration", ["settings"]]];
+const GROUPS: [string, string[]][] = [["Work", ["home", "packages", "items", "alerts"]]];
 
 export interface NavItem { key: string; label: string; visible?: boolean }
 

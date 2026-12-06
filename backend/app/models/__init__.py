@@ -30,6 +30,7 @@ from app.models.admin import (
     ContentTemplate,
     NavItem,
     SettingRow,
+    SignInEvent,
     UsageEvent,
 )
 from app.models.agents import (
@@ -91,7 +92,7 @@ __all__ = [
     "OutboxEvent", "OutboxMessage",
     # admin
     "AdminAccess", "AdminSession", "AnalyticsSession", "Announcement", "AuditLog", "ConfigEntry",
-    "ConfigHistory", "ContentString", "ContentTemplate", "NavItem", "SettingRow", "UsageEvent",
+    "ConfigHistory", "ContentString", "ContentTemplate", "NavItem", "SettingRow", "SignInEvent", "UsageEvent",
     # incidental re-exports from the old single-file module
     "JSON", "Boolean", "Date", "DateTime", "DeclarativeBase", "Float", "ForeignKey", "Index", "Integer",
     "Mapped", "Numeric", "String", "Text", "TypeDecorator", "UniqueConstraint", "date", "datetime",

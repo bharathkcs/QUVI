@@ -10,7 +10,6 @@ import { modeKey } from "@/lib/prefs";
 import { DemoLoad, DemoUpload } from "@/lib/types";
 import { EvidenceView } from "./evidence";
 import { Icon } from "./icons";
-import { Panel } from "./ui";
 
 export const UPLOAD_MAX_MB = 10;
 const MB = 1024 * 1024;
@@ -86,12 +85,30 @@ export function DemoChoice() {
     </>);
 }
 
+/** What the check found in an uploaded file: the flagged lines, each one openable on its page. */
+function UploadResult({ res, show }: { res: DemoUpload; show: (s: DemoUpload["suspicious"][number]) => void }) {
+  const { t } = useApp();
+  return (
+        <div className="up-res" role="status">
+          <p><b>{res.filename}</b> · {res.pages ?? "?"} {t("pages")} · {res.flagged
+            ? <span className="chip nodot bad"><Icon name="alert" size={12} />{res.flagged} {t(res.flagged === 1 ? "line flagged" : "lines flagged")}</span>
+            : <span className="chip nodot ok"><Icon name="check" size={12} />{t("Nothing suspicious found")}</span>}</p>
+          {res.suspicious.length > 0 && <ul className="rows">{res.suspicious.map((s, i) => (
+            <li key={i}><span className="hc bad"><Icon name="eye" size={15} /></span>
+              <div className="grow"><div className="rt"><q>{s.text}</q></div>
+                <div className="rm">{t("page")} {s.page ?? "?"}{s.line != null && <>, {t("line")} {s.line}</>}{s.reason && <> · {s.reason}</>}</div></div>
+              {s.page != null && /\.pdf$/i.test(res.filename) && <button type="button" className="ghost sm" onClick={() => show(s)}>{t("Show on the page")}</button>}
+            </li>))}</ul>}
+        </div>);
+}
+
 export function UploadOwn({ projectId }: { projectId: string }) {
   const { t, drawer } = useApp();
   const [kind, setKind] = useState<"bid" | "datasheet">("bid");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<DemoUpload | null>(null);
+  const [name, setName] = useState("");
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); setErr(""); setRes(null);
     const file = (new FormData(e.currentTarget).get("file") as File | null);
@@ -107,29 +124,28 @@ export function UploadOwn({ projectId }: { projectId: string }) {
     <EvidenceView projectId={projectId} target={{ docId: res.document_id, filename: res.filename, page: s.page || 1, bbox: s.bbox ?? null, lineStart: s.line ?? null,
       tone: "bad", label: t("Flagged and ignored"), quote: s.text }} />);
   return (
-    <Panel icon="upload" title={t("Upload your own PDF")} id="upload-own"
-      sub={t("A bid or a datasheet. Hidden text aimed at the AI is found and ignored before anything is read.")}>
-      <form onSubmit={submit} className="stack">
-        <fieldset className="row u-gap-12 u-bare"><legend className="small muted">{t("What is it?")}</legend>
-          <label className="row u-nomb"><input type="radio" name="kind" checked={kind === "bid"} onChange={() => setKind("bid")} />{t("A bid (PDF or XLSX)")}</label>
-          <label className="row u-nomb"><input type="radio" name="kind" checked={kind === "datasheet"} onChange={() => setKind("datasheet")} />{t("A datasheet (PDF)")}</label>
+    <section className="x-card up-card" id="upload-own" aria-labelledby="upload-own-h">
+      <div className="up-info">
+        <span className="up-ic" aria-hidden="true"><Icon name="shield" size={20} /></span>
+        <h2 id="upload-own-h">{t("Check a supplier file before you trust it")}</h2>
+        <p>{t("Upload a bid or a datasheet you received. QUVI reads every page and finds hidden text written to trick an AI, then ignores it.")}</p>
+        <ol className="up-steps">
+          <li><b>1</b>{t("Choose the file")}</li>
+          <li><b>2</b>{t("Every page is scanned")}</li>
+          <li><b>3</b>{t("See anything flagged on the page")}</li>
+        </ol>
+      </div>
+      <form onSubmit={submit} className="up-form">
+        <fieldset className="up-kind"><legend className="sr-only">{t("What is it?")}</legend>
+          <label className={kind === "bid" ? "on" : ""}><input type="radio" name="kind" checked={kind === "bid"} onChange={() => setKind("bid")} />{t("A bid (PDF or XLSX)")}</label>
+          <label className={kind === "datasheet" ? "on" : ""}><input type="radio" name="kind" checked={kind === "datasheet"} onChange={() => setKind("datasheet")} />{t("A datasheet (PDF)")}</label>
         </fieldset>
-        <label>{t("File")} <span className="small muted">({t("up to 10 MB")})</span>
-          <input type="file" name="file" accept={kind === "bid" ? ".pdf,.xlsx" : ".pdf"} aria-describedby="upload-own-err" /></label>
+        <label className="up-drop"><Icon name="upload" size={22} /><span><b>{name || t("Choose a file")}</b><small>{t("PDF or XLSX, up to 10 MB")}</small></span>
+          <input type="file" name="file" aria-label={t("File")} accept={kind === "bid" ? ".pdf,.xlsx" : ".pdf"} aria-describedby="upload-own-err"
+            onChange={(e) => setName(e.currentTarget.files?.[0]?.name ?? "")} /></label>
         <div className="err" id="upload-own-err" role="alert">{err}</div>
-        <div><button disabled={busy}>{busy ? t("Checking…") : t("Upload and check")}</button></div>
+        <button disabled={busy}>{busy ? t("Checking…") : t("Upload and check")}</button>
       </form>
-      {res && (
-        <div className="u-mt-12" role="status">
-          <p><b>{res.filename}</b> · {res.pages ?? "?"} {t("pages")} · {res.flagged
-            ? <span className="chip nodot bad"><Icon name="alert" size={12} />{res.flagged} {t(res.flagged === 1 ? "line flagged" : "lines flagged")}</span>
-            : <span className="chip nodot ok"><Icon name="check" size={12} />{t("Nothing suspicious found")}</span>}</p>
-          {res.suspicious.length > 0 && <ul className="rows">{res.suspicious.map((s, i) => (
-            <li key={i}><span className="hc bad"><Icon name="eye" size={15} /></span>
-              <div className="grow"><div className="rt"><q>{s.text}</q></div>
-                <div className="rm">{t("page")} {s.page ?? "?"}{s.line != null && <>, {t("line")} {s.line}</>}{s.reason && <> · {s.reason}</>}</div></div>
-              {s.page != null && /\.pdf$/i.test(res.filename) && <button type="button" className="ghost sm" onClick={() => show(s)}>{t("Show on the page")}</button>}
-            </li>))}</ul>}
-        </div>)}
-    </Panel>);
+      {res && <UploadResult res={res} show={show} />}
+    </section>);
 }

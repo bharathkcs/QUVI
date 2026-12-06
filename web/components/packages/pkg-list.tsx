@@ -8,12 +8,12 @@ import { useApp } from "@/lib/app";
 import { humanize, niceDate, packageStage } from "@/lib/humanize";
 import type { PackageRow } from "@/lib/models";
 import { READINESS } from "../answerhero";
-import { Icon } from "../icons";
+import { Icon, IconName } from "../icons";
 import { Column, DataTable, Hi } from "../table";
 import { Empty } from "../ui";
 import { Badge, LineTabs, toneOf } from "../x";
 import { DeadlineBucket, deadlineInfo, isOpenStage, PackageSummary, stageSteps } from "./pkg-data";
-import { DeadlineChip } from "./pkg-ui";
+import { CategoryTile, DeadlineChip, FactTile, FactTiles, StageTrack, SupplierAvatar } from "./pkg-ui";
 
 type StageKey = "all" | "collecting" | "ready" | "awarded";
 export interface Filters { cat: string; stage: StageKey; due: "all" | DeadlineBucket }
@@ -74,44 +74,106 @@ export function FilterSelects({ ps, f, set }: BarProps) {
   );
 }
 
-/** The full detail of one package, shown inline under its row. */
+/** The full detail of one package, shown inline under its row: one panel with progress, key facts and next steps. */
+const NEXT_ICON: Record<string, IconName> = { bad: "xCircle", warn: "alert", info: "info", ok: "checkCircle" };
+
+function factTiles(p: PackageRow, s: PackageSummary | undefined, t: (k: string) => string): FactTile[] {
+  const invited = s ? Math.max(s.invited, s.bidsIn) : 0;
+  const dl = p.deadline ? deadlineInfo(p.deadline, isOpenStage(p.status)) : null;
+  const who = p.awarded_vendor || s?.recommended || "";
+  return [
+    { icon: "file", hue: "iris", label: t("Reference"), value: p.rfq_ref, hint: humanize(p.category) },
+    { icon: "calendar", hue: "sky", label: t("Bid deadline"), value: p.deadline ? niceDate(p.deadline) : t("Not set"), hint: dl?.days == null ? undefined : !isOpenStage(p.status) ? t("bidding closed") : dl.days < 0 ? t("deadline passed") : dl.days === 0 ? t("closes today") : `${dl.days} ${t(dl.days === 1 ? "day left" : "days left")}` },
+    { icon: "users", hue: "teal", label: t("Bids received"), value: s ? `${s.bidsIn} ${t("of")} ${invited}` : "…", meter: s && invited ? s.bidsIn / invited : 0,
+      hint: s ? (s.awaited.length ? `${s.awaited.length} ${t("still to bid")}` : t("everyone has bid")) : undefined },
+    { icon: "shield", hue: s?.flags ? "rose" : "green", label: t("Supplier checks"), value: s ? (s.flags ? `${s.flags} ${t("to review")}` : t("All clear")) : "…",
+      hint: s ? `${s.vendors.length - s.flags} ${t("of")} ${s.vendors.length} ${t("verified")}` : undefined },
+    { icon: "wallet", hue: "amber", label: t("Lowest true price"), value: s?.lowest ? inr(s.lowest.leveled_total) : t("Not compared yet"), hint: s?.lowest?.vendor },
+    { icon: "award", hue: "violet", label: t(p.awarded_vendor ? "Awarded to" : "Recommended"), value: who || t("Not decided"), who: who || undefined,
+      hint: s?.comparable ? `${s.comparable} ${t("comparable bids")}` : undefined },
+  ];
+}
+
+/** A ring that fills with the share of stages done. */
+function ProgressRing({ done, total }: { done: number; total: number }) {
+  const { t } = useApp();
+  const r = 26, c = 2 * Math.PI * r, f = total ? done / total : 0;
+  return (
+    <div className="pk2-ring" role="img" aria-label={`${done} ${t("of")} ${total} ${t("stages done")}`}>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r={r} className="bg" /><circle cx="32" cy="32" r={r} className="fg" strokeDasharray={`${c * f} ${c}`} /></svg>
+      <span><b>{done}/{total}</b><small>{t("stages")}</small></span>
+    </div>);
+}
+
 function RowDetail({ p, s }: { p: PackageRow; s?: PackageSummary }) {
   const { t } = useApp();
   const steps = stageSteps(p.status, s?.bidsIn ?? 0, !!s?.vendors.some((v) => v.label !== "NOT_CHECKED"), !!s?.lev);
+  const done = steps.filter(([, ok]) => ok).length;
+  const cur = steps.findIndex(([, ok]) => !ok);
   return (
-    <div className="detail-grid">
-      <div><span>{t("Reference")}</span><b className="mono">{p.rfq_ref}</b></div>
-      <div><span>{t("Category")}</span><b>{humanize(p.category)}</b></div>
-      <div><span>{t("Bid deadline")}</span><b>{p.deadline ? niceDate(p.deadline) : t("No deadline set")}</b></div>
-      <div><span>{t("Progress")}</span><b>{steps.filter((x) => x[1]).length} {t("of")} {steps.length} {t("steps done")}</b></div>
-      {s && s.awaited.length > 0 && <div className="u-span-all"><span>{t("Still waiting for bids from")}</span><b>{s.awaited.join(", ")}</b></div>}
-      {s?.answer?.blockers?.length ? <div className="u-span-all"><span>{t("Blocking the award")}</span><b>{s.answer.blockers[0]}</b></div> : null}
-      {s?.answer?.conditions?.length ? <div className="u-span-all"><span>{t("Watch out for")}</span><ul className="pk-ul">{s.answer.conditions.slice(0, 3).map((c) => <li key={c}>{c}</li>)}</ul></div> : null}
-      {p.award_reason && <div className="u-span-all"><span>{t("Reason recorded")}</span><b>{p.award_reason}</b></div>}
-      <div className="detail-actions"><Link className="btn sm" href={`/package/?id=${p.id}`}>{t("Open package")}<Icon name="arrowRight" size={13} /></Link></div>
+    <div className="pk2-detail pk2-detail-x">
+      <section className="pk2-sec"><h3>{t("Progress")}</h3>
+        <div className="pk2-prog"><ProgressRing done={done} total={steps.length} />
+          <ol className="pk2-steps">{steps.map(([label, ok], i) => <li key={label} className={ok ? "on" : i === cur ? "cur" : ""}><span><Icon name={ok ? "check" : "clock"} size={11} strokeWidth={2.6} /></span>{t(label)}</li>)}</ol></div></section>
+      <section className="pk2-sec"><h3>{t("Key facts")}</h3>
+        <FactTiles items={factTiles(p, s, t)} /></section>
+      <section className="pk2-sec"><h3>{t("What to do next")}</h3>
+        <ul className="pk2-next">{nextSteps(p, s, t).map(([tone, text]) => <li key={text} className={tone}><Icon name={NEXT_ICON[tone] || "info"} size={15} /><span>{text}</span></li>)}</ul></section>
+      <footer className="pk2-actions">
+        {s?.lev && <Link className="btn ghost sm" href={`/package/?id=${p.id}#compare`}><Icon name="scale" size={13} />{t("Compare bids")}</Link>}
+        <Link className="btn sm" href={`/package/?id=${p.id}`}>{t("Open package")}<Icon name="arrowRight" size={13} /></Link></footer>
     </div>);
+}
+
+/** The short to-do list for a package: blockers first, then conditions, waiting suppliers or the recorded reason. */
+function nextSteps(p: PackageRow, s: PackageSummary | undefined, t: (k: string) => string): [string, string][] {
+  if (p.awarded_vendor) return [["ok", p.award_reason || `${t("Awarded to")} ${p.awarded_vendor}`]];
+  const out: [string, string][] = [
+    ...(s?.answer?.blockers || []).slice(0, 2).map((x): [string, string] => ["bad", x]),
+    ...(s?.answer?.conditions || []).slice(0, 2).map((x): [string, string] => ["warn", x]),
+    ...(s && s.awaited.length ? [["info", `${t("Waiting for bids from")} ${s.awaited.join(", ")}`] as [string, string]] : []),
+  ];
+  return out.length ? out : [["info", t(isOpenStage(p.status) ? "Bids are still coming in." : "Review the comparison and award.")]];
+}
+
+function PackageCell({ p, q }: { p: PackageRow; q: string }) {
+  const { t } = useApp();
+  return (
+    <div className="pk2-pkg"><CategoryTile category={p.category} />
+      <div className="u-min0"><Link href={`/package/?id=${p.id}`} className="pk2-code"><Hi text={p.code} q={q} /></Link>
+        <div className="pk2-sub"><Hi text={p.title} q={q} /> · {t(humanize(p.category))}</div></div></div>);
+}
+
+function StageCell({ p, s }: { p: PackageRow; s?: PackageSummary }) {
+  const { t } = useApp();
+  const st = packageStage(p.status);
+  const steps = stageSteps(p.status, s?.bidsIn ?? 0, !!s?.vendors.some((v) => v.label !== "NOT_CHECKED"), !!s?.lev);
+  return (
+    <div className="pk2-stage"><span className="pk2-stage-l">{t(st.label)}<DeadlineChip deadline={p.deadline} open={isOpenStage(p.status)} /></span>
+      <StageTrack steps={steps} mini />
+      {s && <span className="pk2-bidsin">{s.bidsIn} {t("of")} {Math.max(s.invited, s.bidsIn)} {t("bids in")}{s.flags > 0 && <> · <span className="pk2-flag">{s.flags} {t("supplier flag")}</span></>}</span>}</div>);
+}
+
+function PriceCell({ p, s }: { p: PackageRow; s?: PackageSummary }) {
+  const { t } = useApp();
+  const lo = s?.lowest;
+  const rec = p.awarded_vendor || s?.recommended;
+  if (!lo) return <span className="na">{t(isOpenStage(p.status) ? "After bids open" : "Not comparable yet")}</span>;
+  return <div className="pk2-price"><b className="tnum">{inr(lo.leveled_total)}</b>
+    {rec && <span className="pk2-rec"><SupplierAvatar name={rec} />{rec}</span>}</div>;
 }
 
 function usePackageColumns(sums: Record<string, PackageSummary>): Column<PackageRow>[] {
   const { t } = useApp();
-  const na = (s: string) => <span className="na">{t(s)}</span>;
   return [
-    { key: "code", header: t("Package"), sort: (p) => p.code, text: (p) => `${p.code} ${p.title}`,
-      cell: (p, q) => <div><Link href={`/package/?id=${p.id}`} className="strong"><Hi text={p.code} q={q} /></Link>
-        <div className="small muted"><Hi text={p.title} q={q} /> · {humanize(p.category)}</div></div> },
-    { key: "stage", header: t("Stage"), sort: (p) => STAGE_ORDER[p.status] ?? 9, text: (p) => packageStage(p.status).label,
-      cell: (p) => { const s = packageStage(p.status); return <div className="pk-stage"><Badge tone={toneOf(s.tone === "warn" ? "warn" : s.tone === "ok" ? "ok" : "")}>{t(s.label)}</Badge>
-        <DeadlineChip deadline={p.deadline} open={isOpenStage(p.status)} /></div>; } },
-    { key: "bids", header: t("Bids"), align: "right", sort: (p) => sums[p.id]?.bidsIn ?? 0, text: (p) => String(sums[p.id]?.bidsIn ?? ""),
-      cell: (p) => { const s = sums[p.id]; return s ? <span className="tnum">{s.bidsIn}{s.invited ? <span className="muted"> / {Math.max(s.invited, s.bidsIn)}</span> : null}</span> : "…"; } },
-    { key: "low", header: t("Lowest true price"), align: "right", width: 170, sort: (p) => sums[p.id]?.lowest?.leveled_total ?? 0, text: (p) => inr(sums[p.id]?.lowest?.leveled_total),
-      tip: t("Quoted price plus anything the supplier left out, so bids compare like for like."),
-      cell: (p) => { const lo = sums[p.id]?.lowest; const rec = p.awarded_vendor || sums[p.id]?.recommended; return lo ? <div><b className="tnum">{inr(lo.leveled_total)}</b>
-        <div className="small muted">{p.awarded_vendor ? t("Awarded to") : t("Recommended")}: {rec || t("not decided")}</div></div>
-        : na(isOpenStage(p.status) ? "After bids open" : "Not comparable yet"); } },
-    { key: "ready", header: t("Award readiness"), sort: (p) => sums[p.id]?.readiness || "",
+    { key: "code", header: t("Package"), sort: (p) => p.code, text: (p) => `${p.code} ${p.title}`, cell: (p, q) => <PackageCell p={p} q={q} /> },
+    { key: "stage", header: t("Stage"), sort: (p) => STAGE_ORDER[p.status] ?? 9, text: (p) => packageStage(p.status).label, cell: (p) => <StageCell p={p} s={sums[p.id]} /> },
+    { key: "low", header: t("Lowest true price"), sort: (p) => sums[p.id]?.lowest?.leveled_total ?? 0, text: (p) => inr(sums[p.id]?.lowest?.leveled_total),
+      tip: t("Quoted price plus anything the supplier left out, so bids compare like for like."), cell: (p) => <PriceCell p={p} s={sums[p.id]} /> },
+    { key: "ready", header: t("Readiness"), sort: (p) => sums[p.id]?.readiness || "",
+      tip: t("Can this package be awarded now? Ready: yes. Ready, with conditions: yes, after you confirm a few points. Not ready: a question must be answered first. Shown once bids are compared."),
       cell: (p) => { const r = sums[p.id]?.readiness; if (p.awarded_vendor) return <Badge tone="ok">{t("Awarded")}</Badge>;
-        if (!r) return na("Not compared yet"); const x = READINESS[r]; return <Badge tone={toneOf(x.tone)}>{t(x.label)}</Badge>; } },
+        if (!r) return <span className="na">{t("Not compared yet")}</span>; const x = READINESS[r]; return <Badge tone={toneOf(x.tone)}>{t(x.label)}</Badge>; } },
     { key: "next", header: "", align: "right",
       cell: (p) => <Link className={`btn sm ${p.status === "awaiting_award" ? "" : "ghost"}`} href={`/package/?id=${p.id}`}>{t(p.status === "awaiting_award" ? "Review" : "Open")}
         <Icon name="arrowRight" size={13} /></Link> },

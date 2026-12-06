@@ -20,7 +20,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import runtime_config
-from app.analytics import client_ip, truncate_ip
+from app.analytics import client_ip, geo_status, truncate_ip
 from app.api.admin_session import ADMIN_COOKIE as ADMIN_COOKIE
 from app.api.admin_session import MAX_FAILS as MAX_FAILS
 from app.api.admin_session import NOT_FOUND_HTML as NOT_FOUND_HTML
@@ -318,9 +318,14 @@ def users(q: str | None = None, a: Admin = Depends(admin), db: Session = Depends
     stmt = select(User)
     if q:
         stmt = stmt.where(User.email.contains(q.lower()) | User.name.contains(q))
+    from app.models import SignInEvent
+
+    counts = {uid: (n, last) for uid, n, last in db.execute(
+        select(SignInEvent.user_id, func.count(SignInEvent.id), func.max(SignInEvent.at)).group_by(SignInEvent.user_id)).all()}
     return [
-        {"id": u.id, "name": u.name, "email": u.email, "status": u.status, "last_seen_at": u.last_seen_at, "created_at": u.created_at}
-        for u in db.scalars(stmt)
+        {"id": u.id, "name": u.name, "email": u.email, "status": u.status, "last_seen_at": u.last_seen_at, "created_at": u.created_at,
+         "sign_ins": counts.get(u.id, (0, None))[0], "last_sign_in": counts.get(u.id, (0, None))[1]}
+        for u in db.scalars(stmt.order_by(User.created_at.desc()))
     ]
 
 
@@ -433,9 +438,7 @@ def analytics_summary(days: int = 30, a: Admin = Depends(admin), db: Session = D
         "by_city": count("city"),
         "by_event": count("name"),
         "by_actor": count("actor_type"),
-        "geoip": "enabled"
-        if (REPO_ROOT / os.getenv("GEOIP_DB_PATH", "data/geoip/GeoLite2-City.mmdb")).exists()
-        else "no GeoIP database installed (location shows 'unknown')",
+        "geoip": geo_status(),
     }
 
 
@@ -782,3 +785,4 @@ def retry_job(event_id: str, request: Request, a: Admin = Depends(writer), db: S
 
 
 from app.api import routes_admin_ext  # noqa: E402,F401  remaining 22.7 routes, registered on `api`
+from app.api import routes_admin_insights  # noqa: E402,F401  console page at /admin/, AI page and sign-in log

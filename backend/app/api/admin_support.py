@@ -55,6 +55,9 @@ def impact(db: Session, key: str, value: Any) -> str:
         }.get(code, "its cards are hidden")
         users = db.scalar(select(func.count()).select_from(User))
         return f"Hides {runtime_config.AGENTS[code]} for {users} user(s); {dep}."
+    if key in ("ui.palette", "ui.custom_colors", "ui.lock_palette"):
+        users = db.scalar(select(func.count()).select_from(User))
+        return f"Changes the colours for everyone ({users} user(s)); open pages update within a few seconds."
     return "No other features are affected."
 
 

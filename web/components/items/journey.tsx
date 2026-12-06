@@ -1,139 +1,111 @@
 "use client";
-/** The item's journey, like a parcel tracker: the stages from order to site with dates, and a route map where the
- *  vehicle sits at its most likely position today. "Play journey" animates the whole trip once (skipped under
- *  reduced motion). Alerts on the route show as pulsing markers on the stop they name. */
+/** The item's journey, like a parcel tracker: the stages from order to site with their most likely dates, then two even
+ *  cards: every stage with its date and state, and the route stop by stop (with any alert on a stop). The current stage
+ *  pulses and the line into the next stage fills to how far along it is; all motion stops under reduced motion. */
 import Link from "next/link";
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/lib/app";
 import { niceDate } from "@/lib/humanize";
-import { Icon } from "../icons";
+import { Icon, IconName } from "../icons";
 import { currentStage, legMode, Mode, MODE_ICON, MODE_LABEL, routeProgress, Stage, Stop } from "./model";
 
-const W = 820, H = 230, PAD = 70, MID = 118, AMP = 34;
-const PLAY_MS = 6500;
-
 const fmt = (d: Date | null, locale: string) => (d ? niceDate(d.toISOString(), locale) : null);
-const reducedMotion = () => typeof window !== "undefined" &&
-  (matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduced");
 
-/** Stop positions along a gentle wave, and a smooth path through them. */
-function layout(n: number): { pts: [number, number][]; d: string } {
-  const pts = Array.from({ length: n }, (_, i): [number, number] =>
-    [n === 1 ? W / 2 : PAD + (i * (W - 2 * PAD)) / (n - 1), MID + (i === 0 || i === n - 1 ? 0 : (i % 2 ? -AMP : AMP))]);
-  const d = pts.map(([x, y], i) => {
-    if (!i) return `M${x} ${y}`;
-    const [px, py] = pts[i - 1], cx = (px + x) / 2;
-    return `C${cx} ${py} ${cx} ${y} ${x} ${y}`;
-  }).join(" ");
-  return { pts, d };
+/** How far the item is from the current stage to the next one, 0..1 (0 when either date is unknown). */
+function legShare(stages: Stage[], cur: number, now = Date.now()): number {
+  const a = stages[cur]?.date, b = stages[cur + 1]?.date;
+  if (!a || !b || b <= a) return 0;
+  return Math.max(0, Math.min(1, (now - a.getTime()) / (b.getTime() - a.getTime())));
 }
 
 export function StageStepper({ stages, cur }: { stages: Stage[]; cur: number }) {
   const { t, locale } = useApp();
+  const leg = legShare(stages, cur);
   return (
-    <ol className="jr-steps" aria-label={t("Delivery stages")}>
+    <ol className="jr-steps" aria-label={t("Delivery stages")} tabIndex={0}>
       {stages.map((s, i) => {
         const state = i < cur ? "done" : i === cur ? "now" : "next";
+        const isLeg = i === cur + 1 && cur >= 0;
         return (
-          <li key={s.key} className={`jr-step ${state}`} aria-current={state === "now" ? "step" : undefined}>
+          <li key={s.key} className={`jr-step ${state} ${isLeg ? "leg" : ""}`} aria-current={state === "now" ? "step" : undefined}
+            style={{ ["--i" as string]: i, ...(isLeg ? { ["--leg" as string]: leg } : {}) }}>
             <span className="jr-dot"><Icon name={state === "done" ? "check" : s.icon} size={state === "now" ? 17 : 15} /></span>
             <span className="jr-lbl"><b>{t(s.label)}</b>
               <span className="small">{fmt(s.date, locale) ?? t("Date not known yet")}</span>
-              {state === "now" && <span className="jr-now">{t("Most likely here today")}</span>}</span>
+              {state === "now" && <span className="jr-now"><i aria-hidden="true" />{t("Most likely here today")}</span>}
+              {isLeg && leg > 0 && <span className="jr-legpct">{Math.round(leg * 100)}% {t("of the way here")}</span>}</span>
           </li>);
       })}
     </ol>);
 }
 
-interface MapProps { stops: Stop[]; mode: Mode; progress: number; playing: boolean; onDone: () => void }
+const STOP_ICON: Record<Stop["kind"], IconName> = { origin: "factory", port: "ship", waypoint: "pin", site: "building" };
 
-/** Moves the vehicle along the path: to `progress`, or through the whole trip while playing. */
-function useVehicle(path: React.RefObject<SVGPathElement | null>, progress: number, playing: boolean, onDone: () => void) {
-  const [pos, setPos] = useState<[number, number]>([PAD, MID]);
-  const [k, setK] = useState(progress);
-  useLayoutEffect(() => {
-    const el = path.current; if (!el) return;
-    const at = (f: number) => { const p = el.getPointAtLength(el.getTotalLength() * f); setPos([p.x, p.y]); setK(f); };
-    if (!playing) { at(progress); return; }
-    const start = performance.now(); let raf = 0;
-    const step = (now: number) => {
-      const f = Math.min(1, (now - start) / PLAY_MS), e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
-      at(e); if (f < 1) raf = requestAnimationFrame(step); else onDone();
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [path, progress, playing, onDone]);
-  return { pos, k };
-}
-
-function StopPin({ s, x, y, i }: { s: Stop; x: number; y: number; i: number }) {
-  const icon = s.kind === "origin" ? "factory" : s.kind === "site" ? "building" : s.kind === "port" ? "ship" : "pin";
-  const below = i % 2 === 0;
+function StageTable({ stages, cur }: { stages: Stage[]; cur: number }) {
+  const { t, locale } = useApp();
   return (
-    <g className={`jr-pin ${s.kind} ${s.alert ? (s.alert.severity >= 8 ? "alert bad" : "alert warn") : ""}`}>
-      {s.alert && <circle className="jr-pulse" cx={x} cy={y} r={16} />}
-      <circle className="jr-pin-bg" cx={x} cy={y} r={14} />
-      <Icon name={s.alert ? "alert" : icon} size={15} x={x - 7.5} y={y - 7.5} />
-      <text className="jr-name" x={x} y={below ? y + 34 : y - 24} textAnchor="middle">{s.name.length > 22 ? `${s.name.slice(0, 21)}…` : s.name}</text>
-      {s.alert && <text className="jr-sev" x={x} y={below ? y + 49 : y - 39} textAnchor="middle">{`Alert · severity ${s.alert.severity}`}</text>}
-      <title>{s.alert ? `${s.name}: ${s.alert.message}` : s.name}</title>
-    </g>);
+    <section className="x-card jr-card" aria-labelledby="jr-stages-h">
+      <h3 id="jr-stages-h">{t("Stage dates")}</h3>
+      <table className="x-table">
+        <thead><tr><th>{t("Stage")}</th><th>{t("Most likely date")}</th><th>{t("Status")}</th></tr></thead>
+        <tbody>{stages.map((s, i) => { const st = i < cur ? "done" : i === cur ? "now" : "next"; return (
+          <tr key={s.key} className={`jr-row ${st} ${st === "now" ? "jr-now-row" : ""}`}>
+            <td><span className="pk2-who"><span className={`jr-ic ${st}`}><Icon name={st === "done" ? "check" : s.icon} size={13} /></span>
+              <span className="u-min0"><b>{t(s.label)}</b><span className="pk2-sub">{t(s.hint)}</span></span></span></td>
+            <td className="nowrap">{fmt(s.date, locale) ?? <span className="na">{t("Not known yet")}</span>}</td>
+            <td>{st === "done" ? <span className="chip nodot ok">{t("Done")}</span> : st === "now" ? <span className="chip nodot info">{t("Most likely here today")}</span>
+              : <span className="chip nodot grey">{t("Coming up")}</span>}</td></tr>); })}</tbody>
+      </table>
+    </section>);
 }
 
-export function RouteMap({ stops, mode, progress, playing, onDone }: MapProps) {
+/** The stop the item is most likely at or heading to: the factory before dispatch, the site once delivered, and in
+ *  between the stop ahead on the route, from how far through transit it is. */
+function hereIndex(stops: Stop[], stages: Stage[], cur: number): number {
+  const key = stages[cur]?.key;
+  if (!stops.length || cur < 0) return -1;
+  if (key === "delivered") return stops.length - 1;
+  if (key === "transit" || key === "customs") return Math.min(stops.length - 1, Math.max(1, Math.ceil(routeProgress(stages) * (stops.length - 1))));
+  return 0;
+}
+
+function RouteList({ stops, mode, here, hereLabel }: { stops: Stop[]; mode: Mode; here: number; hereLabel: string }) {
   const { t } = useApp();
-  const { pts, d } = useMemo(() => layout(stops.length), [stops.length]);
-  const path = useRef<SVGPathElement>(null);
-  const { pos, k } = useVehicle(path, progress, playing, onDone);
-  const label = `${t("Route")}: ${stops.map((s) => s.name).join(" → ")}. ${MODE_LABEL[mode]}.`;
   return (
-    <svg className={`jr-map mode-${mode}`} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
-      <defs>
-        <linearGradient id="jr-grad" x1="0" x2="1"><stop offset="0" stopColor="var(--c-iris)" /><stop offset="1" stopColor="var(--c-teal)" /></linearGradient>
-        <pattern id="jr-dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" className="jr-dot-grid" /></pattern>
-      </defs>
-      <rect width={W} height={H} rx="14" fill="url(#jr-dots)" />
-      {mode === "ship" && <path className="jr-waves" d={`M0 ${H - 26} q 20 -8 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0`} />}
-      <path ref={path} className="jr-road" d={d} pathLength={1000} />
-      <path className="jr-ahead" d={d} pathLength={1000} strokeDasharray="6 8" />
-      <path className="jr-done" d={d} pathLength={1000} strokeDasharray={`${k * 1000} 1000`} />
-      {pts.slice(1).map(([x, y], i) => {
-        const [px, py] = pts[i], m = legMode(stops[i], stops[i + 1], mode);
-        return m !== mode ? <g key={`leg-${i}`} className="jr-leg"><circle cx={(px + x) / 2} cy={(py + y) / 2} r={11} />
-          <Icon name={MODE_ICON[m]} size={13} x={(px + x) / 2 - 6.5} y={(py + y) / 2 - 6.5} /></g> : null;
-      })}
-      {stops.map((s, i) => <StopPin key={`${s.name}-${i}`} s={s} x={pts[i][0]} y={pts[i][1]} i={i} />)}
-      <g className={`jr-vehicle ${playing ? "moving" : ""}`} transform={`translate(${pos[0]} ${pos[1]})`}>
-        <circle className="jr-halo" r={22} /><circle className="jr-body" r={17} />
-        <Icon name={MODE_ICON[mode]} size={19} x={-9.5} y={-9.5} />
-      </g>
-    </svg>);
+    <section className="x-card jr-card" aria-labelledby="jr-route-h">
+      <h3 id="jr-route-h">{t("Route")}</h3>
+      {stops.length > 1 ? <ol className="jr-route">{stops.map((s, i) => { const next = stops[i + 1]; const m = next ? legMode(s, next, mode) : null; return (
+        <li key={`${s.name}-${i}`} className={`${s.alert ? (s.alert.severity >= 8 ? "bad" : "warn") : ""} ${i < here ? "past" : ""} ${i === here ? "here" : ""}`}
+          aria-current={i === here ? "location" : undefined}>
+          <span className="jr-ic"><Icon name={s.alert ? "alert" : STOP_ICON[s.kind]} size={14} /></span>
+          <span className="u-min0 grow"><b>{s.name}{i === here && <span className="jr-here"><i aria-hidden="true" />{t(hereLabel)}</span>}</b><span className="pk2-sub">{t(s.kind === "origin" ? "Supplier's factory" : s.kind === "site" ? "Your site" : s.kind === "port" ? "Port" : "Stop on the way")}
+            {m ? ` · ${t("then")} ${t(MODE_LABEL[m]).toLowerCase()}` : ""}</span>
+            {s.alert && <span className="jr-alert">{t("Alert")} · {t("severity")} {s.alert.severity}: {String(s.alert.message).replace(/^Severity \d+:\s*/, "")}</span>}</span>
+        </li>); })}</ol>
+        : <p className="na"><Icon name="pin" size={14} /> {t("The delivery route appears here once the supplier's origin is known.")}</p>}
+      {stops.some((s) => s.alert) && <p className="small jr-alertnote"><Icon name="alert" size={14} /> {t("A disruption is reported on this route.")} <Link href="/alerts/">{t("See alerts")}</Link></p>}
+    </section>);
 }
 
 interface JourneyProps { stops: Stop[]; stages: Stage[]; mode: Mode }
 
 export function Journey({ stops, stages, mode }: JourneyProps) {
   const { t, locale } = useApp();
-  const [playing, setPlaying] = useState(false);
   const cur = currentStage(stages);
-  const prog = routeProgress(stages);
   const next = stages[cur + 1];
-  const stop = useCallback(() => setPlaying(false), []);
   const where = cur < 0 ? t("Not ordered yet") : t(stages[cur].label);
   return (
     <div className="jr" id="journey">
-      <div className="jr-head">
-        <span className={`jr-mode mode-${mode}`}><Icon name={MODE_ICON[mode]} size={22} /></span>
-        <div className="grow u-min0"><div className="jr-kicker">{t(MODE_LABEL[mode])} · {stops.length ? `${stops[0].name} → ${stops[stops.length - 1].name}` : t("Route not known yet")}</div>
-          <h3 className="jr-title">{where}</h3>
-          {next && <p className="small muted u-m0">{t("Next")}: <b>{t(next.label)}</b>{next.date ? ` · ${fmt(next.date, locale)}` : ""}</p>}</div>
-        {stops.length > 1 && <button type="button" className="ghost sm" id="jr-play" disabled={playing || reducedMotion()} onClick={() => setPlaying(true)}>
-          <Icon name="play" size={13} />{t(playing ? "Playing…" : "Play journey")}</button>}
-      </div>
-      <StageStepper stages={stages} cur={cur} />
-      {stops.length > 1 ? <div className="jr-mapwrap"><RouteMap stops={stops} mode={mode} progress={prog} playing={playing} onDone={stop} /></div>
-        : <p className="jr-empty small muted"><Icon name="pin" size={14} /> {t("The delivery route appears here once the supplier's origin is known.")}</p>}
-      {stops.some((s) => s.alert) && <p className="small jr-alertnote"><Icon name="alert" size={14} /> {t("A disruption is reported on this route.")} <Link href="/alerts/">{t("See alerts")}</Link></p>}
+      <section className="x-card jr-top">
+        <div className="jr-head">
+          <span className={`jr-mode mode-${mode}`}><Icon name={MODE_ICON[mode]} size={20} /></span>
+          <div className="grow u-min0"><div className="jr-kicker">{t(MODE_LABEL[mode])} · {stops.length ? `${stops[0].name} → ${stops[stops.length - 1].name}` : t("Route not known yet")}</div>
+            <h3 className="jr-title">{where}</h3></div>
+          {next && <div className="jr-next"><span>{t("Next")}</span><b>{t(next.label)}</b><small>{next.date ? fmt(next.date, locale) : t("Date not known yet")}</small></div>}
+        </div>
+        <StageStepper stages={stages} cur={cur} />
+      </section>
+      <div className="jr-grid"><StageTable stages={stages} cur={cur} /><RouteList stops={stops} mode={mode} here={hereIndex(stops, stages, cur)}
+        hereLabel={stages[cur]?.key === "delivered" ? "Arrived" : stages[cur]?.key === "transit" || stages[cur]?.key === "customs" ? "Heading here" : "At the factory"} /></div>
     </div>);
 }
 

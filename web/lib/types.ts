@@ -203,7 +203,7 @@ export interface ConfigSetting {
 export interface MlModelCard { name: string; version: string; passed_gate?: boolean; active?: boolean; metrics?: unknown; limitations?: string }
 export interface StringOverride { key: string; english: string; default: string; override?: string | null }
 export interface MessageTemplate { name: string; subject: string | null; body: string; variables: string[] }
-export interface AdminUser { id: string; name: string; email: string; status: string; last_seen_at: string | null }
+export interface AdminUser { id: string; name: string; email: string; status: string; last_seen_at: string | null; created_at?: string | null; sign_ins?: number; last_sign_in?: string | null }
 export interface AdminProject { id: string; name: string; owner: string; archived: boolean }
 export interface LiveVisitor { user: string; email: string | null; path: string; city: string | null; os: string | null; device: string | null; browser: string | null }
 export interface PersonSummary {

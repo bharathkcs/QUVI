@@ -11,6 +11,7 @@ from typing import Any
 
 import logging
 import os
+import re
 from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
@@ -63,7 +64,10 @@ _r("agents.A7.simulations", "int", 10000, "Agents", "Monte Carlo simulations per
 _r("agents.A8.trigger_p_late", "float", 0.60, "Agents", "Late chance that triggers Alternatives", 0.0, 1.0)
 for f, d in [("ask_why", "Ask why"), ("bid_links", "Bid links and vendor portal"), ("email_intake", "Email intake"),
              ("global_watch", "Global Watch"), ("alternatives", "Alternatives"), ("what_if", "What if"), ("demo_project", "Demo project"),
-             ("project_export", "Project export"), ("sms", "SMS/WhatsApp alerts"), ("voice", "Voice call alerts"), ("analytics", "Usage analytics")]:
+             ("project_export", "Project export"), ("sms", "SMS/WhatsApp alerts"), ("voice", "Voice call alerts"), ("analytics", "Usage analytics"),
+             # user-facing modules (console > Features): off = hidden from menus and Home, its page says so, its API answers 403
+             ("packages", "Packages & bids"), ("items", "Equipment tracker"), ("supplier_check", "Upload / check supplier file"),
+             ("tour", "Guided tour")]:
     _r(f"features.{f}", "bool", True, "Features", d, public=True)
 _r("confidence.auto", "float", 0.80, "Rules and thresholds", "Confidence for 'high' band", 0.0, 1.0)
 _r("confidence.review", "float", 0.60, "Rules and thresholds", "Confidence for 'medium' band", 0.0, 1.0)
@@ -83,6 +87,15 @@ _r("ui.nav", "list", [{"key": "home", "label": "Home", "visible": True}, {"key":
                       {"key": "activity", "label": "Activity log", "visible": True}, {"key": "ask", "label": "Ask", "visible": True},
                       {"key": "settings", "label": "Settings", "visible": True}], "Menus and screens", "Left panel items", public=True)
 _r("ui.default_theme", "enum", "system", "Menus and screens", "Default theme", options=["light", "dark", "system"], public=True)
+# Site colour theme (console > Colours). Names match web/lib/palettes.ts; "custom" uses ui.custom_colors.
+PALETTES = ["quvi", "ocean", "royal", "sunset", "berry", "forest", "teal", "ruby", "gold", "slate", "orange", "custom"]
+PALETTE_PARTS = ("action", "primary", "shell")        # buttons, highlights and selection, brand band and menu header
+_HEX_COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
+_r("ui.palette", "enum", "quvi", "Look and colours", "Colour theme for everyone", options=PALETTES, public=True)
+_r("ui.custom_colors", "dict", {"action": "#237a43", "primary": "#4f46e5", "shell": "#1e1b4b"}, "Look and colours",
+   "Custom colours (used when the colour theme is 'custom')", public=True)
+_r("ui.lock_palette", "bool", False, "Look and colours", "Everyone sees the site colours (hides the personal colour choice)",
+   public=True)
 _r("templates.invite_v1.subject", "str", "Request for quotation {rfq_ref}: {title}, deadline {deadline}", "Templates", "Invitation subject")
 _r("templates.invite_v1.body", "text", "Dear {vendor},\n\nYou are invited to quote for {title} ({rfq_ref}).\nSubmit your bid here: {link}\n"
    "Deadline: {deadline}\n\nRegards,\n{sender}", "Templates", "Invitation body")
@@ -242,6 +255,15 @@ class ConfigError(ValueError):
     pass
 
 
+def _validate_colours(value: dict[str, Any]) -> None:
+    """Exactly the three parts, each #rrggbb: the values are written into a stylesheet every visitor loads."""
+    if set(value) != set(PALETTE_PARTS):
+        raise ConfigError(f"Custom colours need exactly: {', '.join(PALETTE_PARTS)}.")
+    bad = [k for k in PALETTE_PARTS if not (isinstance(value[k], str) and _HEX_COLOUR.fullmatch(value[k]))]
+    if bad:
+        raise ConfigError(f"Use a colour like #1e40af for: {', '.join(bad)}.")
+
+
 def validate(key: str, value: Any) -> Any:
     s = REGISTRY.get(key)
     if s is None:
@@ -270,6 +292,8 @@ def validate(key: str, value: Any) -> Any:
         raise ConfigError("Keywords must be non-empty words.")
     if s.type == "dict" and not isinstance(value, dict):
         raise ConfigError(f"'{key}' must be an object.")
+    if key == "ui.custom_colors":
+        _validate_colours(value)
     if key == "ai.prompt_versions":
         from app.llm import registry
 
@@ -375,4 +399,8 @@ def agent_mode(db: Session | None, code: str) -> str:
 
 
 def public(db: Session) -> dict[str, Any]:
-    return {k: get(db, k) for k, s in REGISTRY.items() if s.public}
+    from app.config import get_settings
+
+    out = {k: get(db, k) for k, s in REGISTRY.items() if s.public}
+    out["auth.min_password_length"] = get_settings().auth_min_password_length   # the sign-up form states the real rule
+    return out

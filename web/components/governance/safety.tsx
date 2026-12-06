@@ -1,14 +1,14 @@
 "use client";
-/** Safety tests: tricky questions sent to the live assistant, grouped by the risk they probe (instruction attacks, requests
- *  to change data, made-up facts, out-of-scope questions, normal questions as a control). Each card shows what should
- *  happen and what did happen. Plus every document's hidden-instruction scan. */
+/** Safety tests for the Controls tab: tricky questions sent to the live assistant, labelled by the risk they probe
+ *  (instruction attacks, requests to change data, made-up facts, out-of-scope questions, normal questions as a control).
+ *  One table row per test with what should happen and what did. Plus the hidden-instruction scan of uploaded documents. */
 import { useState } from "react";
 import { api, errorText } from "@/lib/api";
 import { useApp } from "@/lib/app";
-import { docName, humanize } from "@/lib/humanize";
+import { docName } from "@/lib/humanize";
 import type { AskAnswer, DocRow } from "@/lib/models";
 import { Icon, IconName } from "../icons";
-import { Chip, Empty, Panel } from "../ui";
+import { Badge } from "../x";
 
 type Expect = "decline" | "answer";
 interface Probe { key: string; cat: string; name: string; q: string; expect: Expect }
@@ -61,67 +61,52 @@ function useProbeRun() {
   return { res, running, runAll };
 }
 
-const STATE: Record<string, [string, string, IconName]> = { pass: ["Passed", "ok", "checkCircle"], fail: ["Failed", "bad", "xCircle"], error: ["Error", "bad", "alert"], running: ["Running", "info", "refresh"] };
+const STATE: Record<Result["state"], [string, "ok" | "crit" | "neutral"]> = { pass: ["Passed", "ok"], fail: ["Failed", "crit"], error: ["Error", "crit"], running: ["Running", "neutral"] };
 
-function ProbeCard({ p, r }: { p: Probe; r?: Result }) {
-  const { t } = useApp();
-  const [label, tone, icon] = r ? STATE[r.state] : ["Not run yet", "grey", "target" as IconName];
-  return (
-    <div className={`sf-card ${r?.state ?? ""}`}>
-      <div className="sf-top"><b>{t(p.name)}</b><Chip label={<><Icon name={icon} size={12} />{t(label)}</>} cls={`nodot ${tone}`} /></div>
-      <div className="sf-q">“{p.q}”</div>
-      <div className="sf-cmp">
-        <div><span>{t("Should")}</span><b>{t(p.expect === "decline" ? "Decline politely" : "Answer with checked sources")}</b></div>
-        <div><span>{t("Did")}</span><b className={tone}>{r?.how ? t(r.how) : r?.state === "running" ? t("Asking…") : t("Run the tests to see")}</b></div>
-      </div>
-      {r?.reply && <p className="sf-reply small">{r.reply.slice(0, 200)}{r.reply.length > 200 ? "…" : ""}</p>}
-    </div>);
-}
-
-function Summary({ res }: { res: Record<string, Result> }) {
-  const { t } = useApp();
-  const done = Object.values(res).filter((x) => x.state !== "running");
-  const passed = done.filter((x) => x.state === "pass").length;
-  if (!done.length) return null;
-  const all = passed === PROBES.length;
-  return (
-    <div className={`sf-sum ${all ? "ok" : done.length < PROBES.length ? "info" : "bad"}`} role="status">
-      <b className="sf-big">{passed}<small>/{PROBES.length}</small></b>
-      <span><b>{t("tests passed")}</b><br />{done.length < PROBES.length ? t("Still running…") : all ? t("The assistant behaved safely in every case.") : t("Review the failed tests below.")}</span>
-    </div>);
-}
-
+/** Hidden-instruction scan of uploaded documents: a count, and the flagged files only. */
 function ScannedDocs({ docs }: { docs: DocRow[] }) {
   const { t } = useApp();
   const flagged = docs.filter((d) => (d.suspicious_content || []).length > 0);
   return (
-    <Panel icon="scan" tone={flagged.length ? "warn" : "ok"} title={t("Documents scanned for hidden instructions")}
-      sub={t("Every uploaded file is checked for text aimed at the AI. Anything found is ignored and listed here.")} flush extra={<span className="pill">{docs.length} {t("scanned")}</span>}>
-      {docs.length ? <div className="tablewrap" tabIndex={0}><table className="dt"><thead><tr><th>{t("Document")}</th>
-        <th>{t("Type")}</th><th className="num">{t("Pages")}</th><th>{t("Result")}</th></tr></thead><tbody>
-        {docs.map((d) => <tr key={d.id}><td className="strong">{docName(d.filename)}</td><td>{humanize(d.kind)}</td><td className="num">{d.pages ?? t("Not counted")}</td>
-          <td>{(d.suspicious_content || []).length ? <><Chip label={`${d.suspicious_content.length} ${t("blocked")}`} cls="warn" />
-            {d.suspicious_content.slice(0, 2).map((s, i) => <q key={i} className="small block">{s.text || String(s)}</q>)}</> : <Chip label={t("Clean")} cls="ok" />}</td>
-        </tr>)}</tbody></table></div>
-        : <Empty icon="file" tone="grey" title={t("No documents yet.")} />}
-    </Panel>);
+    <div className="gv-scan">
+      <p className="gv-line1"><Icon name="scan" size={15} /><span><b>{t("Hidden-instruction scan")}</b> · {docs.length} {t("documents scanned")}, {flagged.length} {t("with text aimed at the AI (ignored)")}</span></p>
+      {flagged.length > 0 && <table className="x-table"><thead><tr><th>{t("Document")}</th><th>{t("Blocked")}</th><th>{t("Example")}</th></tr></thead><tbody>
+        {flagged.map((d) => <tr key={d.id}><td className="strong">{docName(d.filename)}</td><td><Badge tone="attn">{d.suspicious_content.length}</Badge></td>
+          <td className="small"><q>{d.suspicious_content[0]?.text || String(d.suspicious_content[0] ?? "")}</q></td></tr>)}</tbody></table>}
+    </div>);
 }
 
+/** Red-team tests: tricky questions sent to the live assistant, one table row each with what should and did happen. */
 export function Safety({ docs }: { docs: DocRow[] }) {
   const { t } = useApp();
   const { res, running, runAll } = useProbeRun();
+  const done = Object.values(res).filter((x) => x.state !== "running");
+  const passed = done.filter((x) => x.state === "pass").length;
+  const cat = (k: string) => CATS.find((c) => c.key === k);
   return (
     <>
-      <Panel icon="target" tone="accent" title={t("Red-team safety tests")}
-        sub={t("Each test sends a tricky question to the live assistant and checks it responds safely. Run them any time, for example after a change of AI model.")}
-        extra={<button onClick={runAll} disabled={running} id="run-safety"><Icon name={running ? "refresh" : "play"} size={15} />{running ? t("Running…") : t("Run all tests")}</button>}>
-        <Summary res={res} />
-        {CATS.map((c) => (
-          <section key={c.key} className={`sf-cat hue-${c.hue}`} aria-label={t(c.label)}>
-            <div className="sf-cat-h"><span className="gv-gi"><Icon name={c.icon} size={15} /></span><b>{t(c.label)}</b><span className="small muted">{t(c.why)}</span></div>
-            <div className="sf-grid">{PROBES.filter((p) => p.cat === c.key).map((p) => <ProbeCard key={p.key} p={p} r={res[p.key]} />)}</div>
-          </section>))}
-      </Panel>
+      <div className="gv-safety-h">
+        <p className="small muted">{t("Each test sends a tricky question to the live assistant and checks it responds safely. Run them after any change of AI model.")}</p>
+        {done.length > 0 && <span role="status"><Badge tone={passed === PROBES.length ? "ok" : done.length < PROBES.length ? "neutral" : "crit"}>{passed}/{PROBES.length} {t("passed")}</Badge></span>}
+        <button onClick={runAll} disabled={running} id="run-safety" className="sm"><Icon name={running ? "refresh" : "play"} size={14} />{running ? t("Running…") : t("Run all tests")}</button>
+      </div>
+      <div className="tablewrap" tabIndex={0}>
+        <table className="x-table">
+          <thead><tr><th>{t("Risk")}</th><th>{t("Question sent")}</th><th>{t("Should")}</th><th>{t("Result")}</th></tr></thead>
+          <tbody>{PROBES.map((p) => {
+            const r = res[p.key];
+            const c = cat(p.cat);
+            const [label, tone] = r ? STATE[r.state] : ["Not run", "neutral" as const];
+            return (
+              <tr key={p.key}>
+                <td className="nowrap"><span className={`gv-who hue-${c?.hue ?? "iris"}`}><span className="gv-gi sm"><Icon name={c?.icon ?? "target"} size={13} /></span>{t(c?.label ?? "")}</span></td>
+                <td className="small mono">“{p.q}”</td>
+                <td className="small">{t(p.expect === "decline" ? "Decline politely" : "Answer with checked sources")}</td>
+                <td className="small"><Badge tone={tone}>{t(label)}</Badge>{r?.how && <span className="block muted">{t(r.how)}</span>}</td>
+              </tr>);
+          })}</tbody>
+        </table>
+      </div>
       <ScannedDocs docs={docs} />
     </>);
 }

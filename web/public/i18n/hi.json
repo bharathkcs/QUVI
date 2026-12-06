@@ -499,5 +499,16 @@
 "suspicious text flagged": "संदिग्ध पाठ चिह्नित",
 "up to 10 MB": "10 MB तक",
 "yes": "हाँ",
-"{checked} of {total} clauses checked, {n} need a person": "{total} में से {checked} धाराएँ जाँची गईं, {n} के लिए व्यक्ति चाहिए"
+"{checked} of {total} clauses checked, {n} need a person": "{total} में से {checked} धाराएँ जाँची गईं, {n} के लिए व्यक्ति चाहिए",
+"Colour theme": "रंग थीम",
+"Your admin has set the colours for everyone.": "आपके एडमिन ने सभी के लिए रंग तय किए हैं।",
+"Recolours buttons, highlights and the brand band on every page": "हर पेज पर बटन, हाइलाइट और ब्रांड पट्टी का रंग बदलता है",
+"Site colours (set by your admin)": "साइट के रंग (एडमिन द्वारा तय)",
+"Custom (pick your own)": "अपने रंग चुनें",
+"Buttons": "बटन",
+"Highlights": "हाइलाइट",
+"Brand band": "ब्रांड पट्टी",
+"Main buttons and the logo": "मुख्य बटन और लोगो",
+"Selected menu item, tabs, links and focus": "चुना गया मेनू, टैब, लिंक और फ़ोकस",
+"Dark band in the menu header and footer": "मेनू के ऊपर और फ़ुटर की गहरी पट्टी"
 }

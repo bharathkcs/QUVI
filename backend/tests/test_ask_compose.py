@@ -341,3 +341,12 @@ def test_api_returns_the_composed_fields():
         assert a["answer_markdown"].count("|") > 10 and len(a["followups"]) == 3 and a["citations"] and a["sections"] and a["session_id"]
         h = c.get(f"/api/v1/ask/sessions/{a['session_id']}").json()
         assert len(h) >= 1
+
+
+def test_compare_followup_names_the_real_number_of_bids() -> None:
+    from app.rag.compose_plan import compare_question
+
+    assert compare_question(3) == "Compare the three bids side by side."  # the sample project keeps its exact wording
+    assert compare_question(2) == "Compare the two bids side by side."
+    assert compare_question(0) == "Compare the bids side by side."
+    assert compare_question(12) == "Compare the bids side by side."

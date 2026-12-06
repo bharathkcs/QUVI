@@ -499,5 +499,16 @@
 "suspicious text flagged": "suspicious text flagged",
 "up to 10 MB": "up to 10 MB",
 "yes": "yes",
-"{checked} of {total} clauses checked, {n} need a person": "{checked} of {total} clauses checked, {n} need a person"
+"{checked} of {total} clauses checked, {n} need a person": "{checked} of {total} clauses checked, {n} need a person",
+"Colour theme": "Colour theme",
+"Your admin has set the colours for everyone.": "Your admin has set the colours for everyone.",
+"Recolours buttons, highlights and the brand band on every page": "Recolours buttons, highlights and the brand band on every page",
+"Site colours (set by your admin)": "Site colours (set by your admin)",
+"Custom (pick your own)": "Custom (pick your own)",
+"Buttons": "Buttons",
+"Highlights": "Highlights",
+"Brand band": "Brand band",
+"Main buttons and the logo": "Main buttons and the logo",
+"Selected menu item, tabs, links and focus": "Selected menu item, tabs, links and focus",
+"Dark band in the menu header and footer": "Dark band in the menu header and footer"
 }

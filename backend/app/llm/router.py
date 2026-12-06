@@ -385,8 +385,11 @@ def _record(run_id: str | None, purpose: str, role: str, model: str, version: st
     try:
         from app.db import get_engine
         from app.models import LlmCall
+        from app.logctx import current_request_actor
         cid = uuid.uuid4().hex
-        row = dict(id=cid, run_id=run_id, purpose=purpose, role=role, model=model, prompt_version=version, temperature=temperature,
+        user_id, project_id = current_request_actor()
+        row = dict(id=cid, run_id=run_id, user_id=user_id, project_id=project_id, purpose=purpose, role=role, model=model,
+                 prompt_version=version, temperature=temperature,
                    top_p=get_settings().llm_top_p, cached_tokens=usage.cached_tokens, tokens_in=usage.tokens_in,
                    tokens_out=usage.tokens_out, latency_ms=latency_ms, cost_usd=cost_usd, request_hash=request_hash,
                    response_ok=ok, cache_hit=cache_hit, error=(error or None) and error[:2000])

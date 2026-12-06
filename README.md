@@ -12,6 +12,19 @@ Every number on screen links to the line of the PDF it came from, or is marked `
 
 **Login (owner's choice, deliberately light).** Email plus a password or 4-digit PIN of 4+ characters; a new email registers on first use (`AUTH_MIN_PASSWORD_LENGTH` raises the minimum, see ADR 0008). Known risk: anyone can pre-register an email they do not own; there is no email verification. Wrong tries lock the account for 15 minutes after 5 attempts, passwords are scrypt-hashed, sessions are signed HttpOnly cookies with CSRF protection, and roles are owner / approver / viewer.
 
+## Quick start (one command)
+
+Needs **Python 3.12+** and **Node.js 20+**. From the project folder run:
+
+```
+python run.py
+```
+
+It creates `backend/.venv`, installs `requirements.txt`, installs and builds the web app, creates `.env`
+from `.env.example` if you have none, prepares the database, starts the app and opens
+**http://127.0.0.1:8000** in your browser. Run it again any time; finished steps are skipped.
+Press Ctrl+C to stop. Use another port with `PORT=8080 python run.py`.
+
 ## Architecture
 
 ```mermaid

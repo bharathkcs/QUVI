@@ -57,3 +57,14 @@ export const STATUS_LABEL: Record<string, string> = { open: "Needs action", snoo
 export const statusLabel = (s: string): string => STATUS_LABEL[s] || "Handled";
 
 export const pctText = (p?: number | null): string => (p == null ? "" : `${Math.round(p * 100)}%`);
+
+/** Where an alert happens: the typed location for your own alerts, else the world event's place. */
+export const whereOf = (a: ShownAlert): string => a.scenario?.location || a.event?.location || "";
+
+/** Upper end of the expected extra delay in days ("21-60" → 60), or 0 when not estimated. */
+export function delayDays(a: ShownAlert): number {
+  const d = extraDays(a);
+  if (!d) return 0;
+  const nums = d.split("-").map(Number).filter((n) => Number.isFinite(n));
+  return nums.length ? Math.max(...nums) : 0;
+}

@@ -50,21 +50,23 @@ function Headline({ rk }: { rk: RiskResult | null }) {
 
 interface TileProps { icon: IconName; tone: string; label: string; children: ReactNode }
 const Tile = ({ icon, tone, label, children }: TileProps) => (
-  <div className="it-tile"><span className={`ptile ${tone}`}><Icon name={icon} size={16} /></span><div className="u-min0"><span>{label}</span><b>{children}</b></div></div>);
+  <div className={`hue-${tone}`}><dt><span className="it-fig-ic"><Icon name={icon} size={14} /></span>{label}</dt><dd>{children}</dd></div>);
 
 function FactTiles({ it, mode, stops }: { it: ItemFull; mode: Mode; stops: Stop[] }) {
   const { t } = useApp();
   const lt = it.lead_time?.result, sub = submittalState(it.submittal ? it.submittal.result.overall : it.submittal_state);
   const na = (s: string) => <span className="na">{t(s)}</span>;
   return (
-    <div className="it-tiles">
-      <Tile icon="building" tone="violet" label={t("Supplier")}>{it.vendor || na("Not chosen yet")}</Tile>
-      <Tile icon="box" tone="accent" label={t("Category")}>{it.category || na("Not specified")}{it.rating_class ? ` · ${it.rating_class}` : ""}</Tile>
-      <Tile icon="factory" tone="info" label={t("Manufacturing time")}>{lt?.weeks ? `${Math.round(lt.weeks.p10)}–${Math.round(lt.weeks.p90)} ${t("weeks")}` : na("Not estimated yet")}</Tile>
-      <Tile icon="file" tone={sub.tone === "ok" ? "ok" : sub.tone === "bad" ? "bad" : "grey"} label={t("Supplier documents")}>{t(sub.label)}</Tile>
-      <Tile icon={MODE_ICON[mode]} tone="teal" label={t("Route")}>{stops.length ? `${t(MODE_LABEL[mode])} · ${stops.length} ${t("stops")}` : na("Not known yet")}</Tile>
-      <Tile icon="calendar" tone="warn" label={t("Schedule float")}>{it.total_float_days != null ? `${it.total_float_days} ${t("days")}` : na("Not specified")}</Tile>
-    </div>);
+    <section className="x-card it-figs-card" aria-label={t("Key facts")}>
+      <dl className="it-figs">
+        <Tile icon="building" tone="violet" label={t("Supplier")}>{it.vendor || na("Not chosen yet")}</Tile>
+        <Tile icon="box" tone="iris" label={t("Category")}>{it.category || na("Not specified")}{it.rating_class ? ` · ${it.rating_class}` : ""}</Tile>
+        <Tile icon="factory" tone="sky" label={t("Manufacturing time")}>{lt?.weeks ? `${Math.round(lt.weeks.p10)}–${Math.round(lt.weeks.p90)} ${t("weeks")}` : na("Not estimated yet")}</Tile>
+        <Tile icon="file" tone={sub.tone === "ok" ? "green" : sub.tone === "bad" ? "rose" : "amber"} label={t("Supplier documents")}>{t(sub.label)}</Tile>
+        <Tile icon={MODE_ICON[mode]} tone="teal" label={t("Route")}>{stops.length ? `${t(MODE_LABEL[mode])} · ${stops.length} ${t("stops")}` : na("Not known yet")}</Tile>
+        <Tile icon="calendar" tone="amber" label={t("Schedule float")}>{it.total_float_days != null ? `${it.total_float_days} ${t("days")}` : na("Not specified")}</Tile>
+      </dl>
+    </section>);
 }
 
 interface OverviewProps { it: ItemFull; rk: RiskResult | null; mode: Mode; stops: Stop[]; stages: Stage[]; go: (tab: string) => void }
@@ -87,7 +89,7 @@ export function OverviewTab({ it, rk, mode, stops, stages, go }: OverviewProps) 
   const { t } = useApp();
   const cur = currentStage(stages);
   return (
-    <div className="stack">
+    <div className="it-over">
       <section className={`card it-hero ${riskTone(rk?.p_late)}`} aria-label={t("Delivery verdict")}>
         <Gauge p={rk ? rk.p_late : null} />
         <div className="grow u-min0"><Headline rk={rk} />
@@ -95,7 +97,7 @@ export function OverviewTab({ it, rk, mode, stops, stages, go }: OverviewProps) 
           <DateVs it={it} rk={rk} /></div>
       </section>
       <FactTiles it={it} mode={mode} stops={stops} />
-      <div className="x-stack">
+      <div className="it-over-2">
         {rk ? <Reasons rk={rk} go={go} /> : <div className="card it-mini"><p className="muted u-m0">{it.risk?.summary || t("An estimate appears once the item has a manufacturing-time range and a date needed on site.")}</p></div>}
         <div className="card it-mini">
           <div className="it-mini-h"><span className="ptile teal"><Icon name={MODE_ICON[mode]} size={15} /></span><h3>{t("Where it is")}</h3>

@@ -1,20 +1,77 @@
-/* Operator console layout (served at /console). Tokens only. */
-@layer components {
-  .admin-shell { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 100vh; background: var(--bg); }
-  .admin-nav { background: var(--panel); border-right: 1px solid var(--line); padding: 16px 10px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
-  .admin-brand { display: flex; align-items: center; gap: 10px; font-weight: 650; padding: 0 8px 14px; }
-  .admin-nav nav { display: grid; gap: 2px; }
-  .admin-nav nav a { padding: 7px 10px; border-radius: 6px; color: var(--ink-2); text-decoration: none; font-size: 13.5px; }
-  .admin-nav nav a:hover { background: var(--panel-3); }
-  .admin-nav nav a.active { background: var(--primary-soft); color: var(--primary-text); font-weight: 600; }
-  .admin-who { margin: 16px 8px; }
-  .admin-main { padding: 20px 24px; display: grid; gap: 14px; align-content: start; min-width: 0; }
-  .admin-main h1 { margin: 0; }
-  .admin-main table { width: 100%; }
-  .admin-kpi-v { font-size: 26px; font-weight: 650; }
+/* Admin console layout (served at /admin/ and /console). Light, QUVI font and tokens; black text, colour only on
+   accents, green only for main buttons and success. Tokens only. */
+@layer components, utilities, mono;
+@layer mono {
+  .admin-shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--font); }
+
+  /* left menu: compact, grouped, small section labels */
+  .admin-nav { background: var(--panel); border-right: 1px solid var(--line); padding: 14px 10px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .admin-brand { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 14px; color: var(--ink); padding: 0 8px 12px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .admin-brand .logo { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--c-green); color: var(--panel); font-size: 13px; font-weight: 700; }
+  .admin-nav nav { display: grid; gap: 10px; }
+  .admin-sec { display: grid; gap: 1px; }
+  .admin-sec-label { padding: 4px 10px 2px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .admin-nav nav a { padding: 5px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 13px; line-height: 18px; }
+  .admin-nav nav a:hover { background: var(--panel-2); text-decoration: none; }
+  .admin-nav nav a.active { background: var(--c-green-bg); color: var(--ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--c-green); }
+  .admin-who { margin: 14px 8px; color: var(--muted); }
+
+  /* page body: compact cards */
+  .admin-main { padding: 18px 22px; display: grid; gap: 12px; align-content: start; min-width: 0; color: var(--ink); }
+  .admin-main h1 { margin: 0; font-size: 19px; color: var(--ink); }
+  .admin-main h2 { margin: 0 0 8px; font-size: 14px; color: var(--ink); }
+  .admin-main h3 { margin: 12px 0 6px; font-size: 12.5px; color: var(--ink); }
+  .admin-main .card { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: none; }
+  .admin-main .card > label { display: grid; gap: 4px; margin-bottom: 8px; color: var(--ink); }
+  .admin-main .grid label { display: grid; gap: 4px; align-content: start; color: var(--ink); font-size: 13px; }
+  .admin-main .chip { height: 20px; padding: 0 8px; font-size: 11.5px; }
+  .admin-kpi { padding: 12px 14px; }
+  .admin-kpi-v { font-size: 22px; font-weight: 650; color: var(--ink); }
+
+  /* tables: neat, light header, numbers right aligned */
+  .admin-main table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .admin-main th { text-align: left; font-size: 11.5px; font-weight: 600; color: var(--muted); background: var(--panel-2); padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .admin-main td { padding: 7px 10px; border-bottom: 1px solid var(--line); color: var(--ink); vertical-align: top; }
+  .admin-main tbody tr:hover td { background: var(--panel-2); }
+  .admin-main th.num, .admin-main td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .admin-tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+  .admin-tablewrap table tr:last-child td { border-bottom: 0; }
+  .admin-table td input { width: 100%; min-width: 160px; }
+
+  /* filters, counts and notes */
+  .admin-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-bottom: 10px; }
+  .admin-filters .grow { flex: 1; }
+  .admin-search { width: 280px; max-width: 100%; }
+  .admin-pick { display: grid; gap: 2px; font-size: 11.5px; color: var(--muted); }
+  .admin-pick select, .admin-pick input { width: auto; min-width: 120px; }
+  .admin-counts { display: grid; gap: 8px; }
+  .admin-count-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .admin-count-group > .small:first-child { width: 64px; }
+  .admin-count { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 12px; font-weight: 500; cursor: default; }
+  button.admin-count { cursor: pointer; }
+  button.admin-count:hover { border-color: var(--c-sky); background: var(--c-sky-bg); }
+  .admin-count b { color: var(--c-sky-ink); }
+  .admin-note { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--c-amber-bg); border: 1px solid var(--line); color: var(--ink); font-size: 13px; }
+
+  /* feature switches */
+  .admin-switch-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .admin-switch-row:last-child { border-bottom: 0; }
+  .admin-switch-row b { font-weight: 600; color: var(--ink); }
+
   .admin-w160 { width: 160px; } .admin-w240 { width: 240px; }
   .admin-pre { white-space: pre-wrap; }
   .admin-msg { padding: 40px; }
   .admin-name { max-width: 380px; display: grid; gap: 10px; }
   @media (max-width: 800px) { .admin-shell { grid-template-columns: 1fr; } .admin-nav { position: static; height: auto; } }
+}
+
+@layer mono {
+  .ad-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+  .ad-total { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: inset 3px 0 0 var(--h); }
+  .ad-total b { font-size: 22px; line-height: 1.1; color: var(--ink); }
+  .ad-total span { font-size: 12.5px; color: var(--ink-2); }
+  .ad-tools { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+  .ad-tools input[type="search"] { flex: 0 1 320px; }
+  .ad-tools button { margin-left: auto; }
+  @media (max-width: 800px) { .ad-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 }

@@ -1,6 +1,6 @@
 "use client";
-/** Audit trail: every saved AI result, newest first, searchable and filterable, each openable to its full record
- *  (inputs, sources, confidence, model, cost, time). */
+/** Activity log: every saved AI result, newest first, with its filters on one row (search, assistant, outcome), each
+ *  openable inline to its full record (inputs, sources, confidence, model, cost, time). */
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText } from "@/lib/api";
 import { useApp, useLoad } from "@/lib/app";
@@ -93,9 +93,7 @@ export function Audit({ agent, setAgent }: { agent: string; setAgent: (a: string
       <div className="x-card">
         {!rows.length && busy ? <div className="sk sk-260" role="status" aria-label={t("Loading…")} /> :
           <DataTable rows={rows} columns={cols} rowKey={(r) => r.id} searchText={(r) => `${assistantName(r.agent)} ${subjectLabel(r.subject)} ${r.summary}`}
-            searchPlaceholder={t("Search the audit log")} initialSort={{ key: "when", dir: "desc" }} exportName="ai-audit-log" noun="records"
-            facets={[{ key: "ok", label: "Finished alone", test: (r) => r.status === "ok" }, { key: "human", label: "Left to a person", test: (r) => r.status === "needs_human" },
-              { key: "missing", label: "Needed more data", test: (r) => r.status === "insufficient_data" }]}
+            searchPlaceholder={t("Search the activity log")} initialSort={{ key: "when", dir: "desc" }} exportName="ai-activity-log" noun="records"
             expand={(r) => <RunDetail id={r.id} />}
             empty={<Empty icon="history" tone="grey" title={t("No AI activity recorded yet.")} />} />}
         {next && <div className="panel-foot u-jc-center">

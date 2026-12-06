@@ -42,6 +42,23 @@ def current_request_id() -> str | None:
     return _request_id.get()
 
 
+# Who the current request acts for (user id, project id), so an AI call made while serving it can be attributed in the
+# admin console's AI call log. Set by the HTTP middleware; None in background work.
+_request_actor: ContextVar[tuple[str | None, str | None]] = ContextVar("request_actor", default=(None, None))
+
+
+def set_request_actor(user_id: str | None, project_id: str | None) -> Token[tuple[str | None, str | None]]:
+    return _request_actor.set((user_id, project_id))
+
+
+def reset_request_actor(token: Token[tuple[str | None, str | None]]) -> None:
+    _request_actor.reset(token)
+
+
+def current_request_actor() -> tuple[str | None, str | None]:
+    return _request_actor.get()
+
+
 class RequestIdFilter(logging.Filter):
     """Adds `request_id` to records that do not already carry one."""
 

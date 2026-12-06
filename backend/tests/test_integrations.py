@@ -213,3 +213,50 @@ def test_geoip_lookup(tmp_path, monkeypatch):
         assert analytics.geo("192.0.2.1") == {"country": None, "city": None}
     finally:
         analytics._geo_reader.cache_clear()
+
+
+def test_geoip_status_credits_db_ip_when_its_database_is_installed(tmp_path, monkeypatch):
+    """DB-IP Lite is CC BY 4.0: the console line that says lookup is on must carry the attribution."""
+    from mmdb_writer import MMDBWriter
+    from netaddr import IPSet
+
+    w = MMDBWriter(ip_version=4, database_type="DBIP-City-Lite")
+    w.insert_network(IPSet(["203.0.113.0/24"]), {"country": {"names": {"en": "India"}}, "city": {"names": {"en": "Chennai"}}})
+    db = tmp_path / "city.mmdb"
+    w.to_db_file(str(db))
+    monkeypatch.setenv("GEOIP_DB_PATH", str(db))
+    from app import analytics
+
+    analytics._geo_reader.cache_clear()
+    try:
+        assert "IP Geolocation by DB-IP" in analytics.geo_status()
+        assert analytics.geo("203.0.113.5") == {"country": "India", "city": "Chennai"}
+    finally:
+        analytics._geo_reader.cache_clear()
+
+
+def test_corrupt_geoip_database_means_unknown_location_not_an_error(tmp_path, monkeypatch):
+    db = tmp_path / "city.mmdb"
+    db.write_bytes(b"half a download")
+    monkeypatch.setenv("GEOIP_DB_PATH", str(db))
+    from app import analytics
+
+    analytics._geo_reader.cache_clear()
+    try:
+        assert analytics.geo("203.0.113.5") == {"country": None, "city": None}
+        assert analytics.geo_full("203.0.113.5")["country"] is None
+        assert "unknown" in analytics.geo_status()
+    finally:
+        analytics._geo_reader.cache_clear()
+
+
+def test_geoip_update_falls_back_to_last_months_db_ip_file():
+    import datetime as dt
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("geoip_update", REPO_ROOT / "scripts" / "geoip_update.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.dbip_months(dt.date(2027, 1, 1)) == ["2027-01", "2026-12"]
+    assert mod.dbip_months(dt.date(2026, 12, 31)) == ["2026-12", "2026-11"]

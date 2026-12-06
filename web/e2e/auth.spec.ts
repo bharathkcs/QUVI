@@ -35,7 +35,7 @@ test("create account with a name, sign out, sign in with a wrong then the right 
 });
 
 test("login: show/hide password and a too-short PIN is caught before the request", async ({ page }) => {
-  await uiAuth(page, "signin", newEmail("short"), "12");
+  await uiAuth(page, "signup", newEmail("short"), "12");
   await expect(page.locator("#start-err")).toHaveText("Use at least 4 characters.");
   await page.getByRole("button", { name: "Show password" }).click();
   await expect(page.locator("#login-password")).toHaveAttribute("type", "text");

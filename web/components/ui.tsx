@@ -202,7 +202,7 @@ function ComputedNote({ s, sources }: { s: SourceRef; sources?: Record<string, S
           return <li key={i}>{text}{sid && sources?.[sid] && <> <button type="button" className="ghost sm" onClick={() => open(sources[sid])}>
             {t("See source")}</button></>}</li>;
         })}</ul></>}
-      <p className="small muted">{t("This comes from a saved, auditable result. See AI governance → Audit trail for the full record.")}</p>
+      <p className="small muted">{t("This comes from a saved, auditable result.")}</p>
     </>);
 }
 

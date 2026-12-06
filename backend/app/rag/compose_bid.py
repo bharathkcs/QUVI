@@ -15,7 +15,7 @@ from app.rag.compose_model import (
     trust_checks,
     trust_reasons,
 )
-from app.rag.compose_plan import Plan, Table, row, sentence_split, stmt
+from app.rag.compose_plan import Plan, Table, compare_question, row, sentence_split, stmt
 
 ATTRS: list[tuple[str, str]] = [
     ("delivery", r"deliver|lead[- ]time|weeks"),
@@ -319,7 +319,7 @@ def _followups(pm: ProjectModel, scope: list[VendorView], named: list[VendorView
     cands = []
     if rec:
         cands.append(f"Why is {label(rec[0]['v'])} recommended?")
-    cands += ["Compare the three bids side by side.", "What are the main risks before awarding?", "What is the award readiness status?"]
+    cands += [compare_question(len(pm.vendors)), "What are the main risks before awarding?", "What is the award readiness status?"]
     if other:
         cands += [f"What is the status of {label(other.name)}'s trust checks?", f"What are the risks in {label(other.name)}'s bid?"]
     return cands

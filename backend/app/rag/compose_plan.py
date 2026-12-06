@@ -76,3 +76,12 @@ def sentence_split(text: str) -> list[str]:
     """Split a record into sentences at ". " (decimal points and "No." style stops are left alone)."""
     parts = re.split(r"(?<=[A-Za-z0-9\)])\.\s+(?=[A-Z])", text.strip())
     return [p.strip().rstrip(".") + "." for p in parts if p.strip()]
+
+
+_COUNT_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine"}
+
+
+def compare_question(vendor_count: int) -> str:
+    """The "compare the bids" follow-up, naming the real number of bids ("three" for the sample project)."""
+    word = _COUNT_WORDS.get(vendor_count)
+    return f"Compare the {word} bids side by side." if word else "Compare the bids side by side."

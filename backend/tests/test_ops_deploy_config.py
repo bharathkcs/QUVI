@@ -77,6 +77,18 @@ def test_start_script_migrates_then_execs_uvicorn_gracefully():
     assert "--timeout-graceful-shutdown" in script and "set -eu" in script
 
 
+def test_start_script_location_database_download_is_opt_in_and_never_fatal():
+    script = (REPO / "deploy" / "start.sh").read_text(encoding="utf-8")
+    assert '"${GEOIP_AUTO_UPDATE:-false}" = "true"' in script            # off unless the operator asks (CI never downloads)
+    assert 'GEOIP_DB_PATH="${GEOIP_DB_PATH:-$STATE_DIR/geoip/city.mmdb}"' in script  # lands in the writable volume
+    dl = script.index("python3 /srv/scripts/geoip_update.py")
+    assert script.index('exec setpriv --reuid="$APP_USER"') < dl < script.index("exec python3 -m uvicorn")  # as app user
+    assert 'timeout "${GEOIP_DOWNLOAD_TIMEOUT:-120}"' in script
+    after = script[dl:].splitlines()
+    assert after[1].strip().startswith("|| echo"), "a failed download must not stop the server"
+    assert any("scripts/geoip_update.py" in ln for ln in _dockerfile() if ln.startswith("COPY"))
+
+
 def test_compose_core_is_api_plus_pgvector_with_volumes():
     doc = _yaml("docker-compose.yml")
     services = doc["services"]

@@ -48,10 +48,11 @@ def purge_retention(db: Session) -> int:
     """NFR-06 / 22.5: delete analytics older than ANALYTICS_RETENTION_DAYS (default 180)."""
     import os
 
-    from app.models import UsageEvent
+    from app.models import SignInEvent, UsageEvent
 
     cutoff = now() - timedelta(days=int(os.getenv("ANALYTICS_RETENTION_DAYS", "180")))
     n = db.query(UsageEvent).filter(UsageEvent.at < cutoff).delete()
+    n += db.query(SignInEvent).filter(SignInEvent.at < cutoff).delete()
     db.commit()
     return n
 

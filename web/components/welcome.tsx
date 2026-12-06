@@ -4,15 +4,24 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { api, errorText, store } from "@/lib/api";
 import { cfgText, Me, useApp } from "@/lib/app";
-import { Icon } from "./icons";
+import { Icon, IconName } from "./icons";
 import { PageHead } from "./ui";
 import { DemoChoice } from "./demo";
 import { Landing, AuthIntent } from "./landing";
-import { BrandLogo } from "./x";
+import { BrandLogo, BRAND } from "./x";
+import { MiniHub } from "./landing-visual";
 import { modeKey } from "@/lib/prefs";
 import type { DemoLoad } from "@/lib/types";
 
-const MIN_PASSWORD = 4;
+const DEFAULT_MIN_PASSWORD = 8;
+const EXAMPLE_EMAIL = "priya.sharma@yourcompany.com";
+const EXAMPLE_PASSWORD = "Quvi@2026";
+/** The server's real password rule (AUTH_MIN_PASSWORD_LENGTH), sent in the public runtime config. */
+function useMinPassword(): number {
+  const { rc } = useApp();
+  const n = Number(rc["auth.min_password_length"]);
+  return Number.isFinite(n) && n > 0 ? n : DEFAULT_MIN_PASSWORD;
+}
 type LoginOut = Me & { created?: boolean };
 
 type Mode = "signin" | "signup";
@@ -38,6 +47,7 @@ function useFinishSignIn(intent: AuthIntent) {
 function useAuthSubmit(intent: AuthIntent) {
   const { t } = useApp();
   const finish = useFinishSignIn(intent);
+  const minPw = useMinPassword();
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const submit = async (e: FormEvent<HTMLFormElement>, mode: Mode) => {
@@ -46,8 +56,8 @@ function useAuthSubmit(intent: AuthIntent) {
     const email = String(f.get("email") || "").trim();
     const password = String(f.get("password") || "");
     const name = String(f.get("name") || "").trim();
-    if (!email || !password) { setErr(t("Enter your email and a password or PIN to continue.")); return; }
-    if (password.length < MIN_PASSWORD) { setErr(t("Use at least 4 characters.")); return; }
+    if (!email || !password) { setErr(t("Enter your email and password to continue.")); return; }
+    if (mode === "signup" && password.length < minPw) { setErr(`${t("Use at least")} ${minPw} ${t("characters.")}`); return; }
     setBusy(true); setErr("");
     try {
       const body = mode === "signup" && name ? { email, password, name, mode } : { email, password, mode };
@@ -73,7 +83,7 @@ function PasswordField({ id = "login-password", name = "password", label, autoCo
     <>
       <label htmlFor={id}>{label}</label>
       <span className="login-pw">
-        <input id={id} name={name} type={show ? "text" : "password"} required minLength={MIN_PASSWORD} autoComplete={autoComplete} aria-describedby="login-help" />
+        <input id={id} name={name} type={show ? "text" : "password"} required autoComplete={autoComplete} aria-describedby="login-help" placeholder={autoComplete === "new-password" ? EXAMPLE_PASSWORD : ""} />
         <button type="button" className="icon login-eye" aria-label={t(show ? "Hide password" : "Show password")} aria-pressed={show}
           onClick={() => setShow(!show)}><Icon name={show ? "eyeOff" : "eye"} size={18} /></button>
       </span>
@@ -92,6 +102,27 @@ function AuthTabs({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void })
   );
 }
 
+const VALUES: { icon: IconName; text: string }[] = [
+  { icon: "scale", text: "Compare every bid on the same footing" },
+  { icon: "clock", text: "See delivery risks before you order" },
+  { icon: "link", text: "Every number linked to its source" },
+];
+
+/** The colourful left half of the sign-in screen: logo, promise, three short value lines and the animated agent hub. */
+function BrandPanel() {
+  const { t } = useApp();
+  return (
+    <div className="login-side">
+      <div className="login-glow" aria-hidden="true"><span /><span /></div>
+      <span className="login-logo"><BrandLogo kind="wordmark" /></span>
+      <p className="login-promise">{t(BRAND.promise)}</p>
+      <ul className="login-values">{VALUES.map((v, i) => (
+        <li key={v.text} style={{ animationDelay: `${0.15 + i * 0.12}s` }}><span className="login-vic"><Icon name={v.icon} size={16} /></span>{t(v.text)}</li>))}</ul>
+      <MiniHub />
+      <p className="login-side-foot">{t("Nine specialist agents. One clear answer.")}</p>
+    </div>);
+}
+
 function Brand({ back }: { back: () => void }) {
   const { t } = useApp();
   return (
@@ -103,6 +134,7 @@ function Brand({ back }: { back: () => void }) {
 function ForgotForm({ intent, done }: { intent: AuthIntent; done: () => void }) {
   const { t } = useApp();
   const finish = useFinishSignIn(intent);
+  const minPw = useMinPassword();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [show, setShow] = useState(false);
@@ -115,7 +147,7 @@ function ForgotForm({ intent, done }: { intent: AuthIntent; done: () => void }) 
   const reset = (e: FormEvent<HTMLFormElement>) => { e.preventDefault();
     const f = new FormData(e.currentTarget); const code = String(f.get("code") || "").trim(); const pw = String(f.get("new_password") || "");
     if (code.length !== CODE_LEN) { setMsg(t("Enter the 6-digit code from the email.")); return; }
-    if (pw.length < MIN_PASSWORD) { setMsg(t("Use at least 4 characters.")); return; }
+    if (pw.length < minPw) { setMsg(`${t("Use at least")} ${minPw} ${t("characters.")}`); return; }
     run(async () => finish(await api<LoginOut>("/auth/reset-password", { method: "POST", body: { email: email.trim(), code, new_password: pw } }))); };
   return (
     <form className="login-fields" id="forgot" onSubmit={sent ? reset : send} noValidate>
@@ -138,19 +170,34 @@ interface FieldsProps { mode: Mode; intent: AuthIntent; err: string; busy: boole
 
 function AuthFields({ mode, intent, err, busy, forgot }: FieldsProps) {
   const { t } = useApp();
+  const minPw = useMinPassword();
   const [show, setShow] = useState(false);
   return (
     <div id="auth-panel" role="tabpanel" aria-labelledby={`tab-${mode}`} className="login-fields">
       <h1>{t(mode === "signin" ? "Welcome back" : "Create your account")}</h1>
       <p className="muted login-help" id="login-help">{t(mode === "signup"
-        ? (intent === "demo" ? "Create a free account and the sample project opens straight away." : "Your email, your name (optional) and a password or 4-digit PIN.")
-        : "Sign in with your email and password or PIN.")}</p>
-      <label>{t("Your email")}<input name="email" type="email" required autoComplete="email" inputMode="email" autoFocus placeholder="you@company.com" aria-describedby="login-help" /></label>
+        ? (intent === "demo" ? "Create your account and we open a ready-to-explore project for you." : "Your work email, your name (optional) and a password.")
+        : "Sign in with the email and password you signed up with.")}</p>
+      <label>{t("Your email")}<input name="email" type="email" required autoComplete="email" inputMode="email" autoFocus placeholder={EXAMPLE_EMAIL} aria-describedby="login-help" /></label>
       {mode === "signup" && <label>{t("Your name (optional)")}<input name="name" type="text" autoComplete="name" maxLength={NAME_MAX} /></label>}
-      <PasswordField label={t("Password or PIN")} autoComplete={mode === "signup" ? "new-password" : "current-password"} show={show} setShow={setShow} />
+      <PasswordField label={t("Password")} autoComplete={mode === "signup" ? "new-password" : "current-password"} show={show} setShow={setShow} />
+      {mode === "signup" && <p className="small muted login-hint" id="pw-hint">{t("At least")} {minPw} {t("characters. Mix letters, numbers and a symbol, e.g.")} <code>{EXAMPLE_PASSWORD}</code></p>}
       {mode === "signin" && <div className="login-links"><button type="button" className="link small" id="forgot-link" onClick={forgot}>{t("Forgot password?")}</button></div>}
       <div className="err" id="start-err" role="alert">{err}</div>
       <button className="login-go" disabled={busy}>{busy ? t("Please wait…") : t(mode === "signin" ? "Sign in" : "Create account")} {!busy && <Icon name="arrowRight" size={16} />}</button>
+      <ExampleNote minPw={minPw} />
+    </div>);
+}
+
+/** A worked example of what to type, so the form is clear at a glance. Example only: not a real account. */
+function ExampleNote({ minPw }: { minPw: number }) {
+  const { t } = useApp();
+  return (
+    <div className="login-example" role="note">
+      <b>{t("Example")}</b>
+      <span>{t("Email")}: <code>{EXAMPLE_EMAIL}</code></span>
+      <span>{t("Password")}: <code>{EXAMPLE_PASSWORD}</code> <span className="muted">({t("at least")} {minPw} {t("characters")})</span></span>
+      <span className="muted">{t("Use your own email and password. Sign up once to explore every part of QUVI.")}</span>
     </div>);
 }
 
@@ -164,16 +211,19 @@ export function AuthCard({ intent, back }: AuthProps) {
   useEffect(() => { document.title = `${t(title)} · ${product}`; }, [t, product, title]);
   return (
     <main className="login-wrap" id="main">
-      <div className="login-card">
-        <Brand back={back} />
-        {view === "forgot" ? <ForgotForm intent={intent} done={() => setView("signin")} /> : <form id="start" className="login-form" onSubmit={(e) => submit(e, view)} noValidate>
-          <AuthTabs mode={view} setMode={setView} />
-          <AuthFields mode={view} intent={intent} err={err} busy={busy} forgot={() => setView("forgot")} />
-        </form>}
-        <label className="login-lang">{t("Language")}<select id="lang-pick" value={lang} aria-label={t("Choose a language")}
-          onChange={(e) => { store.set("pd_lang", e.target.value); setLang(e.target.value); }}>
-          <option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option></select></label>
-        <p className="small muted login-foot"><a href="/privacy">{t("Privacy notice")}</a></p>
+      <div className="login-shell">
+        <BrandPanel />
+        <div className="login-card">
+          <Brand back={back} />
+          {view === "forgot" ? <ForgotForm intent={intent} done={() => setView("signin")} /> : <form id="start" className="login-form" onSubmit={(e) => submit(e, view)} noValidate>
+            <AuthTabs mode={view} setMode={setView} />
+            <AuthFields mode={view} intent={intent} err={err} busy={busy} forgot={() => setView("forgot")} />
+          </form>}
+          <label className="login-lang">{t("Language")}<select id="lang-pick" value={lang} aria-label={t("Choose a language")}
+            onChange={(e) => { store.set("pd_lang", e.target.value); setLang(e.target.value); }}>
+            <option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option></select></label>
+          <p className="small muted login-foot"><a href="/privacy">{t("Privacy notice")}</a></p>
+        </div>
       </div>
     </main>
   );

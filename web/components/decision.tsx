@@ -7,10 +7,8 @@ import { useState } from "react";
 import { api, errorText } from "@/lib/api";
 import { useApp, useLoad } from "@/lib/app";
 import { AuditVerify, DecisionRecord, PackageAnswer } from "@/lib/types";
-import { ReadinessChip } from "./answerhero";
 import { Icon } from "./icons";
 
-const HASH_SHORT = 12;
 
 export interface PackageTrust { answer: PackageAnswer | null; decision: DecisionRecord | null; audit: AuditVerify | null }
 
@@ -52,22 +50,8 @@ function AuditChip({ audit }: { audit: AuditVerify | null }) {
     : <span className="chip nodot bad"><Icon name="xCircle" size={12} />{t("Broken")}{audit.broken_id ? ` · ${audit.broken_id}` : ""}</span>;
 }
 
-function AuditDetails({ trust }: { trust: PackageTrust }) {
-  const { t } = useApp();
-  const { answer, decision: d } = trust;
-  const na = (x: string) => <span className="na">{t(x)}</span>;
-  return (
-    <dl className="kv">
-      <dt>{t("Recommendation made by")}</dt><dd>{answer?.decided_by === "rules" ? t("Procurement rules (no AI involved)") : answer?.decided_by || na("Not recorded")}</dd>
-      <dt>{t("Award decided by")}</dt><dd>{d?.decided_by || na("Not decided yet")}</dd>
-      {d && <><dt>{t("Inputs fingerprint")}</dt><dd>{d.inputs_hash ? <code className="mono" title={d.inputs_hash}>{d.inputs_hash.slice(0, HASH_SHORT)}</code> : na("Not recorded")}
-        {isStale(d) && d.current_inputs_hash && <span className="small muted"> → {t("now")} <code className="mono">{d.current_inputs_hash.slice(0, HASH_SHORT)}</code></span>}</dd>
-        <dt>{t("Rules version")}</dt><dd>{d.rules_version || na("Not recorded")}</dd>
-        <dt>{t("Model version")}</dt><dd>{d.model_version || t("No AI model used")}</dd></>}
-    </dl>);
-}
-
-/** The decision record: a one-line summary (readiness, who decides, audit check) with the full record folded away. */
+/** How the recommendation was decided, shown inside the recommendation: who made it, who decides, whether the audit trail
+ *  is intact. When the inputs changed after the recommendation, the STALE banner blocks the award until a person approves. */
 export function DecisionPanel({ trust, onChange }: { trust: PackageTrust; onChange: () => void }) {
   const { t, toast } = useApp();
   const [busy, setBusy] = useState(false);
@@ -80,18 +64,16 @@ export function DecisionPanel({ trust, onChange }: { trust: PackageTrust; onChan
     catch (e) { toast(errorText(e), "bad"); }
     finally { setBusy(false); }
   };
+  const by = answer?.decided_by === "rules" ? t("Procurement rules (no AI involved)") : answer?.decided_by || t("Not recorded");
   return (
-    <section className={`card pk-audit ${isStale(d) ? "stale" : ""}`} id="decision-panel" aria-labelledby="decision-h">
-      <div className="pk-audit-head">
-        <span className="ptile violet"><Icon name="lock" size={16} /></span>
-        <div className="grow u-min0"><h2 id="decision-h">{t("Decision record")}</h2><div className="small muted">{t("What the recommendation was based on, and who decides.")}</div></div>
-        {d && <StatusChip d={d} />}
-      </div>
+    <section className={`rec-how ${isStale(d) ? "stale" : ""}`} id="decision-panel" aria-labelledby="decision-h">
+      <h3 id="decision-h">{t("How this was decided")}{d && <StatusChip d={d} />}</h3>
       {isStale(d) && <StaleBanner d={d} busy={busy} approve={approve} />}
-      <div className="pk-audit-sum">
-        {answer && <span><span className="small muted">{t("Readiness")}</span><ReadinessChip status={answer.award_readiness} /></span>}
-        <span><span className="small muted">{t("Audit trail")}</span><AuditChip audit={audit} /></span>
-      </div>
-      <details className="pk-audit-more"><summary>{t("Show audit details")}</summary><AuditDetails trust={trust} /></details>
+      <ul>
+        <li><Icon name="scale" size={14} /><span>{t("Recommended by")}</span><b>{by}</b></li>
+        <li><Icon name="users" size={14} /><span>{t("Award decided by")}</span><b>{d?.decided_by || t("You, when you confirm")}</b></li>
+        <li><Icon name="lock" size={14} /><span>{t("Audit trail")}</span><AuditChip audit={audit} /></li>
+        {d?.rules_version && <li><Icon name="book" size={14} /><span>{t("Rules version")}</span><b>{d.rules_version}</b></li>}
+      </ul>
     </section>);
 }

@@ -1,8 +1,9 @@
 import type { IconName } from "./icons";
-import { ASK_SAMPLES } from "./assistant-rules";
+import { ALERTS_QUESTIONS, GOVERNANCE_QUESTIONS, HOME_QUESTIONS, ITEMS_QUESTIONS, itemQuestions, PACKAGES_QUESTIONS, packageQuestions,
+  SETTINGS_QUESTIONS, SuggestCtx } from "./assistant/suggest";
 
 export interface Faq { q: string; a: string[] }
-export interface PageGuide { title: string; icon: IconName; about: string; faq: Faq[]; suggestions: (s?: string) => string[] }
+export interface PageGuide { title: string; icon: IconName; about: string; faq: Faq[]; suggestions: (c: SuggestCtx) => string[] }
 
 const GUIDES: Record<string, PageGuide> = {
   home: {
@@ -14,7 +15,7 @@ const GUIDES: Record<string, PageGuide> = {
       { q: "What do the numbers at the top mean?",
         a: ["Each box counts one kind of work: decisions waiting for you, open route alerts, equipment likely to be late, and packages awarded.", "Select a box to open the full list behind it."] },
     ],
-    suggestions: () => [...ASK_SAMPLES, "What is the delivery risk for SWG-01?"],
+    suggestions: () => HOME_QUESTIONS,
   },
   packages: {
     title: "Packages & bids", icon: "package",
@@ -24,7 +25,7 @@ const GUIDES: Record<string, PageGuide> = {
         "Select a row to see a short summary, or Open to go to the full package.", "Use New package to start buying something new."] },
       { q: "What does “Ready to award” mean?", a: ["Bids have been opened and compared. The app has recommended a supplier and is waiting for you to confirm or choose another."] },
     ],
-    suggestions: () => ASK_SAMPLES,
+    suggestions: () => PACKAGES_QUESTIONS,
   },
   package: {
     title: "Package", icon: "scale",
@@ -36,7 +37,7 @@ const GUIDES: Record<string, PageGuide> = {
         "Select any figure in the table to see the exact line in the supplier's document."] },
       { q: "Can the AI award a contract on its own?", a: ["No. The app only recommends. An award happens only when a person confirms it, and the decision is recorded with their name."] },
     ],
-    suggestions: (s) => [...ASK_SAMPLES, `What are the warranty terms for ${s || "each vendor"}?`],
+    suggestions: packageQuestions,
   },
   items: {
     title: "Equipment tracker", icon: "truck",
@@ -47,7 +48,7 @@ const GUIDES: Record<string, PageGuide> = {
       { q: "How is “chance of being late” worked out?", a: ["The app combines the manufacturing time range, the shipping route and any open alerts, and simulates thousands of possible outcomes.",
         "It reports how often the item arrives after your required-on-site date."] },
     ],
-    suggestions: () => ["What is the delivery risk for SWG-01?", "Why does the SWG-01 submittal need to be resubmitted?"],
+    suggestions: () => ITEMS_QUESTIONS,
   },
   item: {
     title: "Equipment item", icon: "truck",
@@ -58,7 +59,7 @@ const GUIDES: Record<string, PageGuide> = {
       { q: "What does “Revise and resubmit” mean?",
         a: ["The supplier's document does not meet some clauses of your specification. They need to correct it and send it again, which usually adds a few weeks."] },
     ],
-    suggestions: (s) => [`What is the delivery risk for ${s || "this item"}?`, `Why does the ${s || "item"} submittal need to be resubmitted?`],
+    suggestions: itemQuestions,
   },
   alerts: {
     title: "Alerts", icon: "alert",
@@ -68,7 +69,7 @@ const GUIDES: Record<string, PageGuide> = {
         "Select an alert to see the sources and affected items.", "Mark as handled once you have acted, or snooze it for 4 hours."] },
       { q: "What does severity mean?", a: ["A score from 1 to 10. 8 or above is critical. A single news source is capped lower until it is confirmed by a second one."] },
     ],
-    suggestions: () => ["Which items are affected by the Strait of Hormuz closure?", "What is the delivery risk for TX-02?"],
+    suggestions: () => ALERTS_QUESTIONS,
   },
   governance: {
     title: "AI governance", icon: "shield",
@@ -82,14 +83,14 @@ const GUIDES: Record<string, PageGuide> = {
       { q: "What happens to hidden instructions inside supplier documents?",
         a: ["Supplier files are scanned for text aimed at the AI (for example “ignore previous instructions”). That text is flagged, shown to you and ignored."] },
     ],
-    suggestions: () => ASK_SAMPLES,
+    suggestions: () => GOVERNANCE_QUESTIONS,
   },
   settings: {
     title: "Settings", icon: "settings",
     about: "Your profile, how the app looks, which alerts you receive and how, connections to your mailbox, and project data.",
     faq: [{ q: "How do I change the language?", a: ["Open Profile, choose a language and select Save changes."] },
       { q: "How do I get fewer alerts?", a: ["Open Notifications and raise “Alert me from severity”. You can also set quiet hours."] }],
-    suggestions: () => ASK_SAMPLES,
+    suggestions: () => SETTINGS_QUESTIONS,
   },
 };
 

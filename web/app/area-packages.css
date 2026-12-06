@@ -248,5 +248,5 @@
     .pk-h1 { font-size: 20px; line-height: 28px; }
   }
   [data-motion="reduced"] .pk-card, [data-motion="reduced"] .pk-card:hover { transition: none; transform: none; }
-  @media (prefers-reduced-motion: reduce) { .pk-card, .pk-card:hover { transition: none; transform: none; } }
+  
 }

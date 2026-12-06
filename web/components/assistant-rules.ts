@@ -20,4 +20,6 @@ export interface Turn {
 export interface SourceView { src: AskSource; num: number }
 
 
-export const STEPS = ["Understanding your question", "Searching your project documents and saved decisions", "Checking every fact against its source", "Writing a clear answer with sources"];
+/** The "thinking" steps shown while an answer is prepared (each stays on screen for at least STEP_MS). */
+export const STEPS = ["Reading your project data", "Checking the sources", "Validating the numbers", "Writing the answer"];
+export const STEP_MS = 600;

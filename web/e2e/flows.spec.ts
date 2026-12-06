@@ -15,7 +15,7 @@ async function timed(page: Page, what: string, act: () => Promise<void>, ready: 
 
 const TABS: [string, string, string][] = [
   ["Home", "/", "#answer-hero"], ["Packages", "/packages/", "main h1"], ["Items", "/items/", "#critical-path"],
-  ["Alerts", "/alerts/", "main h1"], ["Agents", "/agents/", "main h1"], ["Proof", "/proof/", "#baseline-wins"], ["Settings", "/settings/", "main h1"],
+  ["Alerts", "/alerts/", "main h1"], ["Proof", "/proof/", "#baseline-wins"], ["Settings", "/settings/", "main h1"],
 ];
 
 test("left navigation: every tab opens with content inside the budget", async ({ page }) => {

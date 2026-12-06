@@ -10,7 +10,7 @@ interface FieldError { field: string; message: string }
 function usePortal(token: string): [PortalData | null | undefined, () => void] {
   const [p, setP] = useState<PortalData | null | undefined>(undefined);
   const [n, setN] = useState(0);
-  useEffect(() => { document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.title = "Submit your bid"; }, []);
+  useEffect(() => { document.documentElement.dataset.theme = "light"; document.title = "Submit your bid"; }, []);
   useEffect(() => {
     let live = true;
     fetch(`/api/v1/portal/${token}`).then(async (r) => { const v: PortalData | null = r.ok ? await r.json() : null; if (live) setP(v); });

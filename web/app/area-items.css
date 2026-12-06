@@ -1,6 +1,6 @@
 /* Equipment tracker: list rows with journey tracks, item sub-tabs, overview gauge, animated route map, schedule bars,
    supplier-document score and issue cards, alternatives and history. Component layer, after premium.css. Soft --c-* hues
-   only; every animation is off under [data-motion="reduced"] and prefers-reduced-motion. */
+   only; every animation is off under [data-motion="reduced"] and the reduced-motion setting. */
 @layer components {
   /* ------------------------------------------------------------ list */
   .it-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -255,7 +255,5 @@
   [data-motion="reduced"] .mt-veh, [data-motion="reduced"] .jr-step.now .jr-dot, [data-motion="reduced"] .jr-waves, [data-motion="reduced"] .jr-ahead,
   [data-motion="reduced"] .jr-pulse, [data-motion="reduced"] .jr-halo, [data-motion="reduced"] .it-gauge .g-val, [data-motion="reduced"] .it-panel,
   [data-motion="reduced"] .it-bar span, [data-motion="reduced"] .it-range-band, [data-motion="reduced"] .it-tl-range { animation: none; }
-  @media (prefers-reduced-motion: reduce) {
-    .mt-veh, .jr-step.now .jr-dot, .jr-waves, .jr-ahead, .jr-pulse, .jr-halo, .it-gauge .g-val, .it-panel, .it-bar span, .it-range-band, .it-tl-range { animation: none; }
-  }
+  
 }

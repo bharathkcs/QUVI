@@ -3,12 +3,12 @@
 import { api, beacon, errorText } from "@/lib/api";
 import type { AskAnswer } from "@/lib/models";
 import { guideFor } from "./assistant-guides";
-import { HELP, OVERRIDE, STEPS, Turn } from "./assistant-rules";
+import { HELP, OVERRIDE, STEP_MS, STEPS, Turn } from "./assistant-rules";
 import { getChat, newChatId, saveChat } from "./assistant/history";
+import { reducedMotion } from "./assistant/motion";
 
 interface State { projectId: string | null; owner: string; chatId: string | null; turns: Turn[]; sessionId: string | null }
 const NO_TURNS: Turn[] = [];
-const PROGRESS_MS = 650;
 let state: State = { projectId: null, owner: "", chatId: null, turns: NO_TURNS, sessionId: null };
 let seq = 0;
 const listeners = new Set<() => void>();
@@ -62,18 +62,29 @@ export function settle(n: number): void { if (state.turns.some((x) => x.n === n 
 
 function startProgress(n: number) {
   timers.set(n, setInterval(() => update({ ...state, turns: state.turns.map((x) =>
-    (x.n === n && !x.a && !x.err ? { ...x, step: Math.min(x.step + 1, STEPS.length - 1) } : x)) }), PROGRESS_MS));
+    (x.n === n && !x.a && !x.err ? { ...x, step: Math.min(x.step + 1, STEPS.length - 1) } : x)) }), STEP_MS));
 }
 
+/** Shows the finished answer (or error) and stops the step ticker. */
+function finish(n: number, result: Partial<Turn>) {
+  clearInterval(timers.get(n)); timers.delete(n);
+  patch(n, { ...result, step: STEPS.length });
+  persist();
+}
+
+/** Asks the service. The answer is held back until every "thinking" step has been on screen for STEP_MS (skipped when
+ *  the person asked for less motion), so it never pops in before the steps have been read. */
 async function sendAsk(n: number, q: string, projectId: string) {
   const t0 = performance.now();
   beacon("ask_why");
+  let result: Partial<Turn>;
   try {
     const a = await api<AskAnswer & { session_id?: string }>("/ask", { method: "POST", body: { project_id: projectId, question: q, session_id: state.sessionId } });
     update({ ...state, sessionId: a.session_id || state.sessionId });
-    patch(n, { a, step: STEPS.length, ms: performance.now() - t0, fresh: true });
-  } catch (e) { patch(n, { err: errorText(e), step: STEPS.length }); }
-  finally { clearInterval(timers.get(n)); timers.delete(n); persist(); }
+    result = { a, ms: performance.now() - t0, fresh: true };
+  } catch (e) { result = { err: errorText(e) }; }
+  const wait = reducedMotion() ? 0 : Math.max(0, STEPS.length * STEP_MS - (performance.now() - t0));
+  if (wait) setTimeout(() => finish(n, result), wait); else finish(n, result);
 }
 
 /** Answers a page-help question or declines a rule override locally; anything else goes to the Ask service. */

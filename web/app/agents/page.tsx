@@ -1,4 +1,9 @@
 "use client";
-import { Shell } from "@/components/Shell";
-import { GovernanceView } from "@/components/views/governance";
-export default function Page() { return <Shell requireProject={true}><GovernanceView initialTab="assistants" /></Shell>; }
+/** AI governance is no longer a user page (it lives in the admin console); old links land on Home. */
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+export default function Page() {
+  const router = useRouter();
+  useEffect(() => { router.replace("/"); }, [router]);
+  return null;
+}

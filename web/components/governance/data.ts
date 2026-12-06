@@ -5,7 +5,10 @@ import type { AiModels, DocRow, PendingDecision, RunRow, RunsPage, SettingsRespo
 import type { IconName } from "../icons";
 
 export interface GovData { runs: RunsPage; ai: AiModels; docs: DocRow[]; dec: PendingDecision[] }
-export type TabKey = "overview" | "assistants" | "audit" | "safety" | "models";
+export type TabKey = "overview" | "decisions" | "activity" | "controls";
+
+/** Older links (?tab=audit, ?tab=models …) still land on the right tab. */
+export const OLD_TAB: Record<string, TabKey> = { audit: "activity", assistants: "controls", safety: "controls", models: "controls" };
 
 export async function loadGov(pid: string): Promise<GovData> {
   const [runs, st, docs, dec] = await Promise.all([api<RunsPage>(`/runs?project_id=${pid}&limit=200`), api<SettingsResponse>(`/settings?project_id=${pid}`),
@@ -56,3 +59,32 @@ export const median = (xs: number[]): number | null => {
   const s = [...xs].sort((a, b) => a - b);
   return s[Math.floor(s.length / 2)];
 };
+
+const DAY_MS = 864e5;
+export const WEEK_DAYS = 7;
+
+/** One day of the week chart: how many results finished alone, went to a person, needed data or failed. */
+export interface DayCount { day: string; ok: number; human: number; missing: number; failed: number; total: number }
+
+/** The last 7 days of activity: ending today, or on the latest record when nothing ran this week (`current` false). */
+export function lastWeek(runs: RunRow[], now = Date.now()): { runs: RunRow[]; days: DayCount[]; end: string; current: boolean } {
+  const latest = runs.reduce((m, r) => (r.started_at > m ? r.started_at : m), "");
+  const current = !latest || now - new Date(latest).getTime() < WEEK_DAYS * DAY_MS;
+  const endMs = current ? now : new Date(latest).getTime();
+  const days: DayCount[] = Array.from({ length: WEEK_DAYS }, (_, i) => ({
+    day: new Date(endMs - (WEEK_DAYS - 1 - i) * DAY_MS).toISOString().slice(0, 10), ok: 0, human: 0, missing: 0, failed: 0, total: 0 }));
+  const byDay = new Map(days.map((d) => [d.day, d]));
+  const inWeek = runs.filter((r) => byDay.has(r.started_at.slice(0, 10)));
+  for (const r of inWeek) {
+    const d = byDay.get(r.started_at.slice(0, 10));
+    if (!d) continue;
+    d.total += 1;
+    if (r.status === "ok") d.ok += 1; else if (r.status === "needs_human") d.human += 1;
+    else if (r.status === "insufficient_data") d.missing += 1; else if (r.status === "failed" || r.status === "error") d.failed += 1;
+  }
+  return { runs: inWeek, days, end: new Date(endMs).toISOString().slice(0, 10), current };
+}
+
+/** Project roles that see the Controls tab (approvers and owners); everyone else sees a short list under Overview. */
+export type ProjectRole = "owner" | "approver" | "viewer";
+export const LEAD_ROLES: ProjectRole[] = ["owner", "approver"];
