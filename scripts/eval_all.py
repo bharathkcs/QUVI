@@ -23,7 +23,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "backend"
-PY = BACKEND / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+_VENV_PY = BACKEND / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+PY = _VENV_PY if _VENV_PY.exists() else Path(sys.executable)   # CI installs into the runner's Python, with no .venv
 EVAL = ROOT / "docs" / "eval"
 PROOF = ROOT / "web" / "public" / "proof.json"
 SUITES = {
