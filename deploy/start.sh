@@ -8,7 +8,12 @@
 set -eu
 
 STATE_DIR="${STATE_DIR:-/srv/var}"
-mkdir -p "$STATE_DIR" "${STORAGE_DIR:-$STATE_DIR/storage}" "${OUTBOX_DIR:-$STATE_DIR/outbox}"
+if ! mkdir -p "$STATE_DIR" "${STORAGE_DIR:-$STATE_DIR/storage}" "${OUTBOX_DIR:-$STATE_DIR/outbox}"; then
+  # Usual cause: a platform volume mounted root-owned while this image runs as the non-root "app" user.
+  echo "start.sh: $STATE_DIR is not writable by uid $(id -u). Mount it writable for this user" \
+       "(Railway: set the service variable RAILWAY_RUN_UID=0; Docker: a named volume or a chown'd bind mount)." >&2
+  exit 1
+fi
 
 if [ "${MIGRATE_ON_START:-true}" = "true" ]; then
   # alembic itself logs nothing here (env.py does not load alembic.ini logging), so mark start and end for the operator.
