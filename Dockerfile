@@ -67,7 +67,8 @@ ENV PATH=/opt/venv/bin:$PATH PYTHONPATH=/srv/backend PYTHONUNBUFFERED=1 PYTHONDO
     S3_CACHE_DIR=/srv/var/s3cache PORT=8000 METRICS_ENABLED=false
 # No VOLUME instruction: Railway rejects it. Mount persistent storage at /srv/var from the host instead
 # (docker-compose "appstate" volume, Render disk, Railway volume, or `docker run -v ...:/srv/var`).
-USER app:app
+# No USER line: the entrypoint starts as root only to take ownership of the (possibly root-owned) /srv/var volume, then
+# drops to the non-root "app" user with setpriv before migrations or the server run (deploy/start.sh).
 WORKDIR /srv/backend
 EXPOSE 8000
 STOPSIGNAL SIGTERM

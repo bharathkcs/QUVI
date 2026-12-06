@@ -8,10 +8,22 @@
 set -eu
 
 STATE_DIR="${STATE_DIR:-/srv/var}"
+APP_USER=app
+
+# Started as root (the image default): platform volumes such as Railway's are mounted root-owned, so hand the state
+# folder to the app user, then drop to it for good. Nothing else runs as root; the app itself never does.
+if [ "$(id -u)" = "0" ]; then
+  mkdir -p "$STATE_DIR"
+  if [ "$(stat -c %u "$STATE_DIR")" != "$(id -u "$APP_USER")" ]; then
+    echo "start.sh: giving $STATE_DIR to $APP_USER (it was owned by uid $(stat -c %u "$STATE_DIR"))"
+    chown -R "$APP_USER:$APP_USER" "$STATE_DIR"
+  fi
+  exec setpriv --reuid="$APP_USER" --regid="$APP_USER" --init-groups --no-new-privs "$0" "$@"
+fi
+
 if ! mkdir -p "$STATE_DIR" "${STORAGE_DIR:-$STATE_DIR/storage}" "${OUTBOX_DIR:-$STATE_DIR/outbox}"; then
-  # Usual cause: a platform volume mounted root-owned while this image runs as the non-root "app" user.
-  echo "start.sh: $STATE_DIR is not writable by uid $(id -u). Mount it writable for this user" \
-       "(Railway: set the service variable RAILWAY_RUN_UID=0; Docker: a named volume or a chown'd bind mount)." >&2
+  echo "start.sh: $STATE_DIR is not writable by uid $(id -u). Start the container as root (the image default) so it can" \
+       "take ownership, or mount the folder writable for this user." >&2
   exit 1
 fi
 

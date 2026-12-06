@@ -35,7 +35,13 @@ def _serves(path: str) -> bool:
 def test_dockerfile_runs_non_root_with_healthcheck_and_entrypoint(name):
     lines = _dockerfile(name)
     users = [ln.split(None, 1)[1] for ln in lines if ln.startswith("USER ")]
-    assert users and users[-1].split(":")[0] not in ("root", "0")
+    if users:
+        assert users[-1].split(":")[0] not in ("root", "0")
+    else:  # root start (to own a root-mounted volume), then the entrypoint drops to the app user before anything runs
+        script = (REPO / "deploy" / "start.sh").read_text(encoding="utf-8")
+        drop = script.index("exec setpriv --reuid=\"$APP_USER\"")
+        migrate = script.index("python3 -m alembic upgrade head")
+        assert "APP_USER=app" in script and drop < migrate < script.index("exec python3 -m uvicorn")
     health = next(ln for ln in lines if ln.startswith("HEALTHCHECK "))
     assert "/healthz" in health
     assert any(ln.startswith("ENTRYPOINT") and "/srv/deploy/start.sh" in ln for ln in lines)

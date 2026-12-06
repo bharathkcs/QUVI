@@ -168,7 +168,8 @@ jobs:
             -e SESSION_SECRET=ci-only-not-a-secret-0123456789abcdef quvi:ci
           for i in $(seq 1 90); do curl -fsS http://127.0.0.1:8000/readyz && exit 0; sleep 2; done
           docker logs pdesk; exit 1
-      - run: test "$(docker inspect -f '{{.Config.User}}' quvi:ci)" = "app:app"
+      - name: the server runs as the non-root app user (the entrypoint drops from root after owning /srv/var)
+        run: test "$(docker exec pdesk sh -c 'stat -c %u /proc/1')" = "10001"
       - run: python scripts/smoke_deploy.py --base-url http://127.0.0.1:8000
       - name: graceful stop within the grace period
         run: docker stop -t 30 pdesk && docker logs pdesk 2>&1 | tail -5
