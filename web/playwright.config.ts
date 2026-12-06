@@ -10,7 +10,8 @@ import { join, resolve } from "node:path";
 const PORT = Number(process.env.E2E_PORT || 8765);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const BACKEND_DIR = resolve(__dirname, "..", "backend");
-const PYTHON = process.platform === "win32" ? ".venv\\Scripts\\python.exe" : ".venv/bin/python";
+/** E2E_PYTHON overrides the interpreter (CI installs the backend into the runner's own Python, not backend/.venv). */
+const PYTHON = process.env.E2E_PYTHON || (process.platform === "win32" ? ".venv\\Scripts\\python.exe" : ".venv/bin/python");
 export const ADMIN_EMAIL = "admin-e2e@example.com";
 
 /** One temp folder per run; workers re-read this config, so the folder is passed on through the environment. */

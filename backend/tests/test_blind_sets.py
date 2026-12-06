@@ -46,10 +46,14 @@ def test_regeneration_is_byte_identical(gen, tmp_path):
     gen.make_level(tmp_path)
     gen.make_subm(tmp_path)
     gen.make_lead(tmp_path)
+    # The generator writes text with the OS line ending (the sets were sealed on Windows, CI runs on Linux), so the
+    # content is compared with CRLF folded to LF; the seal itself is checked byte-exact by verify_seal / eval_blind.
+    def files(set_dir: Path) -> dict[str, bytes]:
+        return {p.relative_to(set_dir).as_posix(): p.read_bytes().replace(b"\r\n", b"\n")
+                for p in set_dir.rglob("*") if p.is_file() and p.name != "MANIFEST.sha256"}
+
     for name in ("B-LEVEL", "B-SUBM", "B-LEAD"):
-        a = (BLIND / name / "MANIFEST.sha256").read_text()
-        b = (tmp_path / name / "MANIFEST.sha256").read_text()
-        assert a == b, f"{name} is not reproducible"
+        assert files(BLIND / name) == files(tmp_path / name), f"{name} is not reproducible"
 
 
 def test_set_sizes():

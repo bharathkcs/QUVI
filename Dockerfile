@@ -65,7 +65,8 @@ ENV PATH=/opt/venv/bin:$PATH PYTHONPATH=/srv/backend PYTHONUNBUFFERED=1 PYTHONDO
     APP_VERSION=${APP_VERSION} LLM_MODE=replay DEMO_MODE=true SCHEDULER=off \
     STATE_DIR=/srv/var DATABASE_URL=sqlite:////srv/var/pdesk.db STORAGE_DIR=/srv/var/storage OUTBOX_DIR=/srv/var/outbox \
     S3_CACHE_DIR=/srv/var/s3cache PORT=8000 METRICS_ENABLED=false
-VOLUME ["/srv/var"]
+# No VOLUME instruction: Railway rejects it. Mount persistent storage at /srv/var from the host instead
+# (docker-compose "appstate" volume, Render disk, Railway volume, or `docker run -v ...:/srv/var`).
 USER app:app
 WORKDIR /srv/backend
 EXPOSE 8000

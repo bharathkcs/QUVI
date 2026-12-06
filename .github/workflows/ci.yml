@@ -41,9 +41,12 @@ jobs:
   test-sqlite:
     name: pytest (SQLite) + coverage
     runs-on: ubuntu-latest
+    needs: [web]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4   # the built UI: page, portal and browser tests need web/out
+        with: {name: web-out, path: web/out}
       - uses: actions/setup-python@v5
         with: {python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: backend/requirements.lock}
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr
@@ -60,6 +63,7 @@ jobs:
   test-postgres:
     name: pytest (PostgreSQL 16 + pgvector)
     runs-on: ubuntu-latest
+    needs: [web]
     timeout-minutes: 30
     services:
       postgres:
@@ -70,11 +74,15 @@ jobs:
           --health-cmd "pg_isready -U pdesk" --health-interval 5s --health-timeout 5s --health-retries 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4   # the built UI: page, portal and browser tests need web/out
+        with: {name: web-out, path: web/out}
       - uses: actions/setup-python@v5
         with: {python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: backend/requirements.lock}
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr postgresql-client
+      # client tools must match the 16 server: a newer pg_dump writes settings (transaction_timeout) 16 cannot restore
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr postgresql-client-16
       - run: pip install -r backend/requirements.lock && pip install -e "backend[test,dev]"
       - name: whole suite on PostgreSQL (fresh databases per run; one per xdist worker)
+        env: {PG_BIN: /usr/lib/postgresql/16/bin}
         run: python scripts/pg_test.py --url postgresql+psycopg://pdesk:pdesk@localhost:5432/postgres --workers 4
 
   eval:
@@ -122,6 +130,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4   # the built UI: page, portal and browser tests need web/out
+        with: {name: web-out, path: web/out}
       - uses: actions/setup-python@v5
         with: {python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: backend/requirements.lock}
       - uses: actions/setup-node@v4
@@ -132,17 +142,10 @@ jobs:
       - run: pip install -r backend/requirements.lock && pip install -e "backend[test,dev]"
       - run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
         working-directory: web
-      - name: start the API (serves web/out) and wait for readiness
-        working-directory: backend
-        env: {DATABASE_URL: "sqlite:////tmp/e2e.db", STORAGE_DIR: /tmp/e2e/storage, OUTBOX_DIR: /tmp/e2e/outbox, SESSION_SECRET: ci-only-not-a-secret-0123456789abcdef}
-        run: |
-          python -m alembic upgrade head
-          nohup python -m uvicorn app.main:app --port 8000 > /tmp/api.log 2>&1 &
-          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8000/readyz && exit 0; sleep 2; done
-          cat /tmp/api.log; exit 1
+      # playwright.config.ts starts the API itself (fresh temp SQLite, serves web/out) with the runner's Python
       - run: npm run e2e --if-present
         working-directory: web
-        env: {BASE_URL: "http://127.0.0.1:8000"}
+        env: {E2E_PYTHON: python}
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: playwright-report, path: "web/playwright-report\nweb/test-results"}

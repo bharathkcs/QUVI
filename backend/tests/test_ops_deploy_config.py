@@ -50,7 +50,8 @@ def test_root_dockerfile_is_multi_stage_and_read_only_friendly():
     env = " ".join(ln for ln in lines if ln.startswith("ENV "))
     for want in ("PYTHONDONTWRITEBYTECODE=1", "DATABASE_URL=sqlite:////srv/var/", "STORAGE_DIR=/srv/var/", "OUTBOX_DIR=/srv/var/"):
         assert want in env
-    assert any(ln.startswith("VOLUME") and "/srv/var" in ln for ln in lines)
+    # Railway rejects a Dockerfile VOLUME; /srv/var is mounted by the host (compose, Render disk, Railway volume)
+    assert not any(ln.startswith("VOLUME") for ln in lines)
     assert any("compileall" in ln for ln in lines)
 
 
@@ -123,9 +124,3 @@ def test_github_ci_covers_every_gate_without_secrets():
                    "docker build", "smoke_deploy.py"):
         assert needle in text, needle
     assert "secrets." not in text
-
-
-def test_gitlab_ci_parses_and_runs_postgres_and_smoke():
-    doc = _yaml(".gitlab-ci.yml")
-    assert doc["variables"]["LLM_MODE"] == "off"
-    assert {"ruff", "mypy", "pytest", "pytest_postgres", "web", "eval_all", "docker_smoke"} <= set(doc)

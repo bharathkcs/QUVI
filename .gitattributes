@@ -17,3 +17,5 @@ eval/holdout_v2_seed2/** -text
 eval/holdout_v3/** -text
 eval/ask_v3/questions.json -text
 eval/ask_v3/questions.sha256 -text
+# ML artifacts: each model card pins the SHA-256 of its manifest.json, and each manifest pins its model files
+models/** -text
