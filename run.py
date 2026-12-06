@@ -1,11 +1,12 @@
 """One command to run QUVI locally:  python run.py
 
 Creates backend/.venv, installs requirements.txt, installs and builds the web app (needs Node 20+),
-creates .env from .env.example if missing, runs database migrations, starts the app and opens
+creates a local .env if missing (SQLite, local files, AI off), runs database migrations, starts the app and opens
 http://127.0.0.1:8000 in your browser. Re-running skips steps that are already done."""
 from __future__ import annotations
 
 import os
+import secrets
 import shutil
 import subprocess
 import sys
@@ -21,6 +22,12 @@ VENV = BACKEND / ".venv"
 PY = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 PORT = int(os.getenv("PORT", "8000"))
 URL = f"http://127.0.0.1:{PORT}"
+# Local settings: no Docker services needed. See .env.example for every option (Postgres, Redis, S3, AI keys).
+LOCAL_ENV = """APP_ENV=development
+STORAGE_BACKEND=local
+LLM_MODE=off
+SESSION_SECRET={secret}
+"""
 
 
 def step(msg: str) -> None:
@@ -41,9 +48,9 @@ def main() -> None:
     run([str(PY), "-m", "pip", "install", "-q", "--upgrade", "pip"])
     run([str(PY), "-m", "pip", "install", "-q", "-r", str(ROOT / "requirements.txt")])
 
-    if not (ROOT / ".env").exists() and (ROOT / ".env.example").exists():
-        step("Creating .env from .env.example")
-        shutil.copy(ROOT / ".env.example", ROOT / ".env")
+    if not (ROOT / ".env").exists():
+        step("Creating a local .env (SQLite database, local files, AI off: no keys needed)")
+        (ROOT / ".env").write_text(LOCAL_ENV.format(secret=secrets.token_hex(32)), encoding="utf-8")
 
     if shutil.which("npm") is None:
         sys.exit("Node.js 20+ is needed to build the web app: install it from https://nodejs.org and run again.")

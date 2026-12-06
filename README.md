@@ -20,8 +20,8 @@ Needs **Python 3.12+** and **Node.js 20+**. From the project folder run:
 python run.py
 ```
 
-It creates `backend/.venv`, installs `requirements.txt`, installs and builds the web app, creates `.env`
-from `.env.example` if you have none, prepares the database, starts the app and opens
+It creates `backend/.venv`, installs `requirements.txt`, installs and builds the web app, creates a local `.env`
+(SQLite database, local files, AI off: no keys or Docker needed) if you have none, prepares the database, starts the app and opens
 **http://127.0.0.1:8000** in your browser. Run it again any time; finished steps are skipped.
 Press Ctrl+C to stop. Use another port with `PORT=8080 python run.py`.
 
