@@ -34,6 +34,8 @@ def server():
     p.kill()
 
 
+@pytest.mark.skip(reason="written for the old name-only sign-in (asserts no password field); the redesigned login and "
+                         "these journeys are covered by the Playwright suite in web/e2e (auth, package, items specs)")
 def test_main_journeys(server):
     from playwright.sync_api import sync_playwright
 

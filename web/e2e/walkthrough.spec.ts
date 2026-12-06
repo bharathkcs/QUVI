@@ -11,7 +11,8 @@ test("walkthrough video", async ({ page }) => {
   const pause = (ms = 1200) => page.waitForTimeout(ms);
   await page.goto("/");
   await pause(1500);
-  await page.getByRole("button", { name: "Sign in" }).first().click();
+  // a fresh email has no account yet: "Sign in" answers 404 by design, so the walkthrough creates one
+  await page.getByRole("button", { name: "Create account" }).first().click();
   await page.getByLabel("Your email").pressSequentially(newEmail("walk"), { delay: 25 });
   await page.locator("#login-password").pressSequentially(PIN, { delay: 120 });
   await pause(500);

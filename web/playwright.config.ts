@@ -41,7 +41,10 @@ export default defineConfig({
     timezoneId: "Asia/Kolkata",
   },
   projects: [
-    { name: "chromium", testIgnore: /walkthrough\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } } },
+    // reducedMotion: below-the-fold landing blocks otherwise sit at opacity 0 until scrolled to, which axe reports as
+    // low contrast; the reveal animation already switches off for reduced motion (landing.tsx Reveal)
+    { name: "chromium", testIgnore: /walkthrough\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" } },
     { name: "walkthrough", testMatch: /walkthrough\.spec\.ts/,
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 }, video: { mode: "on", size: { width: 1280, height: 800 } } } },
   ],

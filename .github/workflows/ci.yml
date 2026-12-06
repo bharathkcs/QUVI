@@ -62,7 +62,7 @@ jobs:
 
   test-postgres:
     name: pytest (PostgreSQL 16 + pgvector)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04            # ships postgresql-client-16; ubuntu-latest (26.04) no longer does
     needs: [web]
     timeout-minutes: 30
     services:
