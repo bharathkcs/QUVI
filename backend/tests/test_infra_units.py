@@ -388,11 +388,60 @@ def test_s3_storage_creates_the_bucket_and_caches_objects_locally(monkeypatch: p
     assert s3.health().startswith("error")                      # outside the mock the endpoint is unreachable
 
 
-def test_storage_factory_picks_s3_when_a_bucket_is_set(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_storage_ignores_copied_s3_settings_unless_storage_backend_asks(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Regression (Railway): a .env copied from docker-compose (S3_BUCKET + http://minio:9000) must not switch storage
+    to an unreachable host; only STORAGE_BACKEND=s3|minio does."""
+    from app import storage
+
+    monkeypatch.setenv("S3_BUCKET", "pdesk-docs")
+    monkeypatch.setenv("S3_ENDPOINT_URL", "http://minio:9000")
+    monkeypatch.setenv("STORAGE_BACKEND", "local")
+    storage.storage.cache_clear()
+    try:
+        assert storage.storage().name == "local"
+    finally:
+        storage.storage.cache_clear()
+
+
+def test_object_backend_without_a_bucket_is_a_clear_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app import storage
+
+    monkeypatch.setenv("STORAGE_BACKEND", "minio")
+    monkeypatch.delenv("S3_BUCKET", raising=False)
+    storage.storage.cache_clear()
+    try:
+        with pytest.raises(RuntimeError, match="S3_BUCKET"):
+            storage.storage()
+    finally:
+        storage.storage.cache_clear()
+
+
+def test_readyz_reports_unreachable_object_storage_as_not_ready(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Regression (Railway): an unreachable S3 endpoint made /readyz raise a 500; it must answer not-ready with a reason."""
+    from app import storage
+    from app.observability import probes
+
+    monkeypatch.setenv("STORAGE_BACKEND", "s3")
+    monkeypatch.setenv("S3_BUCKET", "pdesk-docs")
+    monkeypatch.setenv("S3_ENDPOINT_URL", "http://127.0.0.1:9")      # discard port: nothing listens
+    monkeypatch.setenv("S3_ACCESS_KEY", "x")
+    monkeypatch.setenv("S3_SECRET_KEY", "y")
+    monkeypatch.setenv("S3_CACHE_DIR", str(tmp_path / "c"))
+    monkeypatch.setenv("AWS_MAX_ATTEMPTS", "1")
+    storage.storage.cache_clear()
+    try:
+        check = probes.check_storage()
+        assert not check.ok and "STORAGE_BACKEND" in (check.detail or "")
+    finally:
+        storage.storage.cache_clear()
+
+
+def test_storage_factory_picks_s3_when_storage_backend_says_so(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     from moto import mock_aws
 
     from app import storage
 
+    monkeypatch.setenv("STORAGE_BACKEND", "s3")
     monkeypatch.setenv("S3_BUCKET", "factory-bucket")
     monkeypatch.setenv("S3_CACHE_DIR", str(tmp_path / "c"))
     monkeypatch.setenv("S3_ACCESS_KEY", "testing")

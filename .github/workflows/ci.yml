@@ -173,5 +173,23 @@ jobs:
       - run: python scripts/smoke_deploy.py --base-url http://127.0.0.1:8000
       - name: graceful stop within the grace period
         run: docker stop -t 30 pdesk && docker logs pdesk 2>&1 | tail -5
+      # Regression guard for the two Railway failures: a root-owned volume, and a .env copied from docker-compose whose
+      # S3/Ollama/localhost values point at hosts that do not exist on the platform. The container must still be ready.
+      - name: hosted-platform smoke (root-owned volume + copied local env + platform PORT)
+        run: |
+          docker volume create hostvol
+          docker run --rm -v hostvol:/v --entrypoint sh quvi:ci -c 'touch /v/.keep && chown -R 0:0 /v'
+          docker run -d --name hosted -p 8081:8080 -v hostvol:/srv/var \
+            -e PORT=8080 -e SESSION_SECRET=ci-only-not-a-secret-0123456789abcdef -e SCHEDULER=on \
+            -e S3_ENDPOINT_URL=http://minio:9000 -e S3_BUCKET=pdesk-docs -e S3_ACCESS_KEY=minioadmin -e S3_SECRET_KEY=minioadmin \
+            -e OLLAMA_BASE_URL=http://ollama:11434 -e APP_BASE_URL=http://localhost:8000 quvi:ci
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:8081/readyz; then
+              test "$(docker exec hosted sh -c 'stat -c %u /proc/1')" = "10001" && exit 0
+              echo "server is not running as the app user"; break
+            fi
+            sleep 2
+          done
+          docker logs hosted; exit 1
       - if: failure()
         run: docker logs pdesk || true

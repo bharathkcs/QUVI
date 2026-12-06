@@ -39,7 +39,8 @@ def test_demo_on_s3_storage():
     log_path = os.path.join(tmp, "moto.log")
     log = open(log_path, "w", encoding="utf-8")
     srv = subprocess.Popen([sys.executable, "-m", "moto.server", "-p", str(port)], stdout=log, stderr=subprocess.STDOUT)
-    env = {**os.environ, "S3_BUCKET": "pdesk-test", "S3_ENDPOINT": f"http://127.0.0.1:{port}", "S3_ACCESS_KEY": "x", "S3_SECRET_KEY": "y",
+    env = {**os.environ, "STORAGE_BACKEND": "s3",
+           "S3_BUCKET": "pdesk-test", "S3_ENDPOINT": f"http://127.0.0.1:{port}", "S3_ACCESS_KEY": "x", "S3_SECRET_KEY": "y",
            "S3_CACHE_DIR": f"{tmp}/cache", "DATABASE_URL": f"sqlite:///{tmp}/s3.db", "STORAGE_DIR": f"{tmp}/unused", "OUTBOX_DIR": f"{tmp}/o"}
     try:
         _wait_for_port(port, srv, log_path)

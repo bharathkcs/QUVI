@@ -83,8 +83,14 @@ def migration_status() -> MigrationState:
 
 def check_storage() -> Check:
     """Local storage: create and delete a probe file. Object storage: the backend's own health call."""
+    from botocore.exceptions import BotoCoreError, ClientError
+
     from app.storage import storage
-    backend = storage()
+    try:
+        backend = storage()
+    except (BotoCoreError, ClientError, RuntimeError, OSError, ValueError) as exc:  # unreachable / misconfigured: not-ready, never a 500
+        log.warning("readyz: storage backend unavailable: %s: %s", type(exc).__name__, exc)
+        return Check(ok=False, detail=f"unavailable ({type(exc).__name__}); check STORAGE_BACKEND / S3_* settings")
     if backend.name != "local":
         state = backend.health()
         return Check(ok=state == "ok", detail=str(state))

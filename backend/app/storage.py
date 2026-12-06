@@ -1,8 +1,9 @@
-"""Object storage (spec 5): local disk by default; S3 / MinIO when S3_BUCKET is set.
+"""Object storage (spec 5): local disk by default; S3 / MinIO when STORAGE_BACKEND=s3|minio (S3_BUCKET then required).
 PDF parsing needs a file path, so S3 objects are cached locally by key (keys are content hashes,
 so a cached copy never goes stale)."""
 from __future__ import annotations
 
+import logging
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -10,6 +11,8 @@ from pathlib import Path
 from botocore.exceptions import BotoCoreError, ClientError
 
 from app.config import get_settings
+
+log = logging.getLogger("storage")
 
 
 class LocalStorage:
@@ -70,7 +73,19 @@ class S3Storage:
             return f"error: {type(e).__name__}"
 
 
+OBJECT_BACKENDS = ("s3", "minio")
+
+
 @lru_cache
 def storage() -> S3Storage | LocalStorage:
-    bucket = os.getenv("S3_BUCKET")
-    return S3Storage(bucket) if bucket else LocalStorage(get_settings().storage_dir)
+    """STORAGE_BACKEND decides (default local). S3_* values alone never switch it: a .env copied from the docker-compose
+    setup carries S3_BUCKET + http://minio:9000, a host that only exists inside compose, and must not break a deploy."""
+    backend = (os.getenv("STORAGE_BACKEND") or get_settings().storage_backend or "local").strip().lower()
+    bucket = os.getenv("S3_BUCKET") or get_settings().s3_bucket
+    if backend in OBJECT_BACKENDS:
+        if not bucket:
+            raise RuntimeError(f"STORAGE_BACKEND={backend} needs S3_BUCKET")
+        return S3Storage(bucket)
+    if bucket:
+        log.info("storage: STORAGE_BACKEND=%s, so S3_* settings are ignored (set STORAGE_BACKEND=s3 or minio to use them)", backend)
+    return LocalStorage(get_settings().storage_dir)
