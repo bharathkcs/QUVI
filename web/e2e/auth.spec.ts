@@ -42,14 +42,13 @@ test("login: show/hide password and a too-short PIN is caught before the request
   await checkA11y(page, "sign-in card");
 });
 
-test("Try the demo: create an account and land on the sample project", async ({ page }) => {
+test("Try the demo: no sign-up, land read-only on the sample project", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/");
   await page.locator("#lp-demo").click();
-  await page.getByLabel("Your email").fill(newEmail("trydemo"));
-  await page.locator("#login-password").fill(PIN);
-  await page.locator("#start .login-go").click();
-  await expect(page.locator("#answer-hero")).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("#answer-hero")).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator("#guest-banner")).toBeVisible();
+  await expect(page.locator("#login-password")).toHaveCount(0);
 });
 
 /** The newest reset code emailed to `email` (the test server writes emails to the outbox folder). */

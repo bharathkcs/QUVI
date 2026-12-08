@@ -26,6 +26,7 @@ BROAD_EXCEPT_ALLOWLIST: dict[str, str] = {
     "app/agents/a2_vendor_trust/providers.py:LiveRegistryProvider.lookup": "external provider calls (SAM.gov, RDAP); failure = NOT_CHECKED, logged",
     "app/api/routes_proof.py:_warm_ask_index": "best-effort Ask index pre-build after a demo load; logged, Ask builds it later",
     "app/api/routes_proof.py:demo_load": "the template copy is an optimisation; any failure is logged and the real pipeline runs",
+    "app/api/routes_auth.py:_build_shared_sample": "guest demo: the template copy is an optimisation; any failure is logged and the real pipeline runs",
     "app/demo_jobs.py:start.<locals>.run": "background job boundary: the UI gets a plain failure, the cause is logged",
     "app/jobs.py:run_job": "background job boundary (Step 1): the job is marked failed with a plain message, the cause is logged",
     "app/api/routes_items.py:connect_imap": "mailbox sign-in: any IMAP/network/key failure becomes one clear 422, never a 500",
