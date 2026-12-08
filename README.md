@@ -25,6 +25,8 @@ prepares the analysis and the proof.
 | | |
 |---|---|
 | **Live app** | **https://quvi.disruptiqai.com/**  (no install needed: open it, create an account, click **Try the sample project**) |
+| **Live demo video** | https://youtu.be/Og2nWZT_kX4  (product walkthrough) |
+| **Pitch deck video** | https://youtu.be/dpyoL4RB7K8  (the problem, the solution and the results) |
 | **Source code** | https://github.com/bharathkcs/QUVI |
 | **Run it yourself** | one command, `python run.py` (see below) |
 | **Pitch deck** | [docs/demo/QUVI_Hackathon_Deck.pptx](docs/demo/QUVI_Hackathon_Deck.pptx) |
@@ -308,6 +310,8 @@ Emails are filed by themselves:
 ### Demo material
 
 - 5-minute demo script with the real public files: [docs/demo/DEMO_SCRIPT.md](docs/demo/DEMO_SCRIPT.md)
+- Live demo video: https://youtu.be/Og2nWZT_kX4
+- Pitch deck video: https://youtu.be/dpyoL4RB7K8
 - Pitch deck: [docs/demo/QUVI_Hackathon_Deck.pptx](docs/demo/QUVI_Hackathon_Deck.pptx)
 
 ## Security and deployment
