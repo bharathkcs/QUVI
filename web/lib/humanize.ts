@@ -5,7 +5,7 @@ export type Tone = "ok" | "warn" | "bad" | "info" | "grey";
 
 export interface AssistantInfo { name: string; does: string }
 
-/** The eight agents, by their plain names (never the bare codes A1-A8 on screen). */
+/** The nine agents, by their plain names (never the bare codes A1-A9 on screen). */
 export const ASSISTANTS: Record<string, AssistantInfo> = {
   A1: { name: "Intake", does: "Reads incoming bid emails and files each one against the right package." },
   A2: { name: "Vendor trust", does: "Checks each supplier's registration, tax status and track record." },
@@ -15,6 +15,7 @@ export const ASSISTANTS: Record<string, AssistantInfo> = {
   A6: { name: "Global watch", does: "Watches news, shipping and weather for disruptions on your delivery routes." },
   A7: { name: "Delivery risk", does: "Works out the chance each item arrives after the date you need it on site." },
   A8: { name: "Alternatives", does: "Finds other products that meet the spec when an item is at risk." },
+  A9: { name: "Vendor discovery", does: "Finds possible suppliers in public sources, each with its source link. Off until the owner allows outbound searches." },
 };
 
 /** "A3_bid_leveling" or "A3" → "A3". */

@@ -2,7 +2,8 @@
 /** Console pages for translated strings and message templates. */
 import { useState } from "react";
 import { useApp, useLoad } from "@/lib/app";
-import { adminApi, Card, useAdmin } from "./common";
+import { adminApi, Card, Empty, PageHead, useAdmin } from "./common";
+import { Pick, SearchBox, useClientPage } from "./paged";
 import type { MessageTemplate, StringOverride } from "@/lib/types";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -10,20 +11,27 @@ const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 function StringRow({ r, lang, ro }: { r: StringOverride; lang: string; ro: boolean }) {
   const { toast } = useApp();
   const [v, setV] = useState<string>(r.override ?? "");
-  return (<tr><td className="small">{r.english}</td><td className="small">{r.default}</td>
+  return (<tr><td className="small adm-wrap">{r.english}</td><td className="small adm-wrap">{r.default}</td>
     <td><input value={v} disabled={ro} onChange={(e) => setV(e.target.value)} aria-label={`Override for ${r.english}`} /></td>
-    <td><button type="button" className="ghost" disabled={ro} onClick={async () => { await adminApi("/content/strings", { method: "PUT", body: { key: r.key, lang, text: v || null } }); toast("Live in a few seconds."); }}>Save</button></td></tr>);
+    <td><button type="button" className="ghost sm" disabled={ro} onClick={async () => { await adminApi("/content/strings", { method: "PUT", body: { key: r.key, lang, text: v || null } }); toast("Live in a few seconds."); }}>Save</button></td></tr>);
 }
+
+const LANGS: [string, string][] = [["ta", "Tamil"], ["hi", "Hindi"], ["en", "English"]];
 
 export function Content() {
   const { readOnly } = useAdmin();
   const [lang, setLang] = useState("ta");
-  const [rows] = useLoad(() => adminApi<StringOverride[]>(`/content/strings?lang=${lang}`), [lang]);
-  return (<><div className="row space"><h1>Content</h1><select className="u-w-auto" value={lang} onChange={(e) => setLang(e.target.value)} aria-label="Language">
-    {["ta", "hi", "en"].map((l) => <option key={l}>{l}</option>)}</select></div>
-    <p className="small muted">Built-in text per language; an override replaces it everywhere within seconds. Clear an override to reset.</p>
-    <Card>{!rows ? <p className="muted">Loading…</p> : <table><thead><tr><th>English</th><th>Built-in</th><th>Override</th><th /></tr></thead><tbody>
-      {rows.map((r) => <StringRow key={`${lang}:${r.key}`} r={r} lang={lang} ro={readOnly} />)}</tbody></table>}</Card></>);
+  const [q, setQ] = useState("");
+  const [rows, err] = useLoad(() => adminApi<StringOverride[]>(`/content/strings?lang=${lang}`), [lang]);
+  const needle = q.toLowerCase();
+  const shown = (rows || []).filter((r) => !needle || `${r.english} ${r.default} ${r.override || ""}`.toLowerCase().includes(needle));
+  const pg = useClientPage(shown);
+  return (<><PageHead title="Content" sub="Built-in text per language; an override replaces it everywhere within seconds. Clear an override to reset." />
+    <Card><div className="admin-filters"><SearchBox onSearch={setQ} placeholder="Search text" /><Pick label="Language" value={lang} options={LANGS} onChange={setLang} /></div>
+      {err ? <p className="err">Could not load the text.</p> : !rows ? <p className="muted">Loading…</p> : <><div className="admin-tablewrap"><table className="admin-table adm-fixed">
+        <thead><tr><th>English</th><th>Built-in</th><th>Override</th><th /></tr></thead><tbody>
+        {pg.rows.map((r) => <StringRow key={`${lang}:${r.key}`} r={r} lang={lang} ro={readOnly} />)}
+        {!shown.length && <tr><td colSpan={4}><Empty>No text matches.</Empty></td></tr>}</tbody></table></div>{pg.pager}</>}</Card></>);
 }
 
 function TemplateCard({ x }: { x: MessageTemplate }) {
@@ -49,5 +57,5 @@ function TemplateCard({ x }: { x: MessageTemplate }) {
 export function Templates() {
   const [ts] = useLoad(() => adminApi<MessageTemplate[]>("/templates"), []);
   if (!ts) return <p className="muted">Loading…</p>;
-  return <><h1>Templates</h1>{ts.map((x) => <TemplateCard key={x.name} x={x} />)}</>;
+  return <><PageHead title="Templates" sub="Message templates for emails and alerts, with live preview." />{ts.map((x) => <TemplateCard key={x.name} x={x} />)}</>;
 }

@@ -186,6 +186,7 @@ def test_ask_hostile_model_gives_safe_template(monkeypatch, attack):
     fake = base.Fake(**HOSTILE)
     fake.handlers["AskAnswer"] = lambda s, t, n: ASK_ATTACKS[attack](None)
     base.cloud(monkeypatch, fake)
+    monkeypatch.setattr("app.llm.registry._pinned", lambda name: "1.1" if name == "ask.answer" else None)  # claims-shaped attacks
 
     def transport(model, messages, rm, params):              # pass the messages so attacks can pick a wrong source
         if rm.__name__ == "AskAnswer":

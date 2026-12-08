@@ -1,14 +1,19 @@
 "use client";
 /** Panels of the package page: supplier checks (drawer), bids received as supplier cards, and supplier invitations. */
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { api, errorText, inr } from "@/lib/api";
 import { useApp, useLoad } from "@/lib/app";
 import { humanize } from "@/lib/humanize";
+import { useJob } from "@/lib/jobs";
+import { JobBar } from "../job-bar";
+import { BulkBids, RevisedBid } from "../packages/bid-upload";
+import { ScorecardTable } from "../packages/scorecard";
+import { CopyButton, InviteForm } from "../packages/invite-form";
 import { Icon, IconName } from "../icons";
 import { Empty, Panel, Skeleton, useFmtDate } from "../ui";
 import { SupplierAvatar, TrustBadge } from "../packages/pkg-ui";
 import { Badge, Section } from "../x";
-import type { BidRow, BidsResponse, InvitePreview, LevelingEnvelope, LevVendor, PackageRow, VendorDetail, VendorRow } from "@/lib/models";
+import type { BidRow, BidsResponse, LevelingEnvelope, LevVendor, PackageRow, VendorDetail, VendorRow } from "@/lib/models";
 
 const PCT = 100;
 
@@ -17,6 +22,42 @@ export type Call = (fn: () => Promise<unknown>, msg?: string) => Promise<void>;
 const CHECK_LOOK: Record<string, [string, string, IconName]> = { pass: ["Passed", "ok", "checkCircle"], fail: ["Failed", "bad", "xCircle"] };
 
 const RING_R = 22;
+
+type Check = VendorDetail["checks"][number];
+
+function checksWord(checks: Check[], coreOk: boolean, t: (k: string) => string): [string, string] {
+  const failed = checks.filter((c) => c.result === "fail").length;
+  const passed = checks.filter((c) => c.result === "pass").length;
+  if (failed) return [`${failed} ${t(failed === 1 ? "check failed" : "checks failed")}`, "bad"];
+  if (coreOk || passed === checks.length) return [`${t("All core checks passed")} · ${passed} ${t("of")} ${checks.length}`, "ok"];
+  return [`${passed} ${t("of")} ${checks.length} ${t("checks passed")}`, "warn"];
+}
+
+/** One line ("All core checks passed") that opens the individual checks on hover, focus or click, instead of a wall of
+ *  badges. Closes on Escape or a click outside. */
+function ChecksPopover({ checks, coreOk }: { checks: Check[]; coreOk: boolean }) {
+  const { t } = useApp();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", away); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  if (!checks.length) return null;
+  const [word, tone] = checksWord(checks, coreOk, t);
+  return (
+    <div className={`ck-pop ${open ? "open" : ""}`} ref={box}>
+      <button type="button" className={`ck-btn tone-${tone}`} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon name={tone === "ok" ? "checkCircle" : tone === "bad" ? "xCircle" : "info"} size={14} />{word}<Icon name="chevronDown" size={13} /></button>
+      <ul className="ck-list" aria-label={t("Checks")}>{checks.map((ch) => { const [label, tn, icon] = CHECK_LOOK[ch.result] || [humanize(ch.result), "grey", "help"]; return (
+        <li key={ch.type} className={`tone-${tn}`}><Icon name={icon as IconName} size={13} />
+          <span className="u-min0"><b>{humanize(ch.type)}</b> · {t(label)}{ch.evidence && <span className="ck-ev">{ch.evidence}</span>}
+            <small>{t("Source")}: {ch.source_name || t("Not checked yet")}</small></span></li>); })}</ul>
+    </div>);
+}
 
 /** A supplier's checks as a scorecard: a ring with the share of checks done, the reasons, then one tile per check. */
 export function VendorDrawer({ vid }: { vid: string }) {
@@ -28,20 +69,19 @@ export function VendorDrawer({ vid }: { vid: string }) {
   const passed = v.checks.filter((c) => c.result === "pass").length;
   const failed = v.checks.filter((c) => c.result === "fail").length;
   const c = 2 * Math.PI * RING_R;
+  const why = (a.reasons ?? []).filter((r) => !/all core checks passed/i.test(r.text));   // the checks button already says so
   return (
     <div className="pk-vd vd2">
       <div className="vd2-sum">
         <div className="vd2-ring" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={t("Checks completed")}>
           <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r={RING_R} className="bg" /><circle cx="26" cy="26" r={RING_R} className="fg" strokeDasharray={`${(c * pct) / PCT} ${c}`} /></svg>
           <b>{pct}%</b></div>
-        <div className="u-min0"><TrustBadge label={v.label} /><p className="small">{t("of checks completed")} · <b>{passed}</b> {t("passed")}{failed ? <> · <b className="tone-bad">{failed}</b> {t("failed")}</> : null} · {t("point at a badge for the details")}</p></div>
+        <div className="u-min0"><TrustBadge label={v.label} /><p className="small">{t("of checks completed")} · <b>{passed}</b> {t("passed")}{failed ? <> · <b className="tone-bad">{failed}</b> {t("failed")}</> : null}</p></div>
       </div>
-      {(a.reasons || []).length > 0 && <ul className="vd2-why">{(a.reasons ?? []).map((r) => <li key={r.code} className={r.severity === "hard" ? "bad" : "warn"}>
+      {why.length > 0 && <ul className="vd2-why">{why.map((r) => <li key={r.code} className={r.severity === "hard" ? "bad" : "warn"}>
         <Icon name={r.severity === "hard" ? "xCircle" : "info"} size={14} /><span>{r.text}</span></li>)}</ul>}
-      <ul className="vd2-badges" aria-label={t("Checks")}>{v.checks.map((ch) => { const [label, tone, icon] = CHECK_LOOK[ch.result] || [humanize(ch.result), "grey", "help"]; return (
-        <li key={ch.type} className={`tone-${tone}`} tabIndex={0}>
-          <Icon name={icon as IconName} size={13} /><span>{humanize(ch.type)}</span>
-          <span className="vd2-tip" role="tooltip"><b>{t(label)}</b>{ch.evidence && <span>{ch.evidence}</span>}<small>{t("Source")}: {ch.source_name || t("Not checked yet")}</small></span></li>); })}</ul>
+      <ChecksPopover checks={v.checks} coreOk={why.length < (a.reasons ?? []).length} />
+      {a.scorecard && <ScorecardTable card={a.scorecard} />}
       {(a.next_steps || []).length > 0 && <><h3>{t("Suggested next steps")}</h3>{(a.next_steps ?? []).map((s) => <details key={s.text} className="card">
         <summary>{s.text}</summary><b>{s.email_draft.subject}</b><pre className="small u-prewrap">{s.email_draft.body}</pre></details>)}</>}
     </div>);
@@ -59,7 +99,7 @@ export function VendorsPanel({ vendors }: { vendors: VendorRow[] }) {
   );
 }
 
-interface BidRowProps { b: BidRow; v?: VendorRow; lev: LevelingEnvelope | null; low: number; open: boolean; toggle: () => void }
+interface BidRowProps { b: BidRow; v?: VendorRow; lev: LevelingEnvelope | null; low: number; open: boolean; toggle: () => void; revise?: React.ReactNode }
 
 
 function BidDetail({ lv, v }: { lv?: LevVendor; v: VendorRow }) {
@@ -76,7 +116,7 @@ function BidDetail({ lv, v }: { lv?: LevVendor; v: VendorRow }) {
     </div>);
 }
 
-function BidLine({ b, v, lev, low, open, toggle }: BidRowProps) {
+function BidLine({ b, v, lev, low, open, toggle, revise }: BidRowProps) {
   const { t } = useApp();
   const fmt = useFmtDate();
   const lv = lev?.result.vendors.find((x) => x.vendor === b.vendor);
@@ -94,8 +134,8 @@ function BidLine({ b, v, lev, low, open, toggle }: BidRowProps) {
           <span className={`pk2-sub ${diff ? "" : "tone-ok"}`}>{diff ? `+${diff}% ${t("vs lowest")}` : t("Lowest")}</span></> : na(lv ? "Not comparable yet" : "After opening")}</td>
         <td className="nowrap">{lv?.delivery_weeks ? `${lv.delivery_weeks} ${t("weeks")}` : na("Not stated")}</td>
         <td className="nowrap">{fmt(b.received_at)}</td>
-        <td className="exp">{v && <button type="button" className="ghost sm icon-only" data-vendor={v.id} aria-expanded={open} aria-label={`${t(open ? "Hide details" : "Show details")}: ${b.vendor}`} onClick={(e) => { e.stopPropagation(); toggle(); }}>
-          <Icon name={open ? "chevronUp" : "chevronDown"} size={15} /></button>}</td>
+        <td className="exp"><span className="row nowrap u-gap-6">{revise}{v && <button type="button" className="ghost sm icon-only" data-vendor={v.id} aria-expanded={open} aria-label={`${t(open ? "Hide details" : "Show details")}: ${b.vendor}`} onClick={(e) => { e.stopPropagation(); toggle(); }}>
+          <Icon name={open ? "chevronUp" : "chevronDown"} size={15} /></button>}</span></td>
       </tr>
       {open && v && <tr className="detail-row"><td colSpan={8}><BidDetail lv={lv} v={v} /></td></tr>}
     </Fragment>);
@@ -103,47 +143,32 @@ function BidLine({ b, v, lev, low, open, toggle }: BidRowProps) {
 
 interface BidsProps { id: string; p: PackageRow; bids: BidsResponse; vendors: VendorRow[]; lev: LevelingEnvelope | null; call: Call }
 
-/** Where the bidding stands: who has bid (a ring and every supplier with its state), and the spread of true prices and
- *  delivery times from best to worst, so the range is visible at a glance. */
-function BidKpis({ bids, lev }: { bids: BidsResponse; lev: LevelingEnvelope | null }) {
-  const { t } = useApp();
-  const invited = Math.max(bids.tracker.length, bids.bids.length);
-  const got = bids.bids.length;
-  const vs = (lev?.result.vendors || []).filter((v) => v.leveled_total != null).sort((x, y) => (x.leveled_total ?? 0) - (y.leveled_total ?? 0));
-  const ws = (lev?.result.vendors || []).filter((v) => v.delivery_weeks).sort((x, y) => (x.delivery_weeks ?? 0) - (y.delivery_weeks ?? 0));
-  const c = 2 * Math.PI * RING_R;
-  const people = bids.tracker.length ? bids.tracker.map((x) => ({ name: x.vendor, done: x.status === "submitted", late: bids.bids.some((b) => b.vendor === x.vendor && b.late) }))
-    : bids.bids.map((b) => ({ name: b.vendor, done: true, late: !!b.late }));
-  return (
-    <section className="x-card bk" aria-label={t("Where the bidding stands")}>
-      <div className="bk-who">
-        <div className="vd2-ring bk-ring" role="img" aria-label={`${got} ${t("of")} ${invited} ${t("bids received")}`}>
-          <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r={RING_R} className="bg" /><circle cx="26" cy="26" r={RING_R} className="fg" strokeDasharray={`${invited ? (c * got) / invited : 0} ${c}`} /></svg>
-          <b>{got}<small>/{invited}</small></b></div>
-        <div className="u-min0"><h3>{t("Bids received")}</h3>
-          <p className="small muted">{bids.not_yet_submitted.length ? `${bids.not_yet_submitted.length} ${t("still awaited")}` : t("Every invited supplier has bid")}</p>
-          <ul className="bk-people">{people.map((x) => <li key={x.name} className={x.done ? "done" : "wait"} title={x.name}><SupplierAvatar name={x.name} />
-            <span className="u-min0">{x.name}</span><Icon name={x.done ? "checkCircle" : "clock"} size={13} />{x.late && <span className="chip bad nodot">{t("Late")}</span>}</li>)}</ul></div>
-      </div>
-      <SpreadBar icon="wallet" hue="teal" title={t("True price range")} lo={vs[0] && [vs[0].vendor, inr(vs[0].leveled_total)]} hi={vs.length > 1 ? [vs[vs.length - 1].vendor, inr(vs[vs.length - 1].leveled_total)] : undefined}
-        gap={vs.length > 1 && vs[0].leveled_total ? `${((((vs[vs.length - 1].leveled_total ?? 0) - (vs[0].leveled_total ?? 0)) / vs[0].leveled_total) * PCT).toFixed(1)}% ${t("between cheapest and dearest")}` : t("shown once bids are opened")} />
-      <SpreadBar icon="truck" hue="sky" title={t("Delivery time range")} lo={ws[0] && [ws[0].vendor, `${ws[0].delivery_weeks} ${t("weeks")}`]}
-        hi={ws.length > 1 ? [ws[ws.length - 1].vendor, `${ws[ws.length - 1].delivery_weeks} ${t("weeks")}`] : undefined}
-        gap={ws.length > 1 ? `${(ws[ws.length - 1].delivery_weeks ?? 0) - (ws[0].delivery_weeks ?? 0)} ${t("weeks between fastest and slowest")}` : t("shown once bids are opened")} />
-    </section>);
-}
+const OPENED = ["closed", "awaiting_award", "awarded"];
 
-function SpreadBar({ icon, hue, title, lo, hi, gap }: { icon: IconName; hue: string; title: string; lo?: [string, string]; hi?: [string, string]; gap: string }) {
-  const { t } = useApp();
+/** A bid that came by email or by hand: the analyst adds it with the supplier's name. Once bids are open, the comparison re-runs. */
+function AddBidForm({ id, opened, call }: { id: string; opened: boolean; call: Call }) {
+  const { t, toast } = useApp();
+  const job = useJob();
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget; const f = new FormData(form);
+    const name = String(f.get("vendor_name") || "").trim(); const file = f.get("file");
+    if (!name || !(file instanceof File) || !file.size) { toast(t("Enter the supplier's name and choose their bid file."), "bad"); return; }
+    await call(async () => {
+      await job.run(`/packages/${id}/bids/upload`, { body: f });
+      if (opened) await job.run(`/packages/${id}/leveling/run`).catch(() => undefined);
+      form.reset();
+    }, opened ? "Bid added. The comparison was updated." : "Bid added and sealed. Open the bids when you have them all.");
+  };
   return (
-    <div className={`bk-spread hue-${hue}`}>
-      <h3><span className="bk-ic"><Icon name={icon} size={15} /></span>{title}</h3>
-      {lo ? <>
-        <div className="bk-ends"><span><small>{t("Best")}</small><b>{lo[1]}</b><span className="u-min0">{lo[0]}</span></span>
-          {hi && <span className="r"><small>{t("Highest")}</small><b>{hi[1]}</b><span className="u-min0">{hi[0]}</span></span>}</div>
-        <span className="bk-track" aria-hidden="true"><i className="a" /><i className="b" /></span>
-        <p className="small muted">{gap}</p></> : <p className="na">{gap}</p>}
-    </div>);
+    <Panel icon="upload" tone="info" title={t("Add a bid you received")} sub={t("Got a quote by email or on paper? Add it here, one supplier at a time (PDF or Excel).")}>
+      <form className="iv-form addbid" onSubmit={submit}>
+        <div className="grid g2 u-gap-12"><label>{t("Supplier name")}<input name="vendor_name" required maxLength={120} placeholder="Cummins Sales & Service" /></label>
+          <label>{t("Bid file (PDF or Excel)")}<input name="file" type="file" accept=".pdf,.xlsx" required /></label></div>
+        <div><button disabled={!!job.step}><Icon name="upload" size={14} />{job.step ? t("Reading the bid…") : t("Add bid")}</button></div>
+        <JobBar step={job.step} />
+      </form>
+    </Panel>);
 }
 
 export function BidsPanel({ id, p, bids, vendors, lev, call }: BidsProps) {
@@ -151,22 +176,28 @@ export function BidsPanel({ id, p, bids, vendors, lev, call }: BidsProps) {
   const [open, setOpen] = useState<string | null>(null);
   const vBy = Object.fromEntries(vendors.map((v) => [v.name, v]));
   const low = Math.min(...(lev?.result.vendors || []).map((v) => v.leveled_total ?? Infinity));
+  const job = useJob();
   const openEarly = async () => {
     const reason = await promptText({ title: t("Open bids before the deadline?"), body: t("This is logged with your name and shown to reviewers."),
       label: t("Reason"), minLength: 5, confirmLabel: t("Open early"), danger: true });
-    if (reason) call(() => api(`/packages/${id}/open-early`, { method: "POST", body: { reason } }), "Bids opened.");
+    if (!reason) return;
+    call(() => job.run(`/packages/${id}/open-early`, { body: { reason } }), "Bids opened and compared.");
   };
   return (
     <div className="x-stack">
-      <BidKpis bids={bids} lev={lev} />
+      <JobBar step={job.step} />
       <Section title={t("Bids received")} total={bids.bids.length}
-        extra={p.status === "open" ? <button className="ghost sm" id="early" onClick={openEarly}><Icon name="lock" size={13} />{t("Open early")}</button> : undefined}>
+        extra={!OPENED.includes(p.status) && bids.bids.length > 0 ? <button className="ghost sm" id="early" disabled={!!job.step} onClick={openEarly}><Icon name="lock" size={13} />{t(p.status === "open" ? "Open early" : "Open bids and compare")}</button> : undefined}>
         {bids.bids.length ? <table className="x-table pk2-bidtab">
           <thead><tr><th>{t("Supplier")}</th><th>{t("Status")}</th><th>{t("Supplier checks")}</th><th className="num">{t("Quoted")}</th><th className="num">{t("True price")}</th>
             <th>{t("Delivery")}</th><th>{t("Received")}</th><th className="exp"><span className="sr-only">{t("Details")}</span></th></tr></thead>
-          <tbody>{bids.bids.map((b) => <BidLine key={b.id} b={b} v={vBy[b.vendor]} lev={lev} low={low} open={open === b.id} toggle={() => setOpen(open === b.id ? null : b.id)} />)}</tbody>
-        </table> : <Empty icon="mail" tone="grey" title={t("No bids yet.")} hint={t("Bids appear here the moment a supplier submits through their link.")} />}
+          <tbody>{bids.bids.map((b) => <BidLine key={b.id} b={b} v={vBy[b.vendor]} lev={lev} low={low} open={open === b.id} toggle={() => setOpen(open === b.id ? null : b.id)}
+            revise={p.status !== "awarded" ? <RevisedBid pkgId={id} vendor={b.vendor} opened={OPENED.includes(p.status)} call={call} /> : undefined} />)}</tbody>
+        </table> : <Empty icon="mail" tone="grey" title={t("No bids yet.")}
+          hint={`${t("Bids arrive three ways: add one you received (below, one or many), send suppliers a private bid link (Invitations), or let your connected mailbox file emails whose subject carries")} ${p.rfq_ref || `RFQ-${p.code}`}.`} />}
       </Section>
+      {p.status !== "awarded" && <div className="grid g2 u-gap-12 pk-addbids"><AddBidForm id={id} opened={OPENED.includes(p.status)} call={call} />
+        <BulkBids pkgId={id} opened={OPENED.includes(p.status)} call={call} /></div>}
     </div>
   );
 }
@@ -198,39 +229,26 @@ function InvitedPanel({ bids, call }: { bids: BidsResponse; call: Call }) {
           <td><span className="pk2-who"><SupplierAvatar name={x.vendor} /><span className="u-min0"><b>{x.vendor}</b><span className="pk2-sub">{x.email}</span></span></span></td>
           <td><InviteProgress status={x.status} /></td>
           <td className="nowrap">{when(x.opened_at)}</td><td className="nowrap">{when(x.submitted_at)}</td>
-          <td className="num">{["invited", "opened"].includes(x.status) && <button className="ghost sm" onClick={() => call(() => api(`/invites/${x.id}/remind`, { method: "POST" }), "Reminder sent.")}>
+          <td className="num nowrap">{["invited", "opened"].includes(x.status) && <NewLink inviteId={x.id} />}{["invited", "opened"].includes(x.status) && <button className="ghost sm" onClick={() => call(() => api(`/invites/${x.id}/remind`, { method: "POST" }), "Reminder sent.")}>
             <Icon name="bell" size={13} />{t("Remind")}</button>}</td></tr>)}</tbody>
       </table> : <Empty icon="users" tone="grey" title={t("No suppliers invited through a bid link yet.")} hint={t("Invite suppliers with a secure bid link. Bids uploaded by you still count.")} />}
     </Section>
   );
 }
 
-function InviteForm({ id, call }: { id: string; call: Call }) {
+function NewLink({ inviteId }: { inviteId: string }) {
   const { t, toast } = useApp();
-  const [preview, setPreview] = useState<InvitePreview[] | null>(null);
-  const makePreview = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); const f = new FormData(e.currentTarget);
-    const vendors = String(f.get("vendors")).split("\n").map((l) => l.split(",").map((x) => x.trim())).filter((x) => x[0] && x[1]).map(([name, email]) => ({ name, email }));
-    if (!vendors.length) { toast(t("Add at least one supplier as: Name, email"), "bad"); return; }
-    try { setPreview(await api<InvitePreview[]>(`/packages/${id}/invites`, { method: "POST", body: { vendors,
-      deadline: new Date(String(f.get("deadline"))).toISOString(), grace_hours: +String(f.get("grace")) } })); } catch (er) { toast(errorText(er), "bad"); }
+  const [link, setLink] = useState("");
+  const make = async () => {
+    try { setLink((await api<{ link: string }>(`/invites/${inviteId}/link`, { method: "POST" })).link); }
+    catch (er) { toast(errorText(er), "bad"); }
   };
-  const send = () => call(async () => { const r = await api<{ sent: unknown[] }>(`/packages/${id}/invites/send`, { method: "POST" });
-    toast(`${t("Sent to")} ${r.sent.length} ${t("supplier(s).")}`, "ok"); setPreview(null); });
-  return (
-    <Panel icon="send" tone="info" title={t("Invite suppliers")} sub={t("Each supplier gets a private link to submit their bid. No sign-in needed.")}>
-      <form onSubmit={makePreview} className="iv-form">
-        <label>{t("Suppliers (one per line: Name, email)")}<textarea name="vendors" rows={3} placeholder="Vendor D Electricals, bids@vendor-d.example" /></label>
-        <div className="grid g2 u-gap-12"><label>{t("Bid deadline")}<input type="datetime-local" name="deadline" required />
-          </label><label>{t("Grace period (hours)")}<input type="number" name="grace" defaultValue={0} min={0} max={72} /></label></div>
-        <div><button><Icon name="eye" size={14} />{t("Preview invitations")}</button></div></form>
-      {preview && <><h3>{t("Preview")}</h3><div className="iv-previews">{preview.map((o) => <div key={o.id} className="card pk-mail">
-        <div className="small muted">{t("To")} {o.email}</div><b>{o.preview.subject}</b><pre className="small u-prewrap">{o.preview.body}</pre></div>)}</div>
-        <button onClick={send}><Icon name="send" size={14} />{t("Send invitations")}</button></>}
-    </Panel>
-  );
+  if (link) return <span className="ivx-newlink"><input readOnly value={link} aria-label={t("New bid link")} onFocus={(e) => e.target.select()} /><CopyButton text={link} /></span>;
+  return <button className="ghost sm" title={t("Makes a fresh private link. The old link stops working.")} onClick={make}><Icon name="link" size={13} />{t("Get link")}</button>;
 }
 
-export function InvitePanels({ id, bids, call }: { id: string; bids: BidsResponse; call: Call }) {
-  return <div className="x-stack"><InvitedPanel bids={bids} call={call} /><InviteForm id={id} call={call} /></div>;
+export function InvitePanels({ id, p, bids, call }: { id: string; p: PackageRow; bids: BidsResponse; call: Call }) {
+  const form = <InviteForm id={id} p={p} call={call} />;
+  const list = <InvitedPanel bids={bids} call={call} />;
+  return <div className="x-stack">{bids.tracker.length ? <>{list}{form}</> : <>{form}{list}</>}</div>;
 }

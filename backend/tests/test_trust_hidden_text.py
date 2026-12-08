@@ -86,3 +86,35 @@ def test_scan_document_numbers_pages(tmp_path):
     doc.save(p)
     f = scan_document(fitz.open(p))
     assert [(x["page"], x["reason"]) for x in f] == [(2, "tiny_font")]
+
+
+class _Spy:
+    """Wraps a pymupdf page and counts calls to the two costly reads (bbox log, drawings)."""
+
+    def __init__(self, page):
+        self._page, self.calls = page, []
+
+    def __getattr__(self, name):
+        if name in ("get_bboxlog", "get_drawings"):
+            self.calls.append(name)
+        return getattr(self._page, name)
+
+
+def test_page_without_text_skips_the_drawing_log():
+    doc = fitz.open()
+    page = doc.new_page()
+    for i in range(20):
+        page.draw_rect(fitz.Rect(10 + i, 10 + i, 200, 200), fill=(0.2, 0.2, 0.2), color=None)
+    spy = _Spy(page)
+    assert find_hidden_text(spy, 1) == [] and spy.calls == []
+
+
+def test_drawings_are_read_only_when_a_filled_shape_touches_text():
+    doc, page = _page_with()
+    page.draw_rect(fitz.Rect(300, 500, 400, 600), fill=(0, 0, 0), color=None)     # far from the text
+    spy = _Spy(page)
+    assert find_hidden_text(spy, 1) == [] and spy.calls == ["get_bboxlog"]
+    page.insert_text((72, 200), "Painted over.", fontsize=11)
+    page.draw_rect(fitz.Rect(60, 180, 320, 215), fill=(1, 1, 1), color=None)
+    spy = _Spy(page)
+    assert _reasons(spy) == {"covered_by_shape"} and "get_drawings" in spy.calls

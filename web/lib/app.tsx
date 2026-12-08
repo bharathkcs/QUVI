@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { createContext, Dispatch, ReactNode, SetStateAction, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { api, store } from "./api";
+import { api, setMoneyCurrency, store } from "./api";
 import { Toasts } from "./overlays";
 import type { ConfirmOpts, DialogState, PromptOpts, Toast, ToastTone } from "./overlays";
 import { Appearance, applyAppearance, DEFAULT_APPEARANCE, effectiveColors, readAppearance, saveAppearance } from "./prefs";
@@ -12,7 +12,7 @@ export type { ConfirmOpts, PromptOpts, ToastTone };
 export type Me = { id: string; name: string; email: string; theme: string; language: string; phone?: string; notify_channels?: string[];
   /** Set when this person may open the admin console (/admin/). */
   is_admin?: boolean; admin_read_only?: boolean };
-export type Project = { id: string; name: string; is_demo: boolean };
+export type Project = { id: string; name: string; is_demo: boolean; currency?: string; site_city?: string | null };
 export type Agent = { code: string; name: string; mode: string; status: string; message?: string; last_run?: { summary: string } };
 /** Public runtime configuration (GET /runtime-config): values are JSON of any shape, so read them through cfgText. */
 export type RuntimeConfig = Record<string, unknown>;
@@ -91,6 +91,7 @@ function useLanguage() {
 function useProjects() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [project, setProject] = useState<Project | null>(null);
+  useEffect(() => { setMoneyCurrency(project?.currency); }, [project]);
   const reloadProjects = useCallback(async () => {
     const ps = await api<Project[]>("/projects");
     setProjects(ps);

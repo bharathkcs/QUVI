@@ -213,7 +213,8 @@ def agents(a: Admin = Depends(admin), db: Session = Depends(get_session)) -> lis
 
 @api.get("/features", response_model=None)
 def features(a: Admin = Depends(admin), db: Session = Depends(get_session)) -> dict[str, Any]:
-    return {k.split(".", 1)[1]: runtime_config.get(db, k) for k in runtime_config.REGISTRY if k.startswith("features.")}
+    from app.llm.activities import truthy   # an environment default may be text ("on"/"off")
+    return {k.split(".", 1)[1]: truthy(runtime_config.get(db, k)) for k in runtime_config.REGISTRY if k.startswith("features.")}
 
 
 # ------------------------------------------------------------------ audit + revert
@@ -268,6 +269,9 @@ def put_secret(name: str, body: SecretIn, request: Request, a: Admin = Depends(w
     db.merge(row)
     db.add(AuditLog(actor=_actor(a, request), action="secret.set", target=name, before=None, after=f"****{body.value[-4:]}"))
     db.commit()
+    from app import secret_store
+
+    secret_store.forget(name)                         # the AI and Gmail use the new value within a second
     return {"name": name, "value": f"****{row.last4}"}
 
 
@@ -786,3 +790,8 @@ def retry_job(event_id: str, request: Request, a: Admin = Depends(writer), db: S
 
 from app.api import routes_admin_ext  # noqa: E402,F401  remaining 22.7 routes, registered on `api`
 from app.api import routes_admin_insights  # noqa: E402,F401  console page at /admin/, AI page and sign-in log
+from app.api import routes_admin_dashboard  # noqa: E402,F401  the Overview dashboard call
+from app.api import routes_admin_ai  # noqa: E402,F401  AI by activity, credit left, Gmail set-up
+from app.api import routes_admin_access  # noqa: E402,F401  add or remove admins from the console
+from app.api import routes_admin_observe  # noqa: E402,F401  Visitors, AI questions and the live System status board
+from app.api import routes_admin_pages  # noqa: E402,F401  console lists paged in the database (10 a page)

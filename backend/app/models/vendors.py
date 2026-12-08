@@ -133,6 +133,11 @@ class EmailMessage(Base):
     confidence: Mapped[float | None] = mapped_column(Float)
     evidence: Mapped[str | None] = mapped_column(Text)
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    # TRACK03 Step 2 (additive): what the Intake inbox shows and needs to file a bid later by hand
+    attachments: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON)   # [{name, kind, size, sha256, key, read}]
+    body_excerpt: Mapped[str | None] = mapped_column(Text)
+    bid_id: Mapped[str | None] = mapped_column(String(32))
+    note: Mapped[str | None] = mapped_column(Text)
 
 
 class VendorDeliveryHistory(Base):

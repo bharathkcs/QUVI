@@ -190,7 +190,7 @@ def test_ask_and_runs(c, demo):
     runs = c.get(f"/api/v1/runs?project_id={demo['id']}").json()
     assert {r["agent"][:2] for r in runs["items"]} >= {"A2", "A3", "A4", "A5", "A6", "A7", "A8"}
     strip = c.get(f"/api/v1/agents?project_id={demo['id']}").json()
-    assert {a["code"] for a in strip} == {f"A{i}" for i in range(1, 9)}
+    assert {a["code"] for a in strip} == {f"A{i}" for i in range(1, 10)}          # A9 Vendor discovery (TRACK03 Step 7)
 
 
 def test_export_zip(c, demo):

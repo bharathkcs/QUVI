@@ -4,9 +4,12 @@ from __future__ import annotations
 import json
 import os
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
+from starlette.concurrency import run_in_threadpool
+import logging
+
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -35,9 +38,7 @@ from app.models import (
 from app.notify import service as notify
 from app.rag.ask import ask as ask_service
 
-if TYPE_CHECKING:
-    from fastapi.responses import RedirectResponse
-
+log = logging.getLogger("pdesk")
 router = APIRouter(prefix="/api/v1")
 
 
@@ -75,8 +76,13 @@ async def upload_submittal(
     if spec is None:
         raise HTTPException(422, "Upload the spec for this item's package first.")
     pkg = db.get(Package, it.package_id)
-    sub = services.ingest_document(db, p, "submittal", file.filename or "submittal.pdf", await file.read(), package=pkg, item=it)
-    run = workflow.on_submittal_received(db, p, it, spec, sub, trigger="user")  # SUBMITTAL_RECEIVED
+    data = await file.read()
+
+    def work() -> AgentRun | None:  # parsing + the Submittal check run are CPU-heavy: keep them off the event loop
+        sub = services.ingest_document(db, p, "submittal", file.filename or "submittal.pdf", data, package=pkg, item=it)
+        return workflow.on_submittal_received(db, p, it, spec, sub, trigger="user")  # SUBMITTAL_RECEIVED
+
+    run = await run_in_threadpool(work)
     db.commit()
     if run is None:
         raise HTTPException(409, "Submittal Check is paused by the administrator.")
@@ -513,12 +519,27 @@ def snooze(aid: str, body: SnoozeIn, user: User = Depends(current_user), db: Ses
 
 
 # ------------------------------------------------------------------ integrations (UJ-05)
+def _mailbox_status(integ: Integration | None) -> dict[str, Any] | None:
+    """Step 2: "Last checked hh:mm, N emails read", or the poll error (bad password -> Reconnect)."""
+    if integ is None:
+        return None
+    cfg = integ.config or {}
+    return {"status": integ.status, "last_checked_at": cfg.get("last_checked_at"), "last_read": cfg.get("last_read"), "error": cfg.get("last_error")}
+
+
+def gmail_ready(db: Session) -> bool:
+    from app.api.routes_gmail import gmail_ready as ready
+    return ready(db)
+
+
 @router.get("/integrations", response_model=None)
 def integrations(user: User = Depends(current_user), db: Session = Depends(get_session)) -> dict[str, Any]:
     rows = {i.provider: i for i in db.scalars(select(Integration).where(Integration.user_id == user.id))}
     return {
         "email": {p: {"connected": p in rows, "status": rows[p].status if p in rows else None} for p in ("gmail", "outlook", "imap")},
-        "gmail_oauth_configured": bool(os.getenv("GOOGLE_CLIENT_ID")),
+        "imap_account": (rows["imap"].config or {}).get("user") if "imap" in rows else None,
+        "imap_status": _mailbox_status(rows.get("imap")),
+        "gmail_oauth_configured": gmail_ready(db),
         "outlook_oauth_configured": bool(os.getenv("MS_CLIENT_ID")),
         "smtp_configured": bool(os.getenv("SMTP_HOST")),
         "twilio_configured": bool(os.getenv("TWILIO_ACCOUNT_SID")),
@@ -526,57 +547,45 @@ def integrations(user: User = Depends(current_user), db: Session = Depends(get_s
     }  # AC-05.1
 
 
-@router.get("/integrations/{provider}/connect", response_model=None)
-def oauth_connect(provider: str, user: User = Depends(current_user)) -> dict[str, str]:
-    from app.agents.a1_intake import oauth
-
-    if provider not in oauth.PROVIDERS:
-        raise HTTPException(404, "Unknown provider.")
-    if not oauth.configured(provider):
-        raise HTTPException(501, f"{provider} sign-in is not configured on this server (client id, secret and redirect URI in .env).")
-    return {"authorize_url": oauth.authorize_url(provider, user.id)}
-
-
-@router.get("/integrations/{provider}/callback", response_model=None)
-def oauth_callback(provider: str, code: str, state: str, user: User = Depends(current_user), db: Session = Depends(get_session)) -> RedirectResponse:
-    from fastapi.responses import RedirectResponse
-
-    from app.agents.a1_intake import oauth
-
-    if provider not in oauth.PROVIDERS:
-        raise HTTPException(404, "Unknown provider.")
-    try:
-        if oauth.check_state(state, provider) != user.id:
-            raise ValueError("This sign-in was started by another user.")
-        cfg = oauth.exchange_code(provider, code)
-    except ValueError as e:
-        raise HTTPException(400, str(e)) from e
-    for old in db.scalars(select(Integration).where(Integration.user_id == user.id, Integration.provider == provider)):
-        db.delete(old)
-    db.add(Integration(user_id=user.id, provider=provider, config=cfg, cursor=None, status="connected"))
-    db.commit()
-    return RedirectResponse("/#/settings", status_code=303)
-
-
 class ImapIn(BaseModel):
-    host: str
-    user: str
-    password: str
-    folder: str = "INBOX"
+    host: str = Field(min_length=3, max_length=200)
+    user: str = Field(min_length=3, max_length=200)
+    password: str = Field(min_length=1, max_length=500)
+    folder: str = Field("INBOX", min_length=1, max_length=100)
 
 
 @router.post("/integrations/imap", response_model=None)
 def connect_imap(body: ImapIn, user: User = Depends(current_user), db: Session = Depends(get_session)) -> dict[str, str]:
-    i = Integration(
-        user_id=user.id,
-        provider="imap",
-        config={"host": body.host, "user": body.user, "folder": body.folder, "password_ref": "stored-server-side"},
-        cursor="0",
-    )
-    _IMAP_SECRETS[user.id] = body.password  # demo: in memory; production uses a secret store
-    db.add(i)
+    """Connect a purchase mailbox over IMAP (read-only). Signs in once to prove the details work, then stores the password
+    encrypted (TOKEN_ENCRYPTION_KEY) so polling survives restarts. Only mail arriving after this moment is read."""
+    from app.agents.a1_intake.mail_providers import IMAPProvider
+    from app.api.routes_admin import _fernet
+
+    host, login = body.host.strip(), body.user.strip()
+    try:
+        start = IMAPProvider(host, login, body.password, body.folder).latest_uid()
+    except Exception as e:  # broad-except: any sign-in / network failure becomes one clear message
+        log.warning("imap connect failed for %s: %s", host, type(e).__name__)
+        raise HTTPException(422, "Could not sign in to that mailbox. For Gmail: turn on IMAP in Gmail settings and use an "
+                                 "app password (not your normal password); host imap.gmail.com.") from e
+    try:
+        sealed = _fernet().encrypt(body.password.encode()).decode()
+    except (ValueError, TypeError) as e:  # missing or malformed TOKEN_ENCRYPTION_KEY
+        raise HTTPException(422, "The server has no TOKEN_ENCRYPTION_KEY, so it cannot store a mailbox password safely.") from e
+    for old in db.scalars(select(Integration).where(Integration.user_id == user.id, Integration.provider == "imap")):
+        db.delete(old)
+    db.add(Integration(user_id=user.id, provider="imap", cursor=str(start),
+                       config={"host": host, "user": login, "folder": body.folder, "password_enc": sealed}))
     db.commit()
-    return {"provider": "imap", "status": "connected"}
+    return {"provider": "imap", "status": "connected", "reading_from": "new mail only"}
+
+
+def imap_password(user_id: str, config: dict[str, Any]) -> str | None:
+    """The stored (encrypted) mailbox password; the in-memory value is only a fallback for old connections."""
+    if config.get("password_enc"):
+        from app.api.routes_admin import _fernet
+        return _fernet().decrypt(config["password_enc"].encode()).decode()
+    return _IMAP_SECRETS.get(user_id)
 
 
 _IMAP_SECRETS: dict[str, str] = {}

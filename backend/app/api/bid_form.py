@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.config import scope_template
 from app.models import Package
 
 
@@ -51,9 +52,8 @@ def form_pdf(
     boq: list[dict[str, Any]] | None = None,
 ) -> bytes:
     """Render the vendor's bid-link form as a PDF whose wording the leveling rules read (and citations point to)."""
-    from app.config import load_yaml
 
-    desc = {l["code"]: l["description"] for l in load_yaml("scope_templates.yaml").get(pkg.category, {}).get("scope_lines", [])}
+    desc = {l["code"]: l["description"] for l in scope_template(pkg.category).get("scope_lines", [])}
 
     indian = _indian
     lines = [

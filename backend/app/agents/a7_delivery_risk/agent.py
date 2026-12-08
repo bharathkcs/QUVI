@@ -62,6 +62,8 @@ class RiskInputs:
     po_date: date | None = None                        # A7-08: actual or planned PO date
     quote_basis: str | None = None                     # A5-03 basis; "delivered" skips the transit legs
     seasonal_transport_days: float = 0.0               # A5-06 transport-side seasonal shift (e.g. monsoon)
+    shipped_eta: date | None = None                    # TRACK03 Step 10: shipped; the carrier / supplier ETA replaces the model
+    eta_source: str | None = None                      # where that ETA came from (email sender, the user who set it)
 
 
 # A7-07: one independent RNG stream per factor (SeedSequence.spawn), fixed order, so adding events or cycles never
@@ -110,6 +112,8 @@ class DeliveryRiskAgent(BaseAgent):
         n = n or cfg["simulations"]
         seed = self._seed(inp) if seed is None else seed
         U = U or self._uniforms(n, seed, len(inp.events))
+        if inp.shipped_eta is not None:
+            return _shipped_sim(inp, U, cfg, n, seed)
         comps = self._components(inp, U, cfg, over)
         total = sum(comps.values())
         today = inp.today or date.today()
@@ -159,7 +163,7 @@ class DeliveryRiskAgent(BaseAgent):
         arr = {k: (sim["start"] + timedelta(days=int(round(float(np.percentile(tot, q)))))).isoformat()
                for k, q in (("p10", 10), ("p50", 50), ("p90", 90))}
         drivers = _top_drivers(sim, tot, late_days, p_late, slack)
-        actions = [] if what_if else self._actions(inp, sim, ros, cfg)
+        actions = [] if what_if or inp.shipped_eta else self._actions(inp, sim, ros, cfg)   # shipped: nothing left to expedite
         sid = book.add({"type": "computation", "description": f"Monte Carlo, {sim['n']} simulations, seed {sim['seed']}"})
         for d in drivers:
             d["source_ids"] = [sid]
@@ -265,7 +269,8 @@ def _customs_days(inp: RiskInputs, U: dict[str, Any], cfg: dict[str, Any], n: in
 _DRIVER_TEXT = {"submittal": "Submittal not yet approved: review and resubmittal cycles",
                 "fabrication": "Fabrication lead time range (A5)", "transport": "Transport time variability",
                 "customs": "Customs clearance time", "disruption": "Active route disruptions (Global Watch)",
-                "last_mile": "Last-mile delivery to site"}
+                "last_mile": "Last-mile delivery to site", "carrier_eta": "Shipped: carrier / supplier ETA",
+                "eta_slip": "Possible slip after the carrier ETA"}
 
 
 def _top_drivers(sim: dict[str, Any], tot: np.ndarray, late_days: np.ndarray, p_late: float, slack: int) -> list[dict[str, Any]]:
@@ -340,7 +345,21 @@ def _result_dict(inp: RiskInputs, sim: dict[str, Any], cfg: dict[str, Any], ros:
             **po_deadline(inp, sim, cfg), "po_date": inp.po_date.isoformat() if inp.po_date else None,
             "quote_basis": inp.quote_basis, "total_float_days": inp.total_float_days,
             "expected_delay_beyond_float_days": round(float(np.mean(np.maximum(0, tot - slack - (inp.total_float_days or 0)))), 1),
-            "rng": "one numpy stream per factor (SeedSequence.spawn), fixed seed"}
+            "rng": "one numpy stream per factor (SeedSequence.spawn), fixed seed",
+            "shipped": {"eta": inp.shipped_eta.isoformat(), "source": inp.eta_source} if inp.shipped_eta else None}
+
+
+DEFAULT_ETA_SLIP_DAYS = 3.0
+
+
+def _shipped_sim(inp: RiskInputs, U: dict[str, Any], cfg: dict[str, Any], n: int, seed: int) -> dict[str, Any]:
+    """Shipped item (TRACK03 Step 10): arrival = the carrier / supplier ETA plus a slip of 0..carrier_eta_slip_days (risk.yaml,
+    default 3); manufacturing and transport are behind it, so they no longer drive the date."""
+    today = inp.today or date.today()
+    days = float(max(0, ((inp.shipped_eta or today) - today).days))
+    slip = float(cfg.get("carrier_eta_slip_days", DEFAULT_ETA_SLIP_DAYS))
+    comps = {"carrier_eta": np.full(n, days), "eta_slip": U["ship"] * slip}
+    return {"total_days": sum(comps.values()), "components": comps, "start": today, "U": U, "seed": seed, "n": n}
 
 
 def po_to_site_days(inp: RiskInputs, comps: dict[str, np.ndarray]) -> np.ndarray:
@@ -354,7 +373,7 @@ def po_to_site_days(inp: RiskInputs, comps: dict[str, np.ndarray]) -> np.ndarray
 
 def po_deadline(inp: RiskInputs, sim: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any]:
     """latest_safe_po_date = need_by - P80(PO -> site). Red when it has passed and no PO is placed, or the PO date is later."""
-    if inp.required_on_site is None:
+    if inp.required_on_site is None or inp.shipped_eta is not None:      # shipped: the PO question is closed
         return {"latest_safe_po_date": None, "po_to_site_p80_days": None, "place_po_text": None, "po_overdue": None, "flag": None}
     p80 = int(np.ceil(float(np.percentile(po_to_site_days(inp, sim["components"]), 80))))
     latest = inp.required_on_site - timedelta(days=p80)

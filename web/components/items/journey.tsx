@@ -1,7 +1,7 @@
 "use client";
-/** The item's journey, like a parcel tracker: the stages from order to site with their most likely dates, then two even
- *  cards: every stage with its date and state, and the route stop by stop (with any alert on a stop). The current stage
- *  pulses and the line into the next stage fills to how far along it is; all motion stops under reduced motion. */
+/** The item's journey, like a parcel tracker: the stages from order to site with their most likely dates, then the route
+ *  stop by stop (with any alert on a stop). The separate "Stage dates" table was removed (owner review 2026-12-08): the
+ *  stepper already shows each date. The current stage pulses; all motion stops under reduced motion. */
 import Link from "next/link";
 import { useApp } from "@/lib/app";
 import { niceDate } from "@/lib/humanize";
@@ -39,24 +39,6 @@ export function StageStepper({ stages, cur }: { stages: Stage[]; cur: number }) 
 }
 
 const STOP_ICON: Record<Stop["kind"], IconName> = { origin: "factory", port: "ship", waypoint: "pin", site: "building" };
-
-function StageTable({ stages, cur }: { stages: Stage[]; cur: number }) {
-  const { t, locale } = useApp();
-  return (
-    <section className="x-card jr-card" aria-labelledby="jr-stages-h">
-      <h3 id="jr-stages-h">{t("Stage dates")}</h3>
-      <table className="x-table">
-        <thead><tr><th>{t("Stage")}</th><th>{t("Most likely date")}</th><th>{t("Status")}</th></tr></thead>
-        <tbody>{stages.map((s, i) => { const st = i < cur ? "done" : i === cur ? "now" : "next"; return (
-          <tr key={s.key} className={`jr-row ${st} ${st === "now" ? "jr-now-row" : ""}`}>
-            <td><span className="pk2-who"><span className={`jr-ic ${st}`}><Icon name={st === "done" ? "check" : s.icon} size={13} /></span>
-              <span className="u-min0"><b>{t(s.label)}</b><span className="pk2-sub">{t(s.hint)}</span></span></span></td>
-            <td className="nowrap">{fmt(s.date, locale) ?? <span className="na">{t("Not known yet")}</span>}</td>
-            <td>{st === "done" ? <span className="chip nodot ok">{t("Done")}</span> : st === "now" ? <span className="chip nodot info">{t("Most likely here today")}</span>
-              : <span className="chip nodot grey">{t("Coming up")}</span>}</td></tr>); })}</tbody>
-      </table>
-    </section>);
-}
 
 /** The stop the item is most likely at or heading to: the factory before dispatch, the site once delivered, and in
  *  between the stop ahead on the route, from how far through transit it is. */
@@ -104,8 +86,8 @@ export function Journey({ stops, stages, mode }: JourneyProps) {
         </div>
         <StageStepper stages={stages} cur={cur} />
       </section>
-      <div className="jr-grid"><StageTable stages={stages} cur={cur} /><RouteList stops={stops} mode={mode} here={hereIndex(stops, stages, cur)}
-        hereLabel={stages[cur]?.key === "delivered" ? "Arrived" : stages[cur]?.key === "transit" || stages[cur]?.key === "customs" ? "Heading here" : "At the factory"} /></div>
+      <RouteList stops={stops} mode={mode} here={hereIndex(stops, stages, cur)}
+        hereLabel={stages[cur]?.key === "delivered" ? "Arrived" : stages[cur]?.key === "transit" || stages[cur]?.key === "customs" ? "Heading here" : "At the factory"} />
     </div>);
 }
 

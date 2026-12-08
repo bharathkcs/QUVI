@@ -45,6 +45,79 @@ def _isolated_rate_limits(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     ratelimit.reset()
 
 
+def _config_rows() -> dict[str, object] | None:
+    from sqlalchemy import select
+    from sqlalchemy.orm import sessionmaker
+
+    from app.db import get_engine
+    from app.errors import DB_ERRORS
+    from app.models import ConfigEntry
+    try:
+        with sessionmaker(get_engine())() as db:
+            return {r.key: r.value for r in db.scalars(select(ConfigEntry))}
+    except DB_ERRORS:                                 # tables not created yet
+        return None
+
+
+def _secret_names() -> set[str] | None:
+    from sqlalchemy import select
+    from sqlalchemy.orm import sessionmaker
+
+    from app.db import get_engine
+    from app.errors import DB_ERRORS
+    from app.models import SecretRow
+    try:
+        with sessionmaker(get_engine())() as db:
+            return set(db.scalars(select(SecretRow.name)))
+    except DB_ERRORS:
+        return None
+
+
+def _drop_new_secrets(before: set[str] | None) -> None:
+    """A provider key a test saves in the console would make the AI look available in later tests."""
+    now = _secret_names()
+    if before is None or now is None or now <= before:
+        return
+    from sqlalchemy.orm import sessionmaker
+
+    from app.db import get_engine
+    from app.models import SecretRow
+    with sessionmaker(get_engine())() as db:
+        for name in now - before:
+            db.delete(db.get(SecretRow, name))
+        db.commit()
+
+
+@pytest.fixture(autouse=True)
+def _isolated_console_settings() -> Iterator[None]:
+    """Console values now beat the environment everywhere (runtime_config.get reads the database even without a
+    session), so a setting one test saves must not leak into the next: drop rows a test added and restore changed ones."""
+    from app import runtime_config
+
+    from app import secret_store
+
+    before, secrets_before = _config_rows(), _secret_names()
+    runtime_config.reset_cache()
+    secret_store.forget()
+    yield
+    _drop_new_secrets(secrets_before)
+    secret_store.forget()
+    after = _config_rows()
+    if before is not None and after is not None and after != before:
+        from sqlalchemy.orm import sessionmaker
+
+        from app.db import get_engine
+        from app.models import ConfigEntry
+        with sessionmaker(get_engine())() as db:
+            for key in after:
+                if key not in before:
+                    db.delete(db.get(ConfigEntry, key))
+                elif after[key] != before[key]:
+                    db.get(ConfigEntry, key).value = before[key]
+            db.commit()
+    runtime_config.reset_cache()
+
+
 @pytest.fixture
 def auth_on(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Switch the real login on for one test (AUTH_REQUIRED=true) and start with clean rate-limit counters."""

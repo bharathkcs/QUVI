@@ -1,0 +1,3 @@
+item_code,item_name,package,vendor,po_date,quoted_lead_time_weeks,submittal_status,origin_country,origin_city,ship_mode,route
+DG-01,Diesel Generator 500kVA,DG-01,Kaveri Engineering Works (synthetic),2027-01-20,14,submitted,India,Bengaluru,road,Bengaluru>Site Chennai
+TX-01,Distribution Transformer 1000kVA,TX-01,Vindhya Transformers Ltd (synthetic),2027-01-10,8,submitted,India,Vadodara,road,Vadodara>Site Chennai

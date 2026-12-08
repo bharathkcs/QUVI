@@ -1,4 +1,4 @@
-"""A3 Bid Leveling (spec section 9, A3; IMPROVEMENT_PLAN section 4, A3).
+"""A3 Bid Leveling (spec section 9, A3; design section 4, A3).
 
 Parse -> flag suspicious content -> extract price/clauses/terms (`extract.py`, LLM seam in `llm_path.py`) ->
 currency (A3-04) -> tax basis to ex-GST (A3-05) -> gap-pricing ladder per scope line (A3-01: vendor adder, peer
@@ -22,10 +22,11 @@ from app.agents.a3_bid_leveling.llm_path import (_merge_bid, llm_clarification_e
                                                  llm_scope)
 from app.agents.a3_bid_leveling.recommend_text import (allowed_numbers, narrative_parts, recommendation_reason,
                                                        watch_items)
+from app.agents.a3_bid_leveling.template_scope import add_template_scope
 from app.agents.a3_bid_leveling.vendor_helpers import (_base_out, _blocked, _fx_rate, _rfq_items, _treatment, _usable_fx,
                                                        enforce_rank_eligibility, rank_blockers)
 from app.agents.base import BaseAgent, Envelope, RunMeta, SourceBook, band
-from app.config import get_settings, load_yaml
+from app.config import get_settings, scope_template
 from app.parsing.pdf import ParsedDocument, unreadable_report
 from app.rules.collusion import collusion_screen
 from app.rules.leveling_commercial import DEFAULT_GST_RATE, load_allowances, load_fx_table
@@ -109,12 +110,19 @@ def _llm_extract_all(spec: ParsedDocument | None, tpl: list[dict[str, Any]], vbs
     return tpl, llm_results, agreements
 
 
+def currency_unconfirmed(vb: VendorBid, currency: str, confirmed: set[str]) -> bool:
+    """The bid's currency is a guess the buyer has not confirmed: bare amounts read as INR, or '$' read as USD in a
+    project priced in another currency (a '$' may be CAD, AUD, SGD ...). '$' in a USD project only gets a review note."""
+    guessed = vb.currency_assumed or (vb.dollar_assumed and currency.upper() != "USD")
+    return guessed and vb.name not in confirmed
+
+
 def _peer_prices(vbs: list[VendorBid], scope_codes: list[str], treat: dict[str, Any], currency: str, fx: dict[str, dict[str, Any]],
                  confirmed: set[str]) -> dict[str, dict[str, float | None]]:
     peer_prices: dict[str, dict[str, float | None]] = {c: {} for c in scope_codes}
     for vb in vbs:  # peer prices per scope line in the comparison currency (BR-20)
         # an assumed (unconfirmed) or unconvertible currency never prices another vendor's gap
-        rate = None if vb.currency_assumed and vb.name not in confirmed else _fx_rate(vb, currency, fx)[0]
+        rate = None if currency_unconfirmed(vb, currency, confirmed) else _fx_rate(vb, currency, fx)[0]
         for c in scope_codes:
             amt = treat[vb.name][c][1]
             peer_prices[c][vb.name] = amt * rate if amt is not None and rate is not None else None
@@ -372,9 +380,10 @@ class BidLevelingAgent(BaseAgent):
             wf.append(step("leveled_total", "Leveled total (not comparable until clarified)", None, None))
             out.update({"status": "not_comparable", "block_reasons": reasons, "unpriced_scope": [g["scope"] for g in gaps], "waterfall": wf})
             return out
-        if vb.currency_assumed and vb.name not in p["confirmed_currency"]:
-            # bare amounts were read as INR by default: not rankable until the buyer/vendor confirms the currency
-            warnings.append(f"{vb.name}: currency was assumed (no currency printed); not ranked until the currency is confirmed.")
+        if currency_unconfirmed(vb, p["currency"], p["confirmed_currency"]):
+            # bare amounts read as INR, or '$' read as USD in a non-USD project: not rankable until confirmed
+            what = "'$' was read as US dollars" if vb.dollar_assumed and not vb.currency_assumed else "currency was assumed (no currency printed)"
+            warnings.append(f"{vb.name}: {what}; not ranked until the currency is confirmed.")
             clar.append(f"{vb.name}: confirm the currency of your prices before this bid can be ranked.")
             wf.append(step("leveled_total", "Leveled total (not comparable until currency confirmed)", None, None))
             out.update({"status": "not_comparable", "block_reasons": ["CURRENCY_ASSUMED", "NOT_COMPARABLE_WITHOUT_CLARIFICATION"], "waterfall": wf})
@@ -440,6 +449,9 @@ class BidLevelingAgent(BaseAgent):
                 + ("the sum of the line items was used." if vb.total_computed else "the only / largest amount was used. Confirm the total.")
             )
             clar.append(f"{vb.name}: please state your total bid price on a line labelled 'Total'.")
+        if vb.dollar_assumed and not vb.currency_assumed:
+            out["review"].append("DOLLAR_READ_AS_USD")
+            warnings.append(f"{vb.name}: only '$' is printed in {vb.doc.filename}; read as US dollars. Confirm the currency.")
         if vb.currency_assumed:
             out["review"].append("CURRENCY_ASSUMED")
             warnings.append(f"{vb.name}: no currency is printed with the total in {vb.doc.filename}; INR was assumed. Confirm the currency.")
@@ -499,7 +511,9 @@ class BidLevelingAgent(BaseAgent):
         suspicious = _collect_suspicious(vbs, warnings)
         unread_rows, unread_notes = unreadable_report([*bids, spec])
         warnings += unread_notes
-        tpl = load_yaml("scope_templates.yaml")[category]["scope_lines"]
+        tpl = scope_template(category)["scope_lines"]
+        for vb in vbs:                                  # the category's own scope words, read by rules (works with AI off)
+            add_template_scope(vb, tpl, spec_warranty)
         from app.llm import router
 
         llm_on = router.prompt_available("a3.extract_bid")

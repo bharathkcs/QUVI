@@ -1,4 +1,4 @@
-"""Project roles (owner / approver / viewer) and the admin flag (ADMIN_EMAILS).
+"""Project roles (owner / approver / viewer) and the admin flag (ADMIN_EMAILS plus admins added in the console).
 
 - owner: the project's creator; everything, including members and deleting the project.
 - approver: works on the project and may confirm awards.
@@ -30,12 +30,22 @@ def _emails(raw: str) -> frozenset[str]:
     return frozenset(e.strip().lower() for e in raw.split(",") if e.strip())
 
 
+def console_admins(level: str) -> frozenset[str]:
+    """Admin emails added in the admin console (`admins.full` / `admins.view`), on top of ADMIN_EMAILS."""
+    from app import runtime_config
+
+    value = runtime_config.get(None, f"admins.{level}") or []
+    return frozenset(str(e).strip().lower() for e in value if str(e).strip())
+
+
 def is_admin(email: str) -> bool:
-    return email.lower() in _emails(get_settings().admin_emails)
+    e = email.lower()
+    return e in _emails(get_settings().admin_emails) or e in console_admins("full")
 
 
 def is_admin_viewer(email: str) -> bool:
-    return email.lower() in _emails(get_settings().admin_view_emails)
+    e = email.lower()
+    return e in _emails(get_settings().admin_view_emails) or e in console_admins("view")
 
 
 def project_role(db: Session, user: User, project: Project) -> str | None:

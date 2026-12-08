@@ -1,4 +1,4 @@
-"""Shared text normalisation (IMPROVEMENT_PLAN X-08).
+"""Shared text normalisation (X-08).
 
 One place, tested once. Used by the evidence verifier (X-01), the submittal
 checks (A4), Ask and the injection checks. Nothing here calls a model.
@@ -104,6 +104,8 @@ def format_indian(value: Decimal) -> str:
 # longer number ("15" in "1.15" or "1,15,000").
 _LEFT = r"(?<![0-9a-z])(?<![0-9][.,])"
 _RIGHT = r"(?![0-9a-z])(?![.,][0-9])"
+_NUMBER_RIGHT = r"(?![0-9])(?![.,][0-9])"
+_BARE_NUMBER = re.compile(r"[0-9][0-9,]*(?:\.[0-9]+)?")
 
 
 def token_pattern(needle: str) -> re.Pattern[str]:
@@ -111,7 +113,10 @@ def token_pattern(needle: str) -> re.Pattern[str]:
     (or use `token_in`). Whitespace inside the needle matches any whitespace run."""
     words = normalise_text(needle).split(" ")
     body = r"\s+".join(re.escape(w) for w in words if w)
-    return re.compile(_LEFT + body + _RIGHT, re.I)
+    # a bare number may run straight into its unit ("200kW", "480V"); the left edge stays strict, so "200" never
+    # matches inside "X200" and "20" never inside "200"
+    right = _NUMBER_RIGHT if _BARE_NUMBER.fullmatch(normalise_text(needle)) else _RIGHT
+    return re.compile(_LEFT + body + right, re.I)
 
 
 def token_in(needle: str, haystack: str) -> bool:

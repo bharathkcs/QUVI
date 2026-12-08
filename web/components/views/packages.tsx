@@ -11,7 +11,8 @@ import { useAssistant } from "../assistant";
 import { Icon } from "../icons";
 import { Empty, ErrorCard, Skeleton } from "../ui";
 import { PageTitle } from "../x";
-import { FilesTab, QuestionsTab, TabDef, Tabs } from "./extra";
+import { FilesTab, TabDef, Tabs } from "./extra";
+import { QuestionsTab } from "../packages/questions";
 import { Leveling } from "./leveling";
 import { BidsPanel, InvitePanels } from "./package-panels";
 import { loadSummaries, NOT_COMPARED, PackageSummary } from "../packages/pkg-data";
@@ -33,7 +34,7 @@ function NewPackageForm({ onCreated }: { onCreated: () => void }) {
     <form className="x-card pk-new" onSubmit={create}>
       <div className="form-head"><span className="ptile accent"><Icon name="plus" size={16} /></span><div><h2>{t("New package")}</h2>
         <p className="small muted">{t("Give it a short code and say what you are buying. You can invite suppliers next.")}</p></div></div>
-      <div className="grid g3"><label>{t("Code")}<input name="code" required pattern="[A-Za-z0-9-]+" placeholder="SWG-02" autoFocus title={t("Letters, numbers and dashes")} />
+      <div className="grid g3"><label>{t("Code")}<input name="code" required pattern="[A-Za-z0-9\-]+" placeholder="SWG-02" autoFocus title={t("Letters, numbers and dashes")} />
         <span className="hint">{t("Letters, numbers and dashes, e.g. SWG-02")}</span></label>
         <label>{t("What are you buying?")}<input name="title" required placeholder="LV switchgear" /></label><label>{t("Category")}<input name="category" defaultValue="switchgear" /></label></div>
       <button disabled={busy}>{t("Create package")}</button></form>
@@ -97,14 +98,15 @@ function PackageTabs({ id, d, reload }: TabsProps) {
   const { t, toast, feature } = useApp();
   const { bids, clar } = d;
   const call = async (fn: () => Promise<unknown>, msg?: string) => { try { await fn(); if (msg) toast(t(msg), "ok"); reload(); } catch (e) { toast(errorText(e), "bad"); } };
-  const tabs: TabDef[] = [
-    ["overview", t("Overview"), <OverviewTab key="overview" id={id} d={d} reload={reload} />, "home"],
-    ["compare", t("Compare & award"), <CompareTab key="compare" id={id} d={d} reload={reload} />, "scale"],
-    ["bids", t("Bids & suppliers"), <BidsPanel key="bids" id={id} p={d.p} bids={bids} vendors={d.vendors} lev={d.lev} call={call} />, "users", bids.bids.length],
-  ];
-  if (feature("bid_links")) tabs.push(["invite", t("Invitations"), <InvitePanels key="invite" id={id} bids={bids} call={call} />, "send", bids.tracker.length]);
-  tabs.push(["questions", t("Questions"), <QuestionsTab key="questions" pkgId={id} clar={clar} invited={bids.tracker.map((x) => x.vendor)} onChange={reload} />, "ask", clar.length]);
-  tabs.push(["files", t("Documents"), <FilesTab key="files" pkgId={id} lev={d.lev} />, "file"]);
+  const emails = Object.fromEntries(bids.tracker.map((x) => [x.vendor, x.email]));
+  const who = [...new Set([...bids.tracker.map((x) => x.vendor), ...d.vendors.map((v) => v.name)])];
+  const tabs: TabDef[] = [["overview", t("Overview"), <OverviewTab key="overview" id={id} d={d} reload={reload} />, "home"]];
+  if (feature("bid_links")) tabs.push(["invite", t("Invitations"), <InvitePanels key="invite" id={id} p={d.p} bids={bids} call={call} />, "send", bids.tracker.length]);
+  tabs.push(["bids", t("Bids & suppliers"), <BidsPanel key="bids" id={id} p={d.p} bids={bids} vendors={d.vendors} lev={d.lev} call={call} />, "users", bids.bids.length]);
+  tabs.push(["compare", t("Compare & award"), <CompareTab key="compare" id={id} d={d} reload={reload} />, "scale"]);
+  tabs.push(["questions", t("Questions"), <QuestionsTab key="questions" pkgId={id} clar={clar} invited={who} onChange={reload}
+    drafts={d.lev?.result.clarification_drafts ?? []} emails={emails} subject={`${d.p.code} ${d.p.title}`} reference={d.p.rfq_ref} />, "ask", clar.filter((c) => !c.answer).length]);
+  tabs.push(["files", t("Documents"), <FilesTab key="files" pkgId={id} code={d.p.code} lev={d.lev} />, "file"]);
   return <Tabs tabs={tabs} />;
 }
 

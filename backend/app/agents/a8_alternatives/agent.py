@@ -305,6 +305,7 @@ class AlternativesAgent(BaseAgent):
             "datasheet": doc.filename,
             "datasheet_source_id": ds_sid,
             "source_url": meta.get("source_url"),
+            "origin": meta.get("origin", "library"),          # "web": fetched catalogue datasheet (TRACK03 Step 8)
             "requirements_met": met,
             "requirements_total": len(rows),
             "all_mandatory_met": mand_ok,

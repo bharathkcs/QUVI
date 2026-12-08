@@ -37,3 +37,6 @@ joint:
   default_install_days: 0
 # A7-01: amber when the latest safe PO date is this close
 po_warning_days: 14
+
+# TRACK03 Step 10: a shipped item arrives at the carrier / supplier ETA plus 0..N days
+carrier_eta_slip_days: 3

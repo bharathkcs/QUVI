@@ -53,6 +53,7 @@ from app.models.ai import AskMessage, AskSession, Correction, LlmCall, MlModel
 from app.models.base import EMBEDDING_DIM, Base, Embedding, new_id, now
 from app.models.documents import ChunkRow, Document, EvidenceRow, Extraction
 from app.models.identity import Integration, SecretRow, User
+from app.models.jobs import Job
 from app.models.messaging import OutboxEvent, OutboxMessage
 from app.models.projects import GeoPoint, Item, ItemAlias, Package, Project, ProjectMember, RouteRow, ScheduleLink
 from app.models.vendors import (
@@ -75,6 +76,8 @@ __all__ = [
     "Base", "EMBEDDING_DIM", "Embedding", "new_id", "now",
     # identity
     "Integration", "SecretRow", "User",
+    # background jobs
+    "Job",
     # projects
     "GeoPoint", "Item", "ItemAlias", "Package", "Project", "ProjectMember", "RouteRow", "ScheduleLink",
     # documents

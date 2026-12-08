@@ -106,7 +106,8 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
 }
 
 function RowDetail({ p, s }: { p: PackageRow; s?: PackageSummary }) {
-  const { t } = useApp();
+  const { t, feature } = useApp();
+  const invite = feature("bid_links") && !!s && !s.invited && !s.bidsIn && !p.awarded_vendor && isOpenStage(p.status);
   const steps = stageSteps(p.status, s?.bidsIn ?? 0, !!s?.vendors.some((v) => v.label !== "NOT_CHECKED"), !!s?.lev);
   const done = steps.filter(([, ok]) => ok).length;
   const cur = steps.findIndex(([, ok]) => !ok);
@@ -120,8 +121,8 @@ function RowDetail({ p, s }: { p: PackageRow; s?: PackageSummary }) {
       <section className="pk2-sec"><h3>{t("What to do next")}</h3>
         <ul className="pk2-next">{nextSteps(p, s, t).map(([tone, text]) => <li key={text} className={tone}><Icon name={NEXT_ICON[tone] || "info"} size={15} /><span>{text}</span></li>)}</ul></section>
       <footer className="pk2-actions">
-        {s?.lev && <Link className="btn ghost sm" href={`/package/?id=${p.id}#compare`}><Icon name="scale" size={13} />{t("Compare bids")}</Link>}
-        <Link className="btn sm" href={`/package/?id=${p.id}`}>{t("Open package")}<Icon name="arrowRight" size={13} /></Link></footer>
+        {invite && <Link className="btn sm" href={`/package/?id=${p.id}#invite`}><Icon name="send" size={13} />{t("Invite suppliers")}</Link>}
+        <Link className={`btn sm ${invite ? "ghost" : ""}`} href={`/package/?id=${p.id}`}>{t("Open package")}<Icon name="arrowRight" size={13} /></Link></footer>
     </div>);
 }
 
@@ -174,9 +175,6 @@ function usePackageColumns(sums: Record<string, PackageSummary>): Column<Package
       tip: t("Can this package be awarded now? Ready: yes. Ready, with conditions: yes, after you confirm a few points. Not ready: a question must be answered first. Shown once bids are compared."),
       cell: (p) => { const r = sums[p.id]?.readiness; if (p.awarded_vendor) return <Badge tone="ok">{t("Awarded")}</Badge>;
         if (!r) return <span className="na">{t("Not compared yet")}</span>; const x = READINESS[r]; return <Badge tone={toneOf(x.tone)}>{t(x.label)}</Badge>; } },
-    { key: "next", header: "", align: "right",
-      cell: (p) => <Link className={`btn sm ${p.status === "awaiting_award" ? "" : "ghost"}`} href={`/package/?id=${p.id}`}>{t(p.status === "awaiting_award" ? "Review" : "Open")}
-        <Icon name="arrowRight" size={13} /></Link> },
   ];
 }
 

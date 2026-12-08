@@ -10,8 +10,9 @@ from datetime import date
 from typing import Any
 
 import numpy as np
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, Request, Response, UploadFile
+from starlette.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -223,15 +224,26 @@ _PROPOSALS: dict[str, dict[str, Any]] = {}
 
 
 def _spec_proposal(doc: Document, name: str) -> dict[str, Any] | None:
-    """A package proposal from a specification's 'Section N - title' and 'Package:' lines (None without a section title)."""
+    """A package proposal from a specification's 'Section N - title' and 'Package:' lines; a spec without them (a city bid
+    packet, a utility RFP) is proposed from the equipment named near its top (`spec_guess`), with a code prefix that
+    `ingest_files` numbers. None when neither is found."""
+    from app.agents.a1_intake.spec_guess import guess_package
     parsed = services.load_parsed(doc)
-    title = next((l for l in parsed.clean_lines()[:3] if re.match(r"^section\s+\d", l.text, re.I)), None)
-    pk = next((re.search(r"Package:\s*([A-Z0-9-]+)", l.text) for l in parsed.clean_lines()[:5] if "Package:" in l.text), None)
+    lines = parsed.clean_lines()
+    title = next((l for l in lines[:3] if re.match(r"^section\s+\d", l.text, re.I)), None)
+    pk = next((re.search(r"Package:\s*([A-Z0-9-]+)", l.text) for l in lines[:5] if "Package:" in l.text), None)
     if title is None:
-        return None
+        g = guess_package([l.text for l in lines])
+        if g is None:
+            return None
+        ln = lines[g["line_index"]]
+        return {"prefix": g["prefix"], "category": g["category"], "title": g["title"], "document_id": doc.id,
+                "source": {"document_id": doc.id, "filename": name, "page": ln.page, "line": ln.n}}
+    known = guess_package([title.text])
     return {
         "code": pk.group(1) if pk else re.sub(r"\D", "", title.text)[:6],
         "title": title.text.split(" - ", 1)[-1],
+        "category": known["category"] if known else None,
         "document_id": doc.id,
         "source": {"document_id": doc.id, "filename": name, "page": title.page, "line": title.n},
     }
@@ -291,21 +303,15 @@ def _propose_items(prop: dict[str, Any], sched_rows: list[Any], log_rows: list[A
                 )
 
 
-@router.post("/projects/{project_id}/files", response_model=None)
-async def upload_files(project_id: str, files: list[UploadFile] = File(...), user: User = Depends(current_user),
-                       db: Session = Depends(get_session)) -> dict[str, Any]:
-    p = own_project(db, user, project_id)
+def _ingest_batch(db: Session, p: Any, blobs: list[tuple[str, bytes]]) -> tuple[list[dict[str, Any]], list[Any], list[Any], list[Any]]:
+    """Parse and index every uploaded file (CPU-heavy: text, OCR, chunks). Runs in a worker thread, not on the event loop."""
     out: list[dict[str, Any]] = []
     sched_rows: list[Any] = []
     log_rows: list[Any] = []
     specs: list[Any] = []
-    for f in files:
-        data = await f.read()
-        name = f.filename or "upload"
-        low = name.lower()
-        if low.endswith(".csv"):
-            text = data.decode("utf-8-sig", "replace")
-            rows = list(csv.DictReader(io.StringIO(text)))
+    for name, data in blobs:
+        if name.lower().endswith(".csv"):
+            rows = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig", "replace"))))
             kind = "schedule" if rows and "required_on_site" in rows[0] else "procurement_log" if rows and "item_code" in rows[0] else "other"
             doc = services.ingest_document(db, p, kind, name, data)
             (sched_rows if kind == "schedule" else log_rows if kind == "procurement_log" else []).extend(
@@ -317,13 +323,37 @@ async def upload_files(project_id: str, files: list[UploadFile] = File(...), use
             if spec is not None:
                 specs.append(spec)
         out.append(_upload_out(doc, name))
-    db.commit()
+    return out, sched_rows, log_rows, specs
+
+
+def ingest_files(db: Session, p: Any, blobs: list[tuple[str, bytes]]) -> dict[str, Any]:
+    """Parse every file, add spec / schedule / log proposals for the project and return them (caller commits)."""
+    from app.agents.a1_intake.spec_guess import next_code
+    out, sched_rows, log_rows, specs = _ingest_batch(db, p, blobs)
     prop = _PROPOSALS.setdefault(p.id, {"packages": [], "items": [], "questions": []})
-    prop["packages"] += [
-        {"code": s["code"], "title": s["title"], "spec_document_id": s["document_id"], "source": s["source"], "tick": True} for s in specs
-    ]
+    taken = set(db.scalars(select(Package.code).where(Package.project_id == p.id))) | {k["code"] for k in prop["packages"]}
+    for s in specs:
+        code = s.get("code") or next_code(s["prefix"], taken)
+        taken.add(code)
+        prop["packages"].append({"code": code, "title": s["title"], "category": s.get("category"),
+                                 "spec_document_id": s["document_id"], "source": s["source"], "tick": True})
     _propose_items(prop, sched_rows, log_rows)
     return {"uploaded": out, "proposals": prop}
+
+
+@router.post("/projects/{project_id}/files", response_model=None)
+async def upload_files(project_id: str, files: list[UploadFile] = File(...), background: bool = Query(False),
+                       idempotency_key: str | None = Header(None), user: User = Depends(current_user),
+                       db: Session = Depends(get_session)) -> dict[str, Any] | JSONResponse:
+    """Upload specs, schedules and procurement logs. `?background=true`: 202 {job_id}; parsing runs as a job (Step 1)."""
+    p = own_project(db, user, project_id)
+    blobs = [(f.filename or "upload", await f.read()) for f in files]
+    if background:
+        from app.api import job_handlers
+        return job_handlers.accepted(await run_in_threadpool(job_handlers.queue_project_files, db, p, user, blobs, idempotency_key))
+    result = await run_in_threadpool(ingest_files, db, p, blobs)
+    db.commit()
+    return result
 
 
 @router.get("/projects/{project_id}/proposals", response_model=None)
@@ -337,26 +367,54 @@ class ConfirmIn(BaseModel):
     item_codes: list[str] | None = None
 
 
+def _update_item(it: Item, row: dict[str, Any], lg: dict[str, Any]) -> None:
+    """Newer dates and log values from a re-uploaded schedule / procurement log; blank cells keep what is there."""
+    if row.get("required_on_site"):
+        it.required_on_site = date.fromisoformat(row["required_on_site"])
+    if row.get("total_float_days"):
+        it.total_float_days = int(row["total_float_days"])
+    if lg.get("quoted_lead_time_weeks"):
+        it.quoted_lead_time_weeks = float(lg["quoted_lead_time_weeks"])
+    for field in ("vendor_name", "origin_country", "origin_city", "ship_mode"):
+        value = lg.get("vendor" if field == "vendor_name" else field)
+        if value:
+            setattr(it, field, value)
+    if lg.get("route"):
+        it.route = services.canonical_route(lg["route"])
+        it.lane_code = services.lane_for(it.route)
+
+
+def _confirm_packages(db: Session, p: Any, proposed: list[dict[str, Any]], chosen: list[str] | None) -> list[str]:
+    """Create the chosen proposed packages (with their category when the spec named the equipment); skip existing codes."""
+    made = []
+    for k in proposed:
+        if chosen is not None and k["code"] not in chosen:
+            continue
+        if db.scalar(select(Package).where(Package.project_id == p.id, Package.code == k["code"])):
+            continue
+        pkg = Package(project_id=p.id, code=k["code"], rfq_ref=f"RFQ-{k['code']}", title=k["title"],
+                      **({"category": k["category"]} if k.get("category") else {}))
+        db.add(pkg)
+        db.flush()
+        get_or_404(db, Document, k["spec_document_id"], "Document").package_id = pkg.id
+        made.append(k["code"])
+    return made
+
+
 @router.post("/projects/{project_id}/proposals/confirm", response_model=None)
 def confirm(project_id: str, body: ConfirmIn, user: User = Depends(current_user), db: Session = Depends(get_session)) -> dict[str, list[Any]]:
     p = own_project(db, user, project_id)
     prop = _PROPOSALS.pop(p.id, {"packages": [], "items": []})
-    made: dict[str, list[Any]] = {"packages": [], "items": []}
-    for k in prop["packages"]:
-        if body.package_codes is not None and k["code"] not in body.package_codes:
-            continue
-        if db.scalar(select(Package).where(Package.project_id == p.id, Package.code == k["code"])):
-            continue
-        pkg = Package(project_id=p.id, code=k["code"], rfq_ref=f"RFQ-{k['code']}", title=k["title"])
-        db.add(pkg)
-        db.flush()
-        doc = get_or_404(db, Document, k["spec_document_id"], "Document")
-        doc.package_id = pkg.id
-        made["packages"].append(k["code"])
+    made: dict[str, list[Any]] = {"packages": _confirm_packages(db, p, prop["packages"], body.package_codes), "items": []}
     for i in prop["items"]:
         if body.item_codes is not None and i["code"] not in body.item_codes:
             continue
         lg = i.get("log") or {}
+        existing = db.scalar(select(Item).where(Item.project_id == p.id, Item.code == i["code"]))
+        if existing is not None:              # Step 3: a schedule / log uploaded again updates the item, never duplicates it
+            _update_item(existing, i, lg)
+            made["items"].append(i["code"])
+            continue
         route = services.canonical_route(lg["route"]) if lg.get("route") else []
         item_pkg = db.scalar(select(Package).where(Package.project_id == p.id, Package.code == (lg.get("package") or i["code"])))
         cat, rating = services.CATEGORY.get(i["code"], (None, None))
@@ -475,6 +533,7 @@ def item_out(i: Item, risk: dict[str, Any] | None = None) -> dict[str, Any]:
         "lane_code": i.lane_code,
         "origin_city": i.origin_city,
         "install_days": i.install_days,
+        "shipped_eta": i.shipped_eta, "eta_source": i.eta_source, "tracking": i.tracking,   # TRACK03 Step 10
         "risk": risk,
     }
 
@@ -553,7 +612,8 @@ async def upload_document(
         pkg = db.scalar(select(Package).where(Package.project_id == p.id, Package.code == package_code))
         if pkg is None:
             raise HTTPException(404, f"Package {package_code} not found.")
-    doc = services.ingest_document(db, p, kind, file.filename or "upload.pdf", await file.read(), package=pkg, vendor_name=vendor_name)
+    data = await file.read()
+    doc = await run_in_threadpool(services.ingest_document, db, p, kind, file.filename or "upload.pdf", data, package=pkg, vendor_name=vendor_name)
     db.commit()
     return doc_out(doc)
 

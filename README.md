@@ -1,29 +1,105 @@
-# QUVI
+# QUVI: procurement desk for long-lead electrical equipment
 
 **What it does, in three lines.** It answers the procurement question a project manager actually asks: *can this package be awarded today, to whom, and what is the proof?*
-Eight agents collect and screen bids, check vendors, level bids line by line (gap pricing, tax, currency, quantity), check submittals clause by clause, forecast lead times and delivery risk on the project network, and watch shipping routes.
-Every number on screen links to the line of the PDF it came from, or is marked `computed` with its inputs; the award is always a person's decision.
 
-**Run it in one command:** `make demo` (or `docker compose up`), then open http://localhost:8000 and click **Try the demo project**. No AI key is needed: `LLM_MODE=off` is the default, and a recorded run (`LLM_MODE=replay`, `data/replays/demo/`) shows the "with AI" view without calling any provider.
+| | |
+|---|---|
+| **Live app** | **https://quvi.disruptiqai.com/**  (no install needed: open it, create an account, click **Try the sample project**) |
+| **Source code** | https://github.com/bharathkcs/QUVI |
+| **Run it yourself** | one command, `python run.py` (see below) |
+| **Pitch deck** | [docs/demo/QUVI_Hackathon_Deck.pptx](docs/demo/QUVI_Hackathon_Deck.pptx) |
 
 **Proof:** the `/proof` page (and `docs/eval/REPORT.md`) shows sealed blind-set scores next to the first-run scores, the corrupted-claims and compromised-model results, and where the baseline still wins. The **Tour** button in the top bar walks a first-time user through six steps.
 
-**Status:** built and tested. The AI layer is switched on with `LLM_MODE=cloud` and a provider key (see `.env.example`); with `LLM_MODE=off` every agent still works on checked rules.
-
 **Login (owner's choice, deliberately light).** Email plus a password or 4-digit PIN of 4+ characters; a new email registers on first use (`AUTH_MIN_PASSWORD_LENGTH` raises the minimum, see ADR 0008). Known risk: anyone can pre-register an email they do not own; there is no email verification. Wrong tries lock the account for 15 minutes after 5 attempts, passwords are scrypt-hashed, sessions are signed HttpOnly cookies with CSRF protection, and roles are owner / approver / viewer.
 
-## Quick start (one command)
+---
 
-Needs **Python 3.12+** and **Node.js 20+**. From the project folder run:
+## Run QUVI on your own computer (about 10 minutes the first time)
+
+### 1. Install two things (once)
+
+| Needs | Version | Get it |
+|---|---|---|
+| Python | 3.12 or newer | https://www.python.org/downloads/ (Windows: tick **"Add python.exe to PATH"** in the installer) |
+| Node.js | 20 or newer (LTS) | https://nodejs.org |
+
+Check them in a terminal: `python --version` and `node --version`.
+(On macOS / Linux the command may be `python3` instead of `python`.)
+
+### 2. Open a terminal in the project folder
+
+Unzip QUVI, then open a terminal **inside the unzipped `QUVI` folder**, the one that contains `run.py`,
+`requirements.txt` and this `README.md`:
+
+```
+cd path/to/QUVI
+```
+
+(Windows: open the folder in File Explorer, click the address bar, type `cmd` and press Enter.)
+Or get the code from GitHub: `git clone https://github.com/bharathkcs/QUVI.git` then `cd QUVI`.
+
+### 3. Run one command
 
 ```
 python run.py
 ```
 
-It creates `backend/.venv`, installs `requirements.txt`, installs and builds the web app, creates a local `.env`
-(SQLite database, local files, AI off: no keys or Docker needed) if you have none, prepares the database, starts the app and opens
-**http://127.0.0.1:8000** in your browser. Run it again any time; finished steps are skipped.
-Press Ctrl+C to stop. Use another port with `PORT=8080 python run.py`.
+That is all. It downloads and installs everything on its own:
+
+1. creates a private Python environment in `backend/.venv`;
+2. installs every Python package in `requirements.txt` (exact versions, tested);
+3. installs the web packages (`npm ci`) and builds the web app;
+4. creates a local `.env` settings file (SQLite database, local files, AI off: **no keys, no Docker, no database server**);
+5. prepares the database, starts QUVI and opens **http://127.0.0.1:8000** in your browser.
+
+The first run downloads a few hundred MB and takes 5-10 minutes. Later runs skip the finished steps and start in
+seconds. Stop with **Ctrl+C**; start again with the same `python run.py`. Port 8000 busy? `PORT=8080 python run.py`
+(Windows PowerShell: `$env:PORT=8080; python run.py`).
+
+Manual alternative (same result):
+
+```
+python -m venv backend/.venv
+backend/.venv/Scripts/python -m pip install -r requirements.txt        # macOS / Linux: backend/.venv/bin/python
+cd web && npm ci && npm run build && cd ..
+cd backend && .venv/Scripts/python -m alembic upgrade head
+.venv/Scripts/python -m uvicorn app.main:app --port 8000                # run from the backend/ folder
+```
+
+### 4. Use it
+
+1. Open **http://127.0.0.1:8000** and click **Create account** (any email and a 4-digit PIN; nothing is emailed).
+2. Click **Try the sample project**: a full MV switchgear package with three bids, a submittal and a schedule loads in
+   seconds, already run through all nine agents.
+3. Or create your own project and upload files from `sample_data/` (next section).
+4. **Admin console** (optional): add your email to the `.env` file in the project folder,
+   `ADMIN_EMAILS=you@example.com`, restart with `python run.py`, sign in, and open **http://127.0.0.1:8000/console**.
+5. **AI answers** (optional): QUVI works fully without AI. To switch it on, put `LLM_MODE=cloud` and your key
+   (`OPENAI_API_KEY=...` or `ANTHROPIC_API_KEY=...`) in `.env` and restart. Every option is explained in `.env.example`.
+
+Docker instead of Python/Node: `docker compose up`, then open http://localhost:8000.
+
+---
+
+## Sample data: what to upload
+
+| Folder | What it is | Use it for |
+|---|---|---|
+| `sample_docs/` | **The built-in sample project** (the one **Try the sample project** loads): MV switchgear spec `spec_26_13_00_MV_switchgear.pdf`, three bids `bid_vendor_A/B/C.pdf` (A hides an instruction aimed at the AI), submittal `submittal_vendor_C.pdf`, `schedule.csv`, `procurement_log.csv`, datasheets and XLSX bids. Synthetic. | The main demo. Upload them yourself to watch each agent work. |
+| `sample_data/india-sample-bids/` | Two Indian packages for "Tower B, Chennai" in INR: a 500 kVA diesel generator (DG-01) and a 1000 kVA transformer (TX-01), each with a spec, three bids, a submittal and an optional revised bid. Synthetic companies. Step-by-step guide in its `README.txt`. | A fresh project end to end: hidden extras, ex-works prices, aluminium vs copper, failed losses. |
+| `sample_data/real-public-bids/` | 16 **real public-record documents** found online (US city and state bid files): generator and transformer quotes, bid tabulations, specs and RFPs. | Showing QUVI on real-world PDFs it was never trained on. Upload in bulk. |
+| `datasets/` | Synthetic training and evaluation data for the ML models and agents (vendor risk, lead time, price anomaly, clause and news classifiers, trap tests) plus `lead_times_public.csv` (15 lead times read from public bids). Described in `docs/DATASET_CARD.md`. | Retraining models, reading the evaluation. |
+| `eval/` | Sealed blind test sets used for the scores on the `/proof` page. | Evaluation only: do not edit. |
+| `data/replays/demo/` | A recorded AI run, so the "with AI" view can be shown without a key (`LLM_MODE=replay`). | Demo without an AI key. |
+
+---
+
+## Run the tests (optional)
+
+From the `backend/` folder: `.venv/Scripts/python -m pip install pytest respx aiosmtpd "moto[server]" mmdb_writer netaddr hypothesis` (once), then
+`.venv/Scripts/python -m pytest -q` (2749 passed on 8 Dec 2026). Browser tests, from `web/`: `npx playwright install chromium`
+once, then `npm run build` and `npx playwright test`.
 
 ## Architecture
 
@@ -64,7 +140,7 @@ flowchart LR
 
 | Check | Result |
 |---|---|
-| Backend tests (SQLite) | 2218 passed, 0 failed, 11 skipped; coverage 90% (agents/rules/trust 95%) |
+| Backend tests (SQLite) | 2749 passed, 0 failed, 8 skipped (8 Dec 2026) |
 | Static checks | ruff 0, `mypy --strict` 0, ESLint 0, tsc 0 |
 | Browser | 32 Playwright journeys green; axe 0 serious/critical; Lighthouse a11y 100, desktop perf 95-100, mobile perf 72-85 |
 | Blind set v1, first run -> now | A3 wrong winners 11 -> 0; A4 false APPROVED 4 -> 0; Ask grounded 0.455 -> 0.955 |
@@ -104,7 +180,115 @@ config/  datasets/ (+ holdout/)  models/  data/  docs/  reports/  loadtest/  dep
 - **Translations.** The Tamil and Hindi UI strings are my own and need review by a native speaker. Admins can override any string from the console.
 - **Docker.** The image builds, passes the 20-check smoke test, runs non-root, and the suite passes on PostgreSQL with 6 known failures. The offline `backend/Dockerfile` variant was not built.
 - **Scanned submittals.** No OCR engine is installed here; 6 scanned submittals per blind set are unscored.
+- **Real public quotes** ([docs/eval/REAL_PUBLIC.md](docs/eval/REAL_PUBLIC.md)): Bid leveling rules read 104 of 104 hand-checked values right on 8 real US generator / transformer quotes (57/104 before the fixes). The same 8 quotes were used to write the fixes, so this is a development-set score, not a held-out one: expect misses on new documents. The Submittal check reads the real numbered fill-in spec (123 requirements). On the 300 kW spec vs 40 kW quote it finds the rating short, held for an engineer's review. The LLM column is not run.
 - **Known misses on the unseen hold-out** (`docs/eval/HOLDOUT_V2.md`): A4 approved 2 submittals with a "standard or witness" clause; A3 tie packages reach READY_WITH_CONDITIONS 6/10; A5 P10-P90 coverage 0.70. The tuned blind numbers are not a clean blind result; the hold-out is.
+
+## MCP tools and agent API
+
+### Use any specialist on its own (no project, no setup)
+
+Pass documents by value as `{name, base64}`. The tools never touch a project and store nothing. Each one has an MCP tool
+and a REST twin (signed-in user, `POST /api/v1/agents/...`, 20 calls/min). Input and output JSON Schemas are in
+[docs/schemas/](docs/schemas/) and at `GET /api/v1/schemas`. They share these types: `Document`, `Source`, `Envelope`,
+`Bid`, `ScopeLine` and `Vendor`, so one tool's output can feed the next. Every envelope carries `model`, `cost_usd` and
+`latency_ms`. A `{name, url}` document is fetched only when `AGENT_URL_FETCH=on` (off by default; https and public hosts
+only).
+
+| MCP tool | REST twin | Model (LLM off) | Cost | Time per call* |
+|---|---|---|---|---|
+| `level_bids_from_documents(documents, spec?, currency, category)` | `/agents/level-bids` | rules | $0 | 43 ms (2 bids + spec) |
+| `check_submittal_from_documents(spec, datasheet, category)` | `/agents/check-submittal` | rules | $0 | 705 ms |
+| `predict_lead_time_for(category, rating, region, quantity, vendor_quote_weeks)` | `/agents/predict-lead-time` | lead_time@3.0.0 (local model) | $0 | 20 ms |
+| `assess_vendor_by_name(name, country, registry_ids)` | `/agents/assess-vendor` | vendor_risk_rank@1.0.0 (local), offline registry | $0 | 10 ms |
+| `extract_bid(document)` | `/agents/extract-bid` | rules | $0 | 23 ms |
+
+\*Median of 3 warm calls on the synthetic sample documents, on one laptop, measured 2026-12-07 with `LLM_MODE=off`.
+Parsing time grows with the document. The two real transformer quotes (files 06 and 07) took 15 s in one call, because
+two pages of file 07 are scans read by OCR. Cost and time with a cloud model are not measured yet: the owner has not
+approved a provider key.
+
+Those two real quotes, levelled with one call, return a schema-valid envelope with "no comparison possible" and the
+reasons: neither quote prices testing, factory tests or oil fill, and there is no peer price to fill the gap. QUVI asks
+for clarification instead of guessing.
+
+### Project tools
+
+
+```
+python -m app.mcp_server           # stdio, for local clients
+python -m app.mcp_server --http    # streamable HTTP on :8765/mcp, bearer MCP_AUTH_TOKEN
+```
+
+Every call acts as `MCP_USER_EMAIL`. With `AUTH_REQUIRED=true` a tool only reaches projects that user belongs to, and a
+viewer cannot use the one write tool. Every tool returns the standard agent envelope (status, summary, result,
+confidence, sources). A tool for an agent the administrator switched off returns status `disabled`.
+
+| Tool | What it does | Changes data |
+|---|---|---|
+| `list_packages` | Packages with status and deadlines | no |
+| `list_bids` | Bids received and vendors not yet submitted (sealed bids show only who and when) | no |
+| `create_bid_invites` | Drafts invites. With `confirm=false` (default) nothing is created and nothing is sent. With `confirm=true` the invites are created but never emailed; sending is done from the package page | only with `confirm=true` |
+| `assess_vendor` | A2 trust checks for a bidder, with each check's source and any NOT_CHECKED reason | runs checks |
+| `level_bids` | A3 leveled comparison and recommendation (the award stays a human decision) | runs agent |
+| `check_submittal` | A4 requirement-by-requirement verdicts from the rules engine | runs agent |
+| `predict_lead_time` | A5 P10/P50/P90 weeks with the method used | runs agent |
+| `get_watch_events` / `get_route_alerts` | A6 events with source URLs and times | no |
+| `assess_delivery_risk` | A7 chance of missing the need-by date; optional `what_if` overrides run as pure computation | no |
+| `find_alternatives` | A8: only products from the datasheet library, with days saved when the project network is known | runs agent |
+| `latest_safe_po_date` | A7: the last date a PO can be placed and still arrive on time (P80) | no |
+| `get_item_passport` | Ordered passport events for an item | no |
+| `explain_decision` | Who decided, on which inputs (hash), versions, and whether the facts changed since (STALE). Approving or awarding is never possible over MCP | no |
+| `ask_why` | Verified answer with citations, or an abstention | no |
+
+#### Document tools
+
+Documents are uploaded in the app (or `POST /api/v1/projects/{id}/files`); MCP tools refer to them by id:
+
+- `check_submittal(project_id, spec_document_id, submittal_document_id, item_code)` compares a stored submittal with its spec.
+- Scanned pages read at low confidence are reported on the document (`meta.ocr_low_confidence_pages`) and in the upload response.
+- Attachments of a type that is not read automatically (for example a DOCX or an image) are kept and returned as `warnings`; nothing is ignored silently.
+
+### Honest by design
+
+- No tool awards, approves, sends an email or places an order.
+- `create_bid_invites` says plainly whether anything was created (`created`) and that nothing was sent (`sent: false`).
+
+### Private deployment (local AI)
+
+`make local-ai` starts the stack with Ollama (`LLM_MODE=local`, models set by `LOCAL_MODEL_*`) and pulls the models
+once. After that it needs no network. `make eval-real EVAL_FLAGS=--llm` scores the real quotes with the model.
+
+| Reading | Accuracy on the 8 real quotes | Seconds per bid | Hardware |
+|---|---|---|---|
+| Rules only (`LLM_MODE=off`) | 104/104 values (development set, [report](docs/eval/REAL_PUBLIC.md)) | median 0.7, max 49.7 (108-page file with OCR) | Intel Core i5-1240P, 16 GB RAM, no GPU |
+| Local model (Ollama) | not measured | not measured | not run: the model download is several GB and needs the owner's go-ahead |
+| Cloud model | not measured | not measured | not run: no provider key approved |
+
+### Connect a mailbox (bids and shipping notices by email)
+
+Settings → *Connect a mailbox*. QUVI only reads: it never sends, moves or deletes.
+
+- **IMAP (any provider):** host, user and an app password. For Gmail, turn on IMAP, create an app password and use host
+  `imap.gmail.com`. The settings card shows *Last checked hh:mm, N emails read*, or the error with a *Reconnect* button.
+- **Gmail with OAuth (read-only scope `gmail.readonly`):**
+  1. In Google Cloud, create an OAuth client of type "Web application".
+  2. Add `<APP_BASE_URL>/api/v1/integrations/gmail/callback` as its redirect URI.
+  3. Set `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` and `GMAIL_REDIRECT_URI` (the `GOOGLE_*` names also work), plus
+     `TOKEN_ENCRYPTION_KEY`. Tokens are encrypted at rest.
+  4. Open `/api/v1/integrations/gmail/connect` while signed in.
+  5. Not tested against a live Google account in this build (needs the owner).
+
+Emails are filed by themselves:
+
+- A bid naming `RFQ-<package>` in the subject is filed to that package.
+- A reply from an invited supplier answers their open questions and re-runs leveling.
+- A shipping notice that names an item moves that item's expected arrival.
+- Anything else waits in the *Intake inbox*.
+
+### Demo material
+
+- 5-minute demo script with the real public files: [docs/demo/DEMO_SCRIPT.md](docs/demo/DEMO_SCRIPT.md)
+- Pitch deck: [docs/demo/QUVI_Hackathon_Deck.pptx](docs/demo/QUVI_Hackathon_Deck.pptx)
 
 ## Security and deployment
 

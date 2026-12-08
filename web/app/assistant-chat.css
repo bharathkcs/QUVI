@@ -44,6 +44,10 @@
   .as2 .ans-card.flat .claims li { margin: 4px 0; }
   .as2 .as-lede { margin: 0 0 6px; font-size: 15px; font-weight: 650; color: var(--ink); }
   .as2 .as-note, .as2 .as-err { margin: 10px 0 0; font-size: 12.5px; color: var(--ink-2); }
+  /* the AI did not write this answer: a quiet amber note above the summary from the saved results */
+  .as2 .as-notice { display: flex; align-items: center; gap: 6px; width: fit-content; margin: 0 0 10px; padding: 4px 10px; border-radius: 8px;
+    background: var(--c-amber-bg); color: var(--ink); font-size: 12.5px; line-height: 1.4; }
+  .as2 .as-notice > svg { flex: none; color: var(--c-amber, #b45309); }
 
   /* tables: compact, inside a rounded wrapper that scrolls sideways when wide; short cells never wrap */
   .as2 .md-table { max-width: 100%; margin: 4px 0 14px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }

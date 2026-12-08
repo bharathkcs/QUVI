@@ -171,6 +171,14 @@ class AskAnswer(BaseModel):
     table_headers: list[str] = Field(default_factory=list)  # header cells of the "table" claims (ask.answer v1.1)
 
 
+class AskMarkdown(BaseModel):
+    """ask.answer v2: a chat answer in markdown with inline [S#] citations (checked line by line before it is shown)."""
+    answer_markdown: str
+    abstain: bool = False
+    abstain_reason: str | None = None
+    follow_ups: list[str] = Field(default_factory=list)
+
+
 class JudgeVerdict(BaseModel):
     verdict: Literal["yes", "no", "partial"]
     reason: str | None = None
@@ -207,4 +215,4 @@ class DatasheetParameters(BaseModel):
 
 SCHEMAS: dict[str, type[BaseModel]] = {c.__name__: c for c in (
     ScopeLines, BidExtraction, ClauseClassification, Narrative, EmailDraft, Requirements, FoundValue, VendorIdentity,
-    EmailClassification, EventClassification, QueryRewrite, AskAnswer, JudgeVerdict, Summary, PageText, DatasheetParameters)}
+    EmailClassification, EventClassification, QueryRewrite, AskAnswer, AskMarkdown, JudgeVerdict, Summary, PageText, DatasheetParameters)}

@@ -1,4 +1,4 @@
-"""Trust records (IMPROVEMENT_PLAN section 10, additive): stored evidence (X-01), decision records with stale
+"""Trust records (design section 10, additive): stored evidence (X-01), decision records with stale
 status (X-03) and the hash-chained audit log check (X-06)."""
 from __future__ import annotations
 

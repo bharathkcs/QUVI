@@ -1,4 +1,4 @@
-"""HANDOFF 2.B: "Try the sample project" copies a prebuilt template; "Run live" is a background job; one bootstrap call."""
+"""Speed: "Try the sample project" copies a prebuilt template; "Run live" is a background job; one bootstrap call."""
 from __future__ import annotations
 
 import time

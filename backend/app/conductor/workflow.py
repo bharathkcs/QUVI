@@ -14,6 +14,8 @@ is still written to the outbox (status done, `handled_by: graph ...`) as the aud
 (LangGraph unavailable, or a handler called directly) the transactional outbox drives the same chain."""
 from __future__ import annotations
 
+import dataclasses
+
 import contextvars
 import copy
 import hashlib
@@ -259,6 +261,16 @@ def open_bids(db: Session, pkg: Package) -> list[Bid]:
     return list(latest.values())
 
 
+# Step 1 (background jobs): a job sets this so the long steps below can say what they are doing ("Comparing bids").
+PROGRESS: contextvars.ContextVar[Any] = contextvars.ContextVar("pdesk_job_progress", default=None)
+
+
+def report(step: str, frac: float) -> None:
+    cb = PROGRESS.get()
+    if cb is not None:
+        cb(step, frac)
+
+
 def on_bid_deadline_passed(db: Session, project: Project, pkg: Package, actor: str = "beat") -> None:
     """BID_DEADLINE_PASSED: unseal; A2 for all bidders, then A3; pause for the award decision (package graph)."""
     if not IN_GRAPH.get():
@@ -288,6 +300,7 @@ def run_a2_for_package(db: Session, project: Project, pkg: Package, bids: list[B
     labels: dict[str, str] = {}
     if not allowed(db, "A2", trigger != "user", project):
         return labels                                   # A3 continues; vendors shown as "not checked"
+    report("Checking suppliers", 0.2)
     parsed = {b.vendor_name: [_parsed(d) for d in _bid_docs(db, b)] for b in bids}
     totals = {}
     for b in bids:                                      # quoted totals for the price-sanity check
@@ -350,15 +363,17 @@ def run_a3(db: Session, project: Project, pkg: Package, labels: dict[str, str] |
         return None
     if labels is None:
         labels = {v.name: v.label for v in db.scalars(select(Vendor).where(Vendor.project_id == project.id)) if v.label}
-    docs = [d for b in sorted(bids, key=lambda b: b.vendor_name) for d in _bid_docs(db, b)]
+    report("Comparing bids", 0.6)
+    docs = [(d, b) for b in sorted(bids, key=lambda b: b.vendor_name) for d in _bid_docs(db, b)]
     spec = db.scalar(select(Document).where(Document.package_id == pkg.id, Document.kind == "spec"))
     floats = [i for i in db.scalars(select(Item.total_float_days).where(Item.package_id == pkg.id)) if i is not None]
     float_weeks = min(floats) / 7 if floats else None                      # BR-21 tie policy: does delivery matter?
-    env = BidLevelingAgent().run([_parsed(d) for d in docs], spec=_parsed(spec) if spec else None, package_code=pkg.code,
+    parsed = [dataclasses.replace(_parsed(d), vendor_hint=b.vendor_name) if b.source == "upload" else _parsed(d) for d, b in docs]
+    env = BidLevelingAgent().run(parsed, spec=_parsed(spec) if spec else None, package_code=pkg.code,
                                  trust_labels=labels, category=pkg.category, currency=project.currency,
                                  critical_path=bool(floats) and min(floats) <= 0, float_weeks=float_weeks)
     run = record(db, project, env, f"package:{pkg.code}", "bids_leveled", trigger, package=pkg,
-                 input_hash=hashlib.sha256("".join(sorted(d.sha256 for d in docs)).encode()).hexdigest())
+                 input_hash=hashlib.sha256("".join(sorted(d.sha256 for d, _ in docs)).encode()).hexdigest())
     pkg.status = "awaiting_award"
     if env.result.get("recommended") and not db.scalar(select(Decision).where(
             Decision.project_id == project.id, Decision.decision_type == "award", Decision.status == "pending",
@@ -506,7 +521,8 @@ def risk_inputs(db: Session, project: Project, item: Item, today: date | None = 
                       release_date=item.release_date, ship_mode=item.ship_mode or "road", lane_code=item.lane_code,
                       sea_base_days=lane["base_transit_days"] if lane else None, is_import=item.is_import,
                       events=active_events_for(db, item, events), today=today, po_date=item.po_date,
-                      quote_basis=r.get("quote_basis"), seasonal_transport_days=float(r.get("seasonal_transport_days") or 0.0))
+                      quote_basis=r.get("quote_basis"), seasonal_transport_days=float(r.get("seasonal_transport_days") or 0.0),
+                      shipped_eta=item.shipped_eta, eta_source=item.eta_source)
 
 
 def _network_parts(db: Session, project: Project, today: date, n: int, simulate: bool = True) -> dict[str, Any]:
@@ -709,7 +725,9 @@ def _a8_network(db: Session, project: Project, item: Item) -> dict[str, Any] | N
         return None
 
 
-def on_alternatives_needed(db: Session, project: Project, item: Item, trigger: str = "event") -> AgentRun | None:
+def on_alternatives_needed(db: Session, project: Project, item: Item, trigger: str = "event",
+                           search_web: bool = False) -> AgentRun | None:
+    """`search_web`: also fetch catalogue datasheets from the web (TRACK03 Step 8; off unless ALTERNATIVES_WEB_SEARCH=on)."""
     if not allowed(db, "A8", trigger != "user", project) or not runtime_config.get(db, "features.alternatives"):
         return None
     spec = db.scalar(select(Document).where(Document.package_id == item.package_id, Document.kind == "spec")) if item.package_id else None
@@ -720,9 +738,15 @@ def on_alternatives_needed(db: Session, project: Project, item: Item, trigger: s
     if pkg is None:
         return None
     spec_doc = _parsed(spec)
+    notes: list[str] = []
+    if search_web:
+        from app.agents.a8_alternatives.web_catalogue import web_library
+        found, notes = web_library(pkg.category, item.rating_class)
+        lib += found
     env = AlternativesAgent().run(item.code, spec_doc, lib, category=pkg.category, bench_category=item.category or "MV switchgear",
                                   rating=item.rating_class, specified=specified_product(spec_doc),
                                   network=_a8_network(db, project, item))
+    env.warnings = [*env.warnings, *notes]
     return record(db, project, env, f"item:{item.code}", "alternatives_found", trigger, item=item, package=pkg)
 
 

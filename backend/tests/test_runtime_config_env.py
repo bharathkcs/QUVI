@@ -1,4 +1,5 @@
-"""Env-locked runtime settings honour values that come only from the .env file (local, non-Docker runs)."""
+"""Env-backed runtime settings honour values that come only from the .env file (local, non-Docker runs),
+and a console value always wins over the environment (no redeploy needed)."""
 import pytest
 
 from app import config, runtime_config
@@ -18,30 +19,45 @@ def dotenv_only(monkeypatch):
     return apply
 
 
-def test_llm_mode_from_dotenv_locks_ai_mode(dotenv_only):
+@pytest.fixture(autouse=True)
+def _fresh_cache():
+    runtime_config.reset_cache()
+    yield
+    runtime_config.reset_cache()
+
+
+def test_llm_mode_from_dotenv_is_the_default(dotenv_only, monkeypatch):
     dotenv_only(llm_mode="cloud")
+    monkeypatch.setattr(runtime_config, "_stored", lambda db, key: runtime_config._MISSING)
     assert runtime_config.env_value("LLM_MODE") == "cloud"
-    assert runtime_config.is_locked("ai.mode")
+    assert not runtime_config.is_locked("ai.mode")
     assert runtime_config.get(None, "ai.mode") == "cloud"
 
 
 def test_code_default_does_not_lock(dotenv_only):
     dotenv_only()                                   # llm_mode only has its code default
     assert runtime_config.env_value("LLM_MODE") is None
-    assert not runtime_config.is_locked("ai.mode")
-    assert runtime_config.get(None, "ai.mode") == "none"
+    assert runtime_config._fallback(runtime_config.REGISTRY["ai.mode"], "ai.mode") == "none"
 
 
 def test_process_env_wins_over_dotenv(dotenv_only, monkeypatch):
     dotenv_only(llm_mode="cloud")
     monkeypatch.setenv("LLM_MODE", "off")
+    monkeypatch.setattr(runtime_config, "_stored", lambda db, key: runtime_config._MISSING)
     assert runtime_config.get(None, "ai.mode") == "off"
 
 
-def test_locked_setting_cannot_be_changed_from_console(dotenv_only):
+def test_console_value_wins_over_environment(dotenv_only, monkeypatch):
     dotenv_only(llm_mode="cloud")
-    with pytest.raises(runtime_config.ConfigError, match="locked by the environment variable LLM_MODE"):
-        runtime_config.validate("ai.mode", "off")
+    assert runtime_config.validate("ai.mode", "off") == "off"
+    monkeypatch.setattr(runtime_config, "_stored", lambda db, key: "off" if key == "ai.mode" else runtime_config._MISSING)
+    assert runtime_config.get(None, "ai.mode") == "off"
+
+
+def test_unreadable_database_falls_back_to_environment(dotenv_only, monkeypatch):
+    dotenv_only(llm_mode="cloud")
+    monkeypatch.setattr(runtime_config, "_stored", lambda db, key: runtime_config._UNREADABLE)
+    assert runtime_config.get(None, "ai.mode") == "cloud"
 
 
 def test_provider_key_from_dotenv_is_reported(dotenv_only):

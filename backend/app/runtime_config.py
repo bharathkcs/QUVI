@@ -1,8 +1,8 @@
 """Runtime configuration registry (spec 22.4).
 
 Every setting is declared once here with type, default, range/options, category,
-description and whether it is locked to the environment. Precedence: locked env
-> console value (config_entries) > code default. Every change writes an audit
+description and, for some, the environment variable that supplies its default. Precedence: console value
+(config_entries) > environment variable > code default, so a console change always wins and needs no redeploy. Every change writes an audit
 row with before/after and can be reverted (AC-AD-05). Values outside the range
 are rejected (AC-AD-06)."""
 from __future__ import annotations
@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 log = logging.getLogger("runtime_config")
 
 AGENTS = {"A1": "Bid Inbox", "A2": "Vendor Trust", "A3": "Bid Leveling", "A4": "Submittal Check", "A5": "Lead Time",
-          "A6": "Global Watch", "A7": "Delivery Risk", "A8": "Alternatives"}
+          "A6": "Global Watch", "A7": "Delivery Risk", "A8": "Alternatives", "A9": "Vendor Discovery"}
 
 
 @dataclass
@@ -38,7 +38,7 @@ class Setting:
     min: float | None = None
     max: float | None = None
     options: list[Any] | None = None
-    locked_env: str | None = None  # env var that locks this setting when set
+    locked_env: str | None = None  # env var used as the default when the console has no value (never a lock)
     public: bool = False           # included in GET /runtime-config
     secret: bool = False
 
@@ -58,7 +58,11 @@ _r("agents.A1.poll_seconds", "int", 120, "Agents", "Bid Inbox mailbox poll inter
 _r("agents.A2.recheck_days", "int", 30, "Agents", "Vendor Trust re-check age before award (days)", 1, 365)
 _r("agents.A3.anomaly_z", "float", 3.5, "Agents", "Price anomaly robust-z threshold", 2.0, 10.0)
 _r("agents.A5.allow_ml", "bool", True, "Agents", "Allow the ML lead-time method (only if it passed its gate)")
-_r("agents.A6.poll_minutes", "int", 15, "Agents", "Global Watch poll interval (min)", 5, 1440)
+_r("agents.A2.ai_email_drafts", "bool", False, "Agents",
+   "Supplier checks: let the AI write the onboarding emails (off: ready-made templates, no AI cost)")
+_r("agents.A6.poll_minutes", "int", 1440, "Agents", "Global Watch poll interval (min); 1440 = once a day", 5, 1440)
+_r("agents.A6.max_run_seconds", "int", 60, "Agents", "Longest a Global Watch run may take (seconds)", 10, 600)
+_r("agents.A6.use_ai", "bool", False, "Agents", "Global Watch may use the AI to sort news (off: built-in rules only, no AI cost)")
 _r("agents.A6.radius_km", "int", 150, "Agents", "Watch radius around each place (km)", 10, 2000)
 _r("agents.A7.simulations", "int", 10000, "Agents", "Monte Carlo simulations per item", 1000, 100000)
 _r("agents.A8.trigger_p_late", "float", 0.60, "Agents", "Late chance that triggers Alternatives", 0.0, 1.0)
@@ -82,6 +86,7 @@ _r("content.privacy_url", "str", "/privacy", "Content", "Privacy notice link", p
 _r("content.banner", "text", "", "Content", "Announcement banner (empty = none)", public=True)
 _r("content.product_name", "str", "QUVI", "Menus and screens", "Product name", public=True)
 _r("ui.nav", "list", [{"key": "home", "label": "Home", "visible": True}, {"key": "packages", "label": "Packages and bids", "visible": True},
+                      {"key": "inbox", "label": "Intake inbox", "visible": True},
                       {"key": "items", "label": "Items", "visible": True}, {"key": "alerts", "label": "Alerts", "visible": True},
                       {"key": "agents", "label": "Agents", "visible": True},
                       {"key": "activity", "label": "Activity log", "visible": True}, {"key": "ask", "label": "Ask", "visible": True},
@@ -119,6 +124,21 @@ for _role in ("REASONING", "EXTRACTION", "FAST", "VISION", "JUDGE"):
     _r(f"ai.model.{_role}", "str", "", "AI models", f"Model for the {_role} role (empty = LLM_MODEL_{_role} from the environment)")
 _r("ai.fallback_model", "str", "", "AI models", "Fallback model used after the primary fails (empty = LLM_FALLBACK_MODEL)")
 _r("ai.prompt_versions", "dict", {}, "AI models", "Active prompt version per prompt name (only versions that passed golden tests)")
+from app.llm.activities import ACTIVITIES as _ACTIVITIES  # noqa: E402  # one list for the router and the console
+
+for _act in _ACTIVITIES:
+    if _act.switch.startswith("ai.use."):
+        _r(_act.switch, "bool", _act.default, "AI models", f"Use the AI for: {_act.label} (off: {_act.when_off})",
+           locked_env=_act.env)
+    _r(f"ai.activity_model.{_act.key}", "str", "", "AI models", f"Model for: {_act.label} (empty = the model for its job)")
+_r("ai.credit_usd", "float", 0.0, "AI models", "Credit you loaded at the AI provider (USD), to show what is left", 0, 100000)
+_r("ai.credit_since", "str", "", "AI models", "Date that credit was loaded (YYYY-MM-DD); spend is counted from then")
+_r("features.supplier_search", "bool", False, "Features", "Supplier search (find new suppliers)", public=True,
+   locked_env="VENDOR_DISCOVERY")
+_r("features.gmail_connect", "bool", False, "Features", "Connect your Gmail (read supplier emails automatically)", public=True)
+_r("admins.full", "list", [], "Admins", "Extra admin emails added in the console (full access)")
+_r("admins.view", "list", [], "Admins", "Extra admin emails added in the console (view only)")
+_r("intake.gmail_backfill_days", "int", 90, "Email intake", "When Gmail is connected, read supplier emails from this many past days", 0, 365)
 _r("ai.temperature.extraction", "float", 0.0, "AI models", "Extraction and answer temperature (locked at 0, NFR-12)", 0.0, 0.0)
 _r("maintenance.on", "bool", False, "Maintenance", "Maintenance mode (read-only)", public=True)
 _r("maintenance.message", "text", "Maintenance in progress; changes are paused.", "Maintenance", "Maintenance banner", public=True)
@@ -247,7 +267,7 @@ def _validate_places(key: str, value: Any) -> None:
 
 
 DEFAULTS = {k: s.default for k, s in REGISTRY.items()}
-_cache: dict[str, tuple[float, object]] = {}
+_cache: dict[str, tuple[float, Any]] = {}
 TTL_SECONDS = 5.0  # other processes (MCP server, workers) see a console change within 5 s (spec 22.4)
 
 
@@ -268,8 +288,6 @@ def validate(key: str, value: Any) -> Any:
     s = REGISTRY.get(key)
     if s is None:
         raise ConfigError(f"Unknown setting '{key}'.")
-    if s.locked_env and env_value(s.locked_env):
-        raise ConfigError(f"'{key}' is locked by the environment variable {s.locked_env}.")
     if s.type == "bool" and not isinstance(value, bool):
         raise ConfigError(f"'{key}' must be true or false.")
     if s.type in ("int", "float"):
@@ -294,6 +312,8 @@ def validate(key: str, value: Any) -> Any:
         raise ConfigError(f"'{key}' must be an object.")
     if key == "ui.custom_colors":
         _validate_colours(value)
+    if key == "ai.credit_since" and value and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        raise ConfigError("Use a date like 2026-12-08.")
     if key == "ai.prompt_versions":
         from app.llm import registry
 
@@ -335,30 +355,52 @@ def env_value(name: str) -> str | None:
 
 
 def is_locked(key: str) -> bool:
-    s = REGISTRY.get(key)
-    return bool(s and s.locked_env and env_value(s.locked_env))
+    """Kept for the console API: nothing is locked any more; the environment only supplies a default."""
+    return False
+
+
+_MISSING, _UNREADABLE = object(), object()
+
+
+def _stored(db: Session | None, key: str) -> Any:
+    """The console value for `key`; _MISSING when none is saved; _UNREADABLE when the database cannot be read.
+    Without a session it opens its own, so background code (the AI router, schedulers) sees console changes at once."""
+    if db is not None:
+        row = db.get(ConfigEntry, key)
+        return row.value if row is not None else _MISSING
+    try:
+        from sqlalchemy.orm import sessionmaker
+
+        from app.db import get_engine
+
+        with sessionmaker(get_engine())() as own:
+            row = own.get(ConfigEntry, key)
+            return row.value if row is not None else _MISSING
+    except DB_ERRORS:
+        log.warning("config %s: database unreadable; using the environment or default", key, exc_info=True)
+        return _UNREADABLE
+
+
+def _fallback(s: Setting | None, key: str) -> Any:
+    env = env_value(s.locked_env) if s and s.locked_env else None
+    return env if env else DEFAULTS.get(key)
 
 
 def get(db: Session | None, key: str) -> Any:  # config values are JSON: str, number, bool, list or dict
-    s = REGISTRY.get(key)
-    if s and s.locked_env:
-        locked = env_value(s.locked_env)
-        if locked:
-            return locked
+    """Console value, else environment, else default. Only the database read is cached (5 s), so the environment
+    fallback is always current."""
     import time
 
     hit = _cache.get(key)
     if hit and time.monotonic() - hit[0] < TTL_SECONDS:
-        return hit[1]
-    val = DEFAULTS.get(key)
-    if db is not None:
-        row = db.get(ConfigEntry, key)
-        if row is not None:
-            val = row.value
-        _cache[key] = (time.monotonic(), val)
-    elif hit:
-        return hit[1]
-    return val
+        stored = hit[1]
+    else:
+        stored = _stored(db, key)
+        if stored is _UNREADABLE:
+            stored = hit[1] if hit else _MISSING
+        else:
+            _cache[key] = (time.monotonic(), stored)
+    return _fallback(REGISTRY.get(key), key) if stored is _MISSING else stored
 
 
 def set_value(db: Session, key: str, value: Any, actor: str, reason: str | None = None, ip: str | None = None) -> AuditLog:
@@ -401,6 +443,8 @@ def agent_mode(db: Session | None, code: str) -> str:
 def public(db: Session) -> dict[str, Any]:
     from app.config import get_settings
 
-    out = {k: get(db, k) for k, s in REGISTRY.items() if s.public}
+    from app.llm.activities import truthy
+
+    out = {k: truthy(get(db, k)) if s.type == "bool" else get(db, k) for k, s in REGISTRY.items() if s.public}
     out["auth.min_password_length"] = get_settings().auth_min_password_length   # the sign-up form states the real rule
     return out

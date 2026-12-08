@@ -1,4 +1,4 @@
-"""A2 Step 6 helpers (IMPROVEMENT_PLAN section 4, A2-01..A2-07). Pure functions: no module state, no model.
+"""A2 Step 6 helpers (design section 4, A2-01..A2-07). Pure functions: no module state, no model.
 
 - certificates: validity dates of ISO / BIS / type-test certificates (A2-01);
 - identity_conflicts: two GSTINs, PAN vs GSTIN characters 3-12, GSTIN state code vs address state (A2-03);

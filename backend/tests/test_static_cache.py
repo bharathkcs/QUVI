@@ -1,4 +1,4 @@
-"""HANDOFF 2.B: cache headers on the static web files."""
+"""Speed: cache headers on the static web files."""
 from __future__ import annotations
 
 import pytest

@@ -1,4 +1,4 @@
-"""Suspicious-content detection (BR-23, spec 12.4; IMPROVEMENT_PLAN Ask-03).
+"""Suspicious-content detection (BR-23, spec 12.4; Ask-03).
 
 Text is normalised first (`trust/text.py`: NFKC, invisible-character removal, homoglyph folding), then
 scored sentence by sentence against rule families: instruction override, role change, approval request,

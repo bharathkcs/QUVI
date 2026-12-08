@@ -195,6 +195,23 @@ export interface AdminHealth {
   database: unknown; storage: unknown; requests_last_hour: number; error_rate: number; p95_latency_ms?: number | null;
   failed_runs: { id: string; agent: string; subject: string; at: string }[]; recent_conductor_steps: ConductorStep[];
 }
+export interface DashAgent { code: string; name: string; mode: string; runs: number; failed: number; success_rate: number | null;
+  avg_latency_ms: number | null; last_run: string | null; pending_handoffs: number }
+export interface DashAlert { level: "bad" | "warn"; title: string; hint: string; page: string }
+export interface AdminDashboard {
+  generated_at: string; days: number;
+  kpis: { projects: number; items: number; users: number; active_users_today: number; runs_today: number; failed_runs_today: number; open_alerts: number;
+    pending_decisions: number; cost_month_usd: number; budget_usd: number; budget_state: string; avg_response_ms: number | null };
+  series: { days: string[]; runs: number[]; failed_runs: number[]; cost_usd: number[]; tokens: number[]; llm_calls: number[]; requests: number[]; avg_ms: number[] };
+  answers: { questions: number; outcomes: Record<"verified" | "partial" | "abstained" | "refused", number>;
+    gates: { claims_kept: number; claims_removed: number; injection_refused: number; action_refused: number; output_refused: number } };
+  agents: DashAgent[];
+  health: { database: string; storage: unknown; scheduler: string; last_conductor_step: string | null; last_watch_event: string | null;
+    outbox: { pending: number; failed: number; done: number; oldest_pending: string | null };
+    llm: { mode: string; reachable: boolean; fallback_extractive: boolean; model_in_use: string | null; roles: { role: string; available: boolean }[] } };
+  alerts: DashAlert[];
+  activity: { id: string; at: string; actor: string; action: string; target: string }[];
+}
 export interface AdminAgent { code: string; name: string; mode: string; settings: Record<string, unknown> }
 export interface ConfigSetting {
   key: string; type: string; default: unknown; category: string; description: string;
@@ -205,7 +222,7 @@ export interface StringOverride { key: string; english: string; default: string;
 export interface MessageTemplate { name: string; subject: string | null; body: string; variables: string[] }
 export interface AdminUser { id: string; name: string; email: string; status: string; last_seen_at: string | null; created_at?: string | null; sign_ins?: number; last_sign_in?: string | null }
 export interface AdminProject { id: string; name: string; owner: string; archived: boolean }
-export interface LiveVisitor { user: string; email: string | null; path: string; city: string | null; os: string | null; device: string | null; browser: string | null }
+export interface LiveVisitor { user: string; email: string | null; path: string; at?: string; city: string | null; os: string | null; device: string | null; browser: string | null }
 export interface PersonSummary {
   id: string; name: string; email: string | null; requests: number; last_seen: string;
   city: string | null; device: string | null; browser: string | null; top_paths: string[];

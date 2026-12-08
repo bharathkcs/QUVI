@@ -181,7 +181,7 @@ export interface SourceRef {
 
 /** The cited page of a document with the quoted line(s) highlighted, so anyone can check the figure themselves (F-03). */
 export function PdfHighlight({ projectId, src }: { projectId: string; src: SourceRef }) {
-  return <EvidenceView projectId={projectId} target={{ filename: src.filename, page: src.page || 1, bbox: src.bbox || null,
+  return <EvidenceView compact projectId={projectId} target={{ filename: src.filename, page: src.page || 1, bbox: src.bbox || null,
     lineStart: src.line_start, lineEnd: src.line_end, quote: src.quote, verified: src.verified }} />;
 }
 

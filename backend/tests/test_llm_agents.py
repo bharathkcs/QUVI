@@ -73,6 +73,7 @@ def _strip(env):
     d = env.model_dump()
     d.pop("run_id")
     d["run_meta"].pop("latency_ms")
+    d.pop("latency_ms")                      # top-level copy of run_meta.latency_ms (TRACK03 Step 5)
     return d
 
 
@@ -136,6 +137,8 @@ def _draft(body):
 def test_a2_llm_identity_and_draft_used(monkeypatch):
     fake = Fake(VendorIdentity=_ident(), EmailDraft=_draft("Dear team,\n\nPlease send your GST registration certificate.\n\nRegards"))
     cloud(monkeypatch, fake)
+    monkeypatch.setattr("app.agents.a2_vendor_trust.agent._ai_drafts_on", lambda: True)   # off by default since 2026-12-08
+    monkeypatch.setattr("app.agents.a2_vendor_trust.agent._DRAFT_CACHE", {})
     e = _a2()
     assert e.result["identity"]["legal_name"] == "Vendor B Electricals (synthetic)"
     assert "a2.extract_identity" in e.run_meta.prompt_versions and "a2.draft_email" in e.run_meta.prompt_versions
@@ -145,6 +148,8 @@ def test_a2_llm_identity_and_draft_used(monkeypatch):
 
 def test_a2_fabricated_values_dropped(monkeypatch):
     cloud(monkeypatch, Fake(VendorIdentity=_ident(), EmailDraft=_draft("Dear team, we suspect fraud. Regards")))
+    monkeypatch.setattr("app.agents.a2_vendor_trust.agent._ai_drafts_on", lambda: True)
+    monkeypatch.setattr("app.agents.a2_vendor_trust.agent._DRAFT_CACHE", {})
     e = _a2()
     assert "gstin" not in e.result["identity"] and "tax_id" not in e.result["identity"]   # quote is not in the bid
     assert not any(s["email_draft"] and "fraud" in json.dumps(s["email_draft"]).lower() for s in e.result["next_steps"])
@@ -461,6 +466,7 @@ def test_a6_rubric_loaded_from_watch_yaml_unchanged():
 def test_a6_llm_classification_used_when_quote_verified(monkeypatch):
     fake = Fake(EventClassification=_ev("queues of ships reported"))
     cloud(monkeypatch, fake)
+    monkeypatch.setattr("app.agents.a6_global_watch.agent._ai_on", lambda: True)   # off by default since 2026-12-08
     e = GlobalWatchAgent().run(ART, ITEMS).result["events"][0]
     assert e["category"] == "congestion" and e["severity_raw"] == RUBRIC["congestion"][0]  # severity from the rubric
     assert fake.used("EventClassification") == 1
@@ -468,6 +474,7 @@ def test_a6_llm_classification_used_when_quote_verified(monkeypatch):
 
 def test_a6_unverified_quote_falls_back_to_rules(monkeypatch):
     cloud(monkeypatch, Fake(EventClassification=_ev("Suez reopened after brief congestion")))
+    monkeypatch.setattr("app.agents.a6_global_watch.agent._ai_on", lambda: True)
     env = GlobalWatchAgent().run(ART, ITEMS)
     assert env.result["events"][0]["category"] == "chokepoint_closure"
     assert env.confidence < 0.75  # no verified model output

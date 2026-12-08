@@ -1,4 +1,4 @@
-"""IMPROVEMENT_PLAN X-08: shared normalisation helpers (app/trust/text.py)."""
+"""X-08: shared normalisation helpers (app/trust/text.py)."""
 from decimal import Decimal
 
 import pytest

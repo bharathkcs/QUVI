@@ -1,14 +1,13 @@
 "use client";
-/** Overview: the answer first (chance of arriving late, needed vs most likely arrival), then the key facts as tiles, the
- *  top causes and the actions that would help, and where the item is on its journey. */
+/** Overview: the answer first (chance of arriving late, needed vs most likely arrival), then the key facts as tiles, and
+ *  the top causes with the actions that would help. Where the item is lives in the Journey tab only (owner review). */
 import { ReactNode } from "react";
 import { pct } from "@/lib/api";
 import { useApp } from "@/lib/app";
 import type { RiskResult } from "@/lib/models";
 import { niceDate, plain, spanWords, submittalState } from "@/lib/humanize";
 import { Icon, IconName } from "../icons";
-import { StageStepper } from "./journey";
-import { currentStage, daysBetween, ItemFull, Mode, MODE_ICON, MODE_LABEL, riskTone, Stage, Stop } from "./model";
+import { daysBetween, ItemFull, Mode, MODE_ICON, MODE_LABEL, riskTone, Stage, Stop } from "./model";
 
 /** A half-circle gauge for the chance of arriving late. */
 export function Gauge({ p }: { p: number | null }) {
@@ -85,9 +84,8 @@ function Reasons({ rk, go }: { rk: RiskResult; go: (tab: string) => void }) {
     </div>);
 }
 
-export function OverviewTab({ it, rk, mode, stops, stages, go }: OverviewProps) {
+export function OverviewTab({ it, rk, mode, stops, go }: OverviewProps) {
   const { t } = useApp();
-  const cur = currentStage(stages);
   return (
     <div className="it-over">
       <section className={`card it-hero ${riskTone(rk?.p_late)}`} aria-label={t("Delivery verdict")}>
@@ -97,13 +95,6 @@ export function OverviewTab({ it, rk, mode, stops, stages, go }: OverviewProps) 
           <DateVs it={it} rk={rk} /></div>
       </section>
       <FactTiles it={it} mode={mode} stops={stops} />
-      <div className="it-over-2">
-        {rk ? <Reasons rk={rk} go={go} /> : <div className="card it-mini"><p className="muted u-m0">{it.risk?.summary || t("An estimate appears once the item has a manufacturing-time range and a date needed on site.")}</p></div>}
-        <div className="card it-mini">
-          <div className="it-mini-h"><span className="ptile teal"><Icon name={MODE_ICON[mode]} size={15} /></span><h3>{t("Where it is")}</h3>
-            <button type="button" className="link small" onClick={() => go("journey")}>{t("Open the journey")}</button></div>
-          <StageStepper stages={stages} cur={cur} />
-        </div>
-      </div>
+      {rk ? <Reasons rk={rk} go={go} /> : <div className="card it-mini"><p className="muted u-m0">{it.risk?.summary || t("An estimate appears once the item has a manufacturing-time range and a date needed on site.")}</p></div>}
     </div>);
 }

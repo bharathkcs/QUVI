@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Where a value was read: document, page, line and the printed text.",
+  "properties": {
+    "document": {
+      "title": "Document",
+      "type": "string"
+    },
+    "line": {
+      "title": "Line",
+      "type": "integer"
+    },
+    "page": {
+      "title": "Page",
+      "type": "integer"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "document",
+    "page",
+    "line",
+    "text"
+  ],
+  "title": "Source",
+  "type": "object"
+}

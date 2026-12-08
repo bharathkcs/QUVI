@@ -143,7 +143,7 @@ def patch_features(body: ChangesIn, request: Request, a: Admin = Depends(writer)
 
 
 # ------------------------------------------------------------------ menus and Home widgets
-NAV_ICONS = {"home": "home", "packages": "folder", "items": "id-card", "alerts": "bell", "agents": "robot", "activity": "history",
+NAV_ICONS = {"home": "home", "packages": "folder", "inbox": "inbox", "items": "id-card", "alerts": "bell", "agents": "robot", "activity": "history",
              "ask": "search", "settings": "gear"}
 NAV_FEATURE = {"alerts": "features.global_watch", "ask": "features.ask_why"}
 

@@ -6,14 +6,17 @@ import { useDemoLoader } from "./demo";
 import { useApp } from "@/lib/app";
 import { Icon, NAV_ICON } from "./icons";
 
-export const ROUTES: Record<string, string> = { home: "/", packages: "/packages/", items: "/items/", alerts: "/alerts/", settings: "/settings/" };
+export const ROUTES: Record<string, string> = { home: "/", packages: "/packages/", inbox: "/inbox/", items: "/items/", alerts: "/alerts/", settings: "/settings/" };
 /** Plain names for sections whose stored label is jargon. Home keeps its stored (translated) label. */
-const LABELS: Record<string, string> = { packages: "Packages & bids", items: "Equipment tracker", alerts: "Alerts", settings: "Settings" };
+const LABELS: Record<string, string> = { packages: "Packages & bids", inbox: "Intake inbox", items: "Equipment tracker", alerts: "Alerts", settings: "Settings" };
 const HINTS: Record<string, string> = {
   home: "What needs your attention today", packages: "Buy equipment: invite suppliers, compare bids, award",
+  inbox: "Emails from suppliers: filed bids and the ones that need you",
   items: "When each item will arrive, and what is at risk", alerts: "Disruptions on your delivery routes", settings: "Profile, notifications and connections",
 };
-const GROUPS: [string, string[]][] = [["Work", ["home", "packages", "items", "alerts"]]];
+const GROUPS: [string, string[]][] = [["Work", ["home", "packages", "inbox", "items", "alerts"]]];
+/** Shown under Packages & bids even when the saved menu (console) predates it. */
+const IMPLIED: Record<string, string> = { inbox: "packages" };
 
 export interface NavItem { key: string; label: string; visible?: boolean }
 
@@ -21,7 +24,8 @@ interface NavProps { nav: NavItem[]; active: (k: string) => boolean; counts: Rec
 
 export function NavList({ nav, active, counts, onNavigate, withId }: NavProps) {
   const { t } = useApp();
-  const byKey = Object.fromEntries(nav.map((n) => [n.key, n]));
+  const byKey: Record<string, NavItem> = Object.fromEntries(nav.map((n) => [n.key, n]));
+  for (const [k, parent] of Object.entries(IMPLIED)) if (!byKey[k] && byKey[parent]) byKey[k] = { key: k, label: LABELS[k] };
   return (
     <nav className="nav" id={withId ? "nav-items" : undefined} aria-label="Main navigation">
       {GROUPS.map(([g, ks]) => [g, ks.filter((k) => byKey[k])] as const).filter(([, ks]) => ks.length).map(([g, ks]) => (

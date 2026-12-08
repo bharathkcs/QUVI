@@ -1,4 +1,4 @@
-"""Hash-chained audit log (IMPROVEMENT_PLAN X-06).
+"""Hash-chained audit log (X-06).
 
 Every new `passport_events` row gets `prev_hash` (the hash of the chain tail) and
 `hash = sha256(prev_hash || canonical_json(event))`, computed in a `before_flush` hook at INSERT time.

@@ -1,4 +1,4 @@
-"""Two-step evidence verifier (IMPROVEMENT_PLAN X-01).
+"""Two-step evidence verifier (X-01).
 
 Step 1: the quote must be found, whole-token, on the stated page.
 Step 2: the printed value must sit inside the quote at a token boundary, and the

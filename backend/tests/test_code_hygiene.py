@@ -1,4 +1,4 @@
-"""Code hygiene gates (MASTER_PLAN W7).
+"""Code hygiene gates (quality gate W7).
 
 1. Broad exception handlers (`except Exception`, `except BaseException`, bare `except:`) in backend/app are allowed only at
    the boundary sites listed in BROAD_EXCEPT_ALLOWLIST, and none of them may simply `pass`.
@@ -27,6 +27,8 @@ BROAD_EXCEPT_ALLOWLIST: dict[str, str] = {
     "app/api/routes_proof.py:_warm_ask_index": "best-effort Ask index pre-build after a demo load; logged, Ask builds it later",
     "app/api/routes_proof.py:demo_load": "the template copy is an optimisation; any failure is logged and the real pipeline runs",
     "app/demo_jobs.py:start.<locals>.run": "background job boundary: the UI gets a plain failure, the cause is logged",
+    "app/jobs.py:run_job": "background job boundary (Step 1): the job is marked failed with a plain message, the cause is logged",
+    "app/api/routes_items.py:connect_imap": "mailbox sign-in: any IMAP/network/key failure becomes one clear 422, never a 500",
     "app/demo_template.py:prewarm.<locals>.run": "background prewarm boundary: a failure only means the first click builds it; logged",
     "app/warmup.py:import_heavy": "a library that fails to import must not stop the server; logged",
     "app/api/routes_items.py:_ai_models": "LLM router status on a status page; reports rules-only instead of failing",
@@ -40,7 +42,6 @@ BROAD_EXCEPT_ALLOWLIST: dict[str, str] = {
     "app/llm/router.py:_record": "audit-row write must never fail the LLM call it describes; logged",
     "app/llm/router.py:_insert_retry_loop": "background writer thread; logged",
     "app/llm/router.py:_call_model": "provider call boundary; error recorded, retried or raised as LLMFailed",
-    "app/main.py:poll_mailboxes": "external mail provider call per integration; logged, marked error",
     "app/main.py:scheduler": "background scheduler loop; logged, next tick retries",
     "app/main.py:_record_usage": "request-boundary usage logging must never fail the response; logged",
     "app/ml/calibrate.py:run": "offline job: a broken collector is reported in the result, logged",

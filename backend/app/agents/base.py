@@ -6,7 +6,7 @@ import uuid
 from abc import ABC, abstractmethod
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 from app.config import get_settings
 
@@ -36,6 +36,22 @@ class Envelope(BaseModel):
     sources: list[dict[str, Any]] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     run_meta: RunMeta = Field(default_factory=RunMeta)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def model(self) -> str:
+        """The model(s) behind this result; 'rules' when no LLM ran (TRACK03 Step 5)."""
+        return ", ".join(self.run_meta.models) or "rules"
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def cost_usd(self) -> float:
+        return self.run_meta.cost_usd
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def latency_ms(self) -> int:
+        return self.run_meta.latency_ms
 
 
 def band(confidence: float) -> str:

@@ -4,11 +4,13 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Any, overload
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from starlette.concurrency import run_in_threadpool
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, Request, UploadFile
 from pydantic import BaseModel, EmailStr, Field, TypeAdapter, ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import scope_template
 from app import runtime_config, services
 from app.agents.a1_intake import rfq_form
 from app.agents.a1_intake.files import UploadRejected, bid_kind, check_files, check_xlsx, unparsed_warnings
@@ -114,6 +116,23 @@ def list_invites(package_id: str, user: User = Depends(current_user), db: Sessio
     return [invite_out(i) for i in db.scalars(select(Invite).where(Invite.package_id == pkg.id))]
 
 
+@router.post("/invites/{invite_id}/link", response_model=None)
+def new_link(invite_id: str, request: Request, user: User = Depends(current_user), db: Session = Depends(get_session)) -> dict[str, Any]:
+    """A fresh private bid link for a supplier who has not bid yet, to copy and send yourself. Only the token's hash is
+    stored, so the old link cannot be shown again: it is replaced and stops working."""
+    inv = db.get(Invite, invite_id)
+    if inv is None:
+        raise HTTPException(404, "Invite not found.")
+    own_package(db, user, inv.package_id)
+    if inv.status in ("submitted", "updated", "declined"):
+        raise HTTPException(409, "This supplier has already responded; their link is kept.")
+    tok, inv.token_hash = new_token()
+    _TOKENS.pop(inv.id, None)
+    _TOKENS[inv.id] = tok
+    db.commit()
+    return {**invite_out(inv), "link": f"{str(request.base_url).rstrip('/')}/b/{tok}"}
+
+
 @router.post("/invites/{invite_id}/remind", response_model=None)
 def remind(invite_id: str, user: User = Depends(current_user), db: Session = Depends(get_session)) -> dict[str, Any]:
     inv = db.get(Invite, invite_id)
@@ -164,9 +183,8 @@ def portal(token: str, db: Session = Depends(get_session)) -> dict[str, Any]:
         db.commit()
     proj = get_or_404(db, Project, pkg.project_id, "Project")
     specs = db.scalars(select(Document).where(Document.package_id == pkg.id, Document.kind == "spec"))
-    from app.config import load_yaml
 
-    scope = [l for l in load_yaml("scope_templates.yaml").get(pkg.category, {}).get("scope_lines", [])]
+    scope = [l for l in scope_template(pkg.category).get("scope_lines", [])]
     shared = db.scalars(select(Clarification).where(Clarification.package_id == pkg.id, Clarification.shared_with_all.is_(True)))
     versions = db.scalars(select(Bid).where(Bid.invite_id == inv.id).order_by(Bid.version))
     return {
@@ -233,9 +251,8 @@ def _validate_rfq_form(
         lang = rfq_form.check_language(preferred_language)
         if lines is None:
             return lang, None
-        from app.config import load_yaml
 
-        codes = [s["code"] for s in load_yaml("scope_templates.yaml").get(pkg.category, {}).get("scope_lines", [])]
+        codes = [s["code"] for s in scope_template(pkg.category).get("scope_lines", [])]
         rfq_form.require_full_scope(scope_v, codes)
         return lang, rfq_form.validate_lines(lines, rfq_form.boq_lines(db, pkg))
     except rfq_form.FormInvalid as e:
@@ -417,17 +434,9 @@ class UploadBidIn(BaseModel):
     vendor_name: str
 
 
-@router.post("/packages/{package_id}/bids/upload", response_model=None)
-async def upload_bid(
-    package_id: str,
-    vendor_name: str = Form(...),
-    file: UploadFile = File(...),
-    user: User = Depends(current_user),
-    db: Session = Depends(get_session),
-) -> dict[str, Any]:
-    """Manual upload of a bid received another way; stored sealed like any other."""
-    proj, pkg = own_package(db, user, package_id)
-    d = services.ingest_document(db, proj, "bid", file.filename or "bid.pdf", await file.read(), package=pkg, vendor_name=vendor_name)
+def store_uploaded_bid(db: Session, proj: Project, pkg: Package, vendor_name: str, filename: str, data: bytes) -> Bid:
+    """Parse the file, store it and add the bid as the supplier's next version (sealed until the package opens)."""
+    d = services.ingest_document(db, proj, "bid", filename, data, package=pkg, vendor_name=vendor_name)
     prev = db.scalar(select(Bid).where(Bid.package_id == pkg.id, Bid.vendor_name == vendor_name).order_by(Bid.version.desc()).limit(1))
     v = (prev.version + 1) if prev else 1
     b = Bid(
@@ -440,24 +449,64 @@ async def upload_bid(
         status="open" if pkg.unsealed_at else "sealed",
     )
     db.add(b)
+    db.flush()
+    return b
+
+
+def bid_out(b: Bid) -> dict[str, Any]:
+    return {"id": b.id, "receipt_no": b.receipt_no, "version": b.version, "status": b.status}
+
+
+@router.post("/packages/{package_id}/bids/upload", response_model=None)
+async def upload_bid(
+    package_id: str,
+    vendor_name: str = Form(...),
+    file: UploadFile = File(...),
+    background: bool = Query(False),
+    idempotency_key: str | None = Header(None),
+    user: User = Depends(current_user),
+    db: Session = Depends(get_session),
+) -> dict[str, Any] | JSONResponse:
+    """Manual upload of a bid received another way; stored sealed like any other.
+    `?background=true`: answers 202 {job_id} at once and parses the file in a background job (Step 1)."""
+    proj, pkg = own_package(db, user, package_id)
+    vendor_name = vendor_name.strip()[:120]
+    if not vendor_name:
+        raise HTTPException(422, "Enter the supplier's name.")
+    data = await file.read()
+    if background:
+        from app.api import job_handlers
+        job = await run_in_threadpool(job_handlers.queue_bid_upload, db, proj, pkg, user, vendor_name, file.filename or "bid.pdf",
+                                      data, idempotency_key)
+        return job_handlers.accepted(job)
+    b = await run_in_threadpool(store_uploaded_bid, db, proj, pkg, vendor_name, file.filename or "bid.pdf", data)
     db.commit()
-    return {"id": b.id, "receipt_no": b.receipt_no, "version": v, "status": b.status}
+    return bid_out(b)
 
 
 class OpenEarlyIn(BaseModel):
     reason: str = Field(min_length=3)
 
 
-@router.post("/packages/{package_id}/open-early", response_model=None)
-def open_early(package_id: str, body: OpenEarlyIn, user: User = Depends(current_user), db: Session = Depends(get_session)) -> dict[str, str]:
-    proj, pkg = own_package(db, user, package_id)
-    pkg.opened_early_by = f"{user.name} <{user.email}> at {now():%Y-%m-%d %H:%M UTC}: {body.reason}"  # AC-06.1 logged
+def open_package_early(db: Session, proj: Project, pkg: Package, who: str, actor: str, reason: str) -> None:
+    pkg.opened_early_by = f"{who} at {now():%Y-%m-%d %H:%M UTC}: {reason}"  # AC-06.1 logged
     from app.models import AuditLog
 
-    db.add(AuditLog(actor=user.email, action="package.open_early", target=pkg.code, before=None, after=body.reason))
-    workflow.on_bid_deadline_passed(db, proj, pkg, actor=user.email)
+    db.add(AuditLog(actor=actor, action="package.open_early", target=pkg.code, before=None, after=reason))
+    workflow.on_bid_deadline_passed(db, proj, pkg, actor=actor)
+
+
+@router.post("/packages/{package_id}/open-early", response_model=None)
+def open_early(package_id: str, body: OpenEarlyIn, background: bool = Query(False), idempotency_key: str | None = Header(None),
+               user: User = Depends(current_user), db: Session = Depends(get_session)) -> dict[str, str] | JSONResponse:
+    """Open the sealed bids now, then Vendor trust + Bid leveling. `?background=true`: 202 {job_id} (Step 1)."""
+    proj, pkg = own_package(db, user, package_id)
+    if background:
+        from app.api import job_handlers
+        return job_handlers.accepted(job_handlers.queue_open_early(db, proj, pkg, user, body.reason, idempotency_key))
+    open_package_early(db, proj, pkg, f"{user.name} <{user.email}>", user.email, body.reason)
     db.commit()
-    return {"status": pkg.status, "opened_early_by": pkg.opened_early_by}
+    return {"status": pkg.status, "opened_early_by": pkg.opened_early_by or ""}
 
 
 @router.post("/packages/{package_id}/close-now", response_model=None)
@@ -557,13 +606,21 @@ def get_leveling(package_id: str, user: User = Depends(current_user), db: Sessio
     return r.envelope
 
 
-@router.post("/packages/{package_id}/leveling/run", response_model=None)
-def run_leveling(package_id: str, user: User = Depends(current_user), db: Session = Depends(get_session)) -> dict[str, Any] | None:
-    proj, pkg = own_package(db, user, package_id)
+def check_can_level(db: Session, pkg: Package) -> None:
     if pkg.unsealed_at is None:
         raise HTTPException(409, "Bids are still sealed. They open at the deadline, or use Open early.")  # AC-06.1
     if not workflow.allowed(db, "A3", automatic=False):
         raise HTTPException(409, "Bid Leveling is paused by the administrator.")
+
+
+@router.post("/packages/{package_id}/leveling/run", response_model=None)
+def run_leveling(package_id: str, background: bool = Query(False), idempotency_key: str | None = Header(None),
+                 user: User = Depends(current_user), db: Session = Depends(get_session)) -> dict[str, Any] | JSONResponse | None:
+    proj, pkg = own_package(db, user, package_id)
+    check_can_level(db, pkg)
+    if background:
+        from app.api import job_handlers
+        return job_handlers.accepted(job_handlers.queue_leveling(db, proj, pkg, user, idempotency_key))
     run = workflow.run_a3(db, proj, pkg, trigger="user")
     if run is None:
         raise HTTPException(422, "At least two opened bids are needed to compare.")

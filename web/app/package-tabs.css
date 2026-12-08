@@ -141,7 +141,14 @@
   .iv-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--panel-3); box-shadow: inset 0 0 0 1.5px var(--line-2); }
   .iv-steps li.done .iv-dot { background: var(--ok); box-shadow: none; }
   .iv-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
-  .iv-form > label { margin: 0; }
+  .iv-form label { margin: 0; }                      /* the global label margin pushed fields above the button row */
+  .iv-form > div:has(> button) { display: flex; align-items: flex-end; }
+  .iv-form > .job-bar, .iv-form > p, .iv-form > ul { grid-column: 1 / -1; }
+  .iv-form input[type="file"] { height: var(--ctl-h); padding: 3px 5px; }
+  .iv-form.addbid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto; }
+  .iv-form.bulk { grid-template-columns: minmax(0, 1fr); }
+  .pk-addbids { align-items: stretch; }
+  .pk-addbids > .panel { height: 100%; margin-bottom: 0; }
   .iv-form > .grid { display: contents; }
   .iv-form textarea { height: 42px; min-height: 42px; resize: vertical; }
   @media (max-width: 900px) { .iv-form { grid-template-columns: minmax(0, 1fr); } }
@@ -284,9 +291,9 @@
   .cb-steps { list-style: none; margin: 0; padding: 0; }
   .cb-step { display: grid; grid-template-columns: minmax(0, 1fr) auto 84px; align-items: center; gap: 10px; margin: 0; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; }
   .cb-step:last-child { border-bottom: 0; }
-  .cb-step.add .cb-step-l { padding-left: 14px; position: relative; }
-  .cb-step.add .cb-step-l::before { content: ""; position: absolute; left: 2px; top: 6px; width: 7px; height: 7px; border-radius: 2px; background: var(--c-amber); }
-  .cb-step.add .cb-step-v { color: var(--c-amber-ink); font-weight: 600; }
+  .cb-step.cb-added .cb-step-l { padding-left: 14px; position: relative; }
+  .cb-step.cb-added .cb-step-l::before { content: ""; position: absolute; left: 2px; top: 6px; width: 7px; height: 7px; border-radius: 2px; background: var(--c-amber); }
+  .cb-step.cb-added .cb-step-v { color: var(--c-amber-ink); font-weight: 600; }
   .cb-step.end { border-top: 2px solid var(--ink); border-bottom: 0; font-weight: 750; }
   .cb-step-v { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .cb-step .wf-btn { justify-self: end; display: inline-flex; width: auto; min-height: 0; padding: 0 9px; height: 28px; gap: 5px; grid-template-columns: none; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--primary-text); }
@@ -586,8 +593,9 @@
   .cb4-clip { display: inline-block; max-width: 190px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
   .cb4-pick { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); cursor: pointer; }
   .cb4-cols { position: relative; }
-  .cb4-cols-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; display: flex; flex-direction: column; gap: 2px; min-width: 210px; padding: 8px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow-pop); }
-  .cb4-cols-pop label { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .cb.cb4 { overflow: visible; }                     /* the Columns menu may open past the card's edge */
+  .cb4-cols-pop { position: absolute; left: 0; right: auto; top: calc(100% + 6px); z-index: 60; max-height: min(60vh, 420px); overflow-y: auto; display: flex; flex-direction: column; gap: 2px; min-width: 210px; padding: 8px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow-pop); }
+  .cb4-cols-pop label { margin: 0; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; font-size: 13px; color: var(--ink); cursor: pointer; }
   .cb4-cols-pop label:hover { background: var(--panel-2); }
   .cb4-cols-pop .subtle { margin-top: 4px; align-self: flex-start; }
   .cb4-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; padding: 4px 0; white-space: normal; }
@@ -600,4 +608,59 @@
   .cb4 table.dt th, .cb4 table.dt td { padding-left: 10px; padding-right: 10px; font-size: 13px; }
   .cb4 table.dt th:first-child, .cb4 table.dt td:first-child { padding-left: 16px; }
   .cb4-who .pk-av { width: 26px; height: 26px; font-size: 10px; flex: none; }
+}
+
+/* Background job progress (TRACK03 Step 1): the current step in words + a thin bar. */
+@layer mono {
+  .job-bar { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .job-bar .job-step { font-size: 13px; color: var(--ink); }
+  .job-bar .job-track { display: block; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .job-bar .job-track i { display: block; height: 100%; background: var(--primary); transition: width .4s ease; }
+}
+
+/* Intake inbox (TRACK03 Step 2): inline email detail with its files and the assign form. */
+@layer mono {
+  .inbox-detail { display: grid; gap: 8px; padding: 4px 0; }
+  .inbox-excerpt { white-space: pre-wrap; max-height: 120px; overflow: auto; }
+  .inbox-files { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; }
+  .inbox-files li { display: flex; align-items: center; gap: 6px; }
+  .inbox-assign { max-width: 640px; }
+}
+
+/* Step 3: bulk add bids, revised bid button, documents tab upload, tracker upload. */
+@layer mono {
+  .bulk-bids input { width: 100%; }
+  .btn.busy { opacity: .6; pointer-events: none; }
+  .doc-add select, .doc-add input[type=file] { max-width: 220px; font-size: 13px; }
+  .tracker-up { flex-wrap: wrap; margin-bottom: 8px; }
+}
+
+/* TRACK03 Step 6: pre-qualification scorecard inside the supplier row */
+@layer mono {
+  .scorecard { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .score-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 8px; color: var(--ink); }
+  .score-mode { padding: 2px 8px; border-radius: var(--radius-pill); border: 1px solid var(--line-2); color: var(--ink); }
+  .score-mode.mock { border-color: var(--primary); background: var(--primary-soft); }
+  .score-ev { margin: 4px 0 0; padding-left: 18px; font-size: var(--text-sm); color: var(--ink); }
+}
+
+/* TRACK03 Step 7: Find suppliers (Vendor discovery) on the Invitations tab */
+@layer mono {
+  .fs { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .fs-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+  .fs-form label { display: grid; gap: 4px; flex: 1 1 170px; margin: 0; font-size: var(--text-sm); color: var(--ink); }
+  .fs-form > button { flex: none; }
+  .fs-note { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: var(--text-sm); color: var(--muted); }
+  .fs-list { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
+  .fs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--ink); }
+  .fs-pick { display: inline-flex; align-items: center; gap: 6px; }
+  .fs-links { display: inline-flex; gap: 8px; }
+  .fs-links a { color: var(--primary-text); }
+}
+
+/* TRACK03 Step 10: Update ETA on the item row */
+@layer mono {
+  .eta p { margin: 0 0 6px; color: var(--ink); }
+  .eta-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+  .eta-form label { display: grid; gap: 3px; font-size: var(--text-sm); color: var(--ink); }
 }

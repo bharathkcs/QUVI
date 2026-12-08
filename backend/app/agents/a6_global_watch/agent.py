@@ -146,6 +146,12 @@ def classify(text: str, kind: str | None) -> tuple[str, str]:
     return "irrelevant", status
 
 
+def _ai_on() -> bool:
+    """agents.A6.use_ai (off by default): only then may Global Watch ask the AI to sort an article."""
+    from app import runtime_config
+    return bool(runtime_config.get(None, "agents.A6.use_ai"))
+
+
 def llm_classify(text: str, fallback_loc: dict[str, Any], run_id: str | None = None) -> tuple[str, Any, dict[str, Any] | None, LLMResult] | None:
     """Rubric classification with `a6.classify_event` (LLM_FAST). Used only if the evidence quote is in the article
     and the location is a known place; severity and delay always come from the rubric. Returns
@@ -153,6 +159,8 @@ def llm_classify(text: str, fallback_loc: dict[str, Any], run_id: str | None = N
     from app.llm import router
     from app.llm.router import Source
     from app.trust.grounding import verified_in
+    if not _ai_on():                                                 # owner 2026-12-08: Global Watch uses rules only
+        return None
     if not router.prompt_available("a6.classify_event"):
         return None
     pts = points()

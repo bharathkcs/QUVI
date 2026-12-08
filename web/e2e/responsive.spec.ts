@@ -32,7 +32,7 @@ for (const scheme of SCHEMES) {
       const me = await page.request.patch("/api/v1/me", { data: { theme: scheme } });
       expect(me.status()).toBe(200);
       const pages: [string, string, string][] = [
-        ["home", "/", "#answer-hero"], ["package", `/package/?id=${owner.packageId}`, "#decision-panel"],
+        ["home", "/", "#answer-hero"], ["package", `/package/?id=${owner.packageId}`, "#recommendation"],
         ["item", `/item/?id=${owner.itemIds[0]}`, "main h1"], ["proof", "/proof/", "#baseline-wins"], ["items", "/items/", "#critical-path"],
       ];
       for (const [name, path, sel] of pages) {

@@ -12,7 +12,8 @@ import { Seg } from "../table";
 import { Chip, ErrorCard, PageHead, Panel, Skeleton } from "../ui";
 import { AccessSection } from "./access";
 import { PreferencesCard } from "./extra";
-import type { AiModels, Integrations, SettingsResponse } from "@/lib/models";
+import { GmailConnectCard } from "./gmail-connect";
+import type { AiModels, Integrations, MailboxStatus, SettingsResponse } from "@/lib/models";
 
 // ------------------------------------------------------------------ alerts (components/alerts)
 export { AlertsView } from "../alerts/view";
@@ -99,14 +100,51 @@ function NotificationsSection() {
     </>);
 }
 
-function ConnectionsSection({ ig }: { ig: Integrations }) {
+/** Connect the purchase mailbox (IMAP, read-only). Bid emails are then read every two minutes and filed under the right
+ *  package when the subject carries its reference (e.g. RFQ-TRF-01) and the sender is an invited supplier. */
+function mailboxHint(st: MailboxStatus | null | undefined, t: (s: string) => string): string {
+  if (st?.error) return st.error;
+  if (!st?.last_checked_at) return t("Bid emails are read automatically (read-only). First check within two minutes.");
+  const at = new Date(st.last_checked_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return `${t("Last checked")} ${at}, ${st.last_read ?? 0} ${t("emails read")}.`;
+}
+
+function MailboxForm({ account, status, reload }: { account?: string | null; status?: MailboxStatus | null; reload: () => void }) {
+  const { t, toast } = useApp();
+  const [open, setOpen] = useState(!account);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true);
+    try {
+      await api("/integrations/imap", { method: "POST", body: { host: String(f.get("host")), user: String(f.get("user")), password: String(f.get("password")), folder: "INBOX" } });
+      toast(t("Mailbox connected. New bid emails are read every two minutes."), "ok"); setOpen(false); reload();
+    } catch (er) { toast(errorText(er), "bad"); } finally { setBusy(false); }
+  };
+  if (!open) return (
+    <Row label={t("Purchase mailbox")} hint={mailboxHint(status, t)}><span className="row nowrap u-gap-8">
+      <Chip label={account || t("Connected")} cls={status?.error ? "bad" : "ok"} />
+      <button className="ghost sm" onClick={() => setOpen(true)}>{t(status?.error ? "Reconnect" : "Change")}</button></span></Row>);
+  return (
+    <form className="mbx-form" onSubmit={submit}>
+      <b>{t("Connect your purchase mailbox")}</b>
+      <p className="small muted">{t("QUVI reads new emails (never sends or deletes). Put the package reference, e.g. RFQ-TRF-01, in your RFQ subject so replies are matched. For Gmail: turn on IMAP and use an app password.")}</p>
+      <div className="grid g3 u-gap-12">
+        <label>{t("Mail server")}<input name="host" required defaultValue="imap.gmail.com" /></label>
+        <label>{t("Email address")}<input name="user" type="email" required placeholder="purchase@yourcompany.com" defaultValue={account || ""} /></label>
+        <label>{t("App password")}<input name="password" type="password" required autoComplete="off" /></label></div>
+      <div><button disabled={busy}><Icon name="link" size={14} />{busy ? t("Checking the mailbox…") : t("Connect mailbox")}</button></div>
+    </form>);
+}
+
+function ConnectionsSection({ ig, reload }: { ig: Integrations; reload: () => void }) {
   const { t, toast } = useApp();
   const rows: [string, string, boolean, string | null][] = [
-    ...Object.entries(ig.email || {}).map(([k, v]) => [`${humanize(k)} ${t("mailbox")}`, t("Reads bid emails sent to your purchase inbox"),
+    ...Object.entries(ig.email || {}).filter(([k]) => k !== "gmail").map(([k, v]) => [`${humanize(k)} ${t("mailbox")}`, t("Reads bid emails sent to your purchase inbox"),
       !!v.connected, k !== "imap" ? k : null] as [string, string, boolean, string | null]),
     [t("Outgoing email"), t("Sends invitations and alerts"), !!ig.smtp_configured, null],
     [t("SMS and phone calls"), t("Sends critical alerts to mobiles"), !!ig.twilio_configured, null]];
-  return (
+  return (<>
+    <GmailConnectCard />
     <Panel icon="link" tone="info" title={t("Connections")} sub={t("Mailbox access is read-only. The app never sends from your mailbox.")}
       extra={<button className="ghost sm" id="testalert"
         onClick={async () => { try { await api("/integrations/test-alert", { method: "POST" }); toast(t("Test alert sent."), "ok"); } catch (e) { toast(errorText(e), "bad"); } }}>
@@ -117,7 +155,8 @@ function ConnectionsSection({ ig }: { ig: Integrations }) {
           {!ok && oauth && <button className="ghost sm" data-oauth={oauth}
             onClick={async () => { try { location.href = (await api<{ authorize_url: string }>(`/integrations/${oauth}/connect`)).authorize_url; } catch (e) { toast(errorText(e), "bad"); } }}>{t("Connect")}</button>}</span>
             </Row>))}</div>
-    </Panel>);
+      <MailboxForm account={ig.imap_account} status={ig.imap_status} reload={reload} />
+    </Panel></>);
 }
 
 function AiSection({ ai }: { ai?: AiModels }) {
@@ -161,17 +200,20 @@ function DataSection({ st }: { st: SettingsResponse }) {
     </>);
 }
 
+/** Back from Google's sign-in (/settings/?connected=gmail): open Connections. */
+const cameFromSignIn = (): boolean => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("connected");
+
 export function SettingsView() {
   const { t } = useApp();
   const hash = useHash();
   const [picked, setSec] = useState<Section | null>(null);
-  const sec: Section = picked ?? (hash === "appearance" ? "appearance" : "profile");
+  const sec: Section = picked ?? (hash === "appearance" ? "appearance" : hash === "connections" || cameFromSignIn() ? "connections" : "profile");
   const [d, err, reload] = useLoad(async () => { const [st, ig] = await Promise.all([api<SettingsResponse>("/settings"), api<Integrations>("/integrations")]); return { st, ig }; }, []);
   const body = useMemo(() => {
     if (!d) return null;
     return sec === "profile" ? <ProfileSection st={d.st} /> : sec === "access" ? <AccessSection /> : sec === "appearance" ? <AppearanceSection /> : sec === "notifications" ? <NotificationsSection />
-      : sec === "connections" ? <ConnectionsSection ig={d.ig} /> : sec === "ai" ? <AiSection ai={d.st.ai_models} /> : <DataSection st={d.st} />;
-  }, [d, sec]);
+      : sec === "connections" ? <ConnectionsSection ig={d.ig} reload={reload} /> : sec === "ai" ? <AiSection ai={d.st.ai_models} /> : <DataSection st={d.st} />;
+  }, [d, sec, reload]);
   if (err) return <ErrorCard err={err} retry={reload} />;
   return (
     <><PageHead icon="settings" title={t("Settings")} sub={t("Your profile, how the app looks, how you are notified, and your project data.")} />

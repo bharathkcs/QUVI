@@ -1,4 +1,4 @@
-"""Output checks on an answer before it is shown (IMPROVEMENT_PLAN Ask-01).
+"""Output checks on an answer before it is shown (Ask-01).
 
 An answer is refused when it contains award / approval wording (chat never awards or approves anything),
 an instruction to bypass a process, a role change, or a verdict override. A refusal must say why:

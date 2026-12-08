@@ -201,6 +201,11 @@ _RULES_ONLY = (
     "tax_line",
     "boq",
     "currency_assumed",
+    "dollar_assumed",
+    "delivery_multiple",
+    "validity_conflict",
+    "rating",
+    "rating_line",
 )
 
 

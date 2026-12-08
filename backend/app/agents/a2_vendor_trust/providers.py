@@ -24,7 +24,7 @@ import httpx
 from rapidfuzz import fuzz
 
 from app.agents.a2_vendor_trust.agent import MockRegistryProvider, RegistryProvider
-from app.config import REPO_ROOT
+from app.config import REPO_ROOT, get_settings
 from app.security import ssrf
 
 log = logging.getLogger("a2.providers")
@@ -104,8 +104,10 @@ class LiveRegistryProvider(RegistryProvider):
     def __init__(self, debarment_dir: str | None = None, sam_api_key: str | None = None, whois_enabled: bool | None = None,
                  client: httpx.Client | None = None):
         self.debarment_dir: str = debarment_dir or os.getenv("DEBARMENT_LISTS_DIR") or "data/debarment"
-        self.sam_api_key = sam_api_key if sam_api_key is not None else os.getenv("SAM_GOV_API_KEY", "")
-        self.whois_enabled = whois_enabled if whois_enabled is not None else os.getenv("WHOIS_ENABLED", "false").lower() == "true"
+        s = get_settings()
+        self.sam_api_key = sam_api_key if sam_api_key is not None else (os.getenv("SAM_GOV_API_KEY") or s.sam_gov_api_key)
+        self.whois_enabled = whois_enabled if whois_enabled is not None else (
+            os.getenv("WHOIS_ENABLED", str(s.whois_enabled)).lower() == "true")
         self.client = client
 
     def lookup(self, identity: dict[str, Any]) -> dict[str, Any] | None:
@@ -129,6 +131,10 @@ class LiveRegistryProvider(RegistryProvider):
                                      "url": RDAP_URL.format(domain=dom)}
             except Exception as e:
                 log.warning("RDAP lookup failed for %s: %s", dom, e)
+        if name:
+            from app.agents.a2_vendor_trust.web_research import research_supplier
+            web = research_supplier(name, identity, dom)
+            rec |= {k: v for k, v in web.items() if k not in rec}      # registry answers win over web findings
         return rec or None
 
     def debarment(self) -> dict[str, Any]:
@@ -137,7 +143,7 @@ class LiveRegistryProvider(RegistryProvider):
 
 
 def make_provider() -> RegistryProvider:
-    mode = os.getenv("REGISTRY_MODE", "mock").lower()
+    mode = (os.getenv("REGISTRY_MODE") or get_settings().registry_mode or "mock").lower()
     if mode == "live":
         return LiveRegistryProvider()
     return MockRegistryProvider()

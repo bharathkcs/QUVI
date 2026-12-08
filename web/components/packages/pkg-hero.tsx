@@ -45,13 +45,13 @@ function heroFacts(d: PackageData, t: (k: string) => string): Fact[] {
   ];
 }
 
-/** "Stage 4 of 5 · Supplier awarded next": where the package is, in one chip. */
+/** "Stage 4 of 5 · Next: Supplier awarded": where the package is, in one chip. */
 function StageChip({ steps }: { steps: [string, boolean][] }) {
   const { t } = useApp();
   const done = steps.filter(([, ok]) => ok).length;
   const next = steps.find(([, ok]) => !ok);
   return <span className="pk3-tag" title={steps.map(([l, ok]) => `${ok ? "✓" : "○"} ${t(l)}`).join(" · ")}><Icon name="flag" size={12} />
-    {t("Stage")} {Math.min(done + 1, steps.length)} {t("of")} {steps.length}{next ? ` · ${t(next[0])}` : ` · ${t("done")}`}</span>;
+    {t("Stage")} {Math.min(done + 1, steps.length)} {t("of")} {steps.length}{next ? ` · ${t("Next")}: ${t(next[0])}` : ` · ${t("done")}`}</span>;
 }
 
 export function PackageHero({ d }: { d: PackageData }) {
@@ -72,7 +72,7 @@ export function PackageHero({ d }: { d: PackageData }) {
             <span className="pk3-tag"><Icon name="layers" size={12} />{humanize(p.category)}</span><span className="pk3-tag"><Icon name="file" size={12} />{t("Reference")} <b className="mono">{p.rfq_ref}</b></span>
             <StageChip steps={packageSteps(d)} />
             {isOpenStage(p.status) && <DeadlineChip deadline={p.deadline} open />}
-            {p.opened_early_by && <b>{t("Opened early by")} {p.opened_early_by}</b>}</p>
+            </p>
         </div>
         {feature("ask_why") && <button className="ghost pk3-ask" onClick={() => ask(`Summarise the bids for ${p.code}`)}><Icon name="sparkles" size={15} />{t("Ask about this package")}</button>}
       </div>

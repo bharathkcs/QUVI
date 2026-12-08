@@ -73,3 +73,6 @@ docs/specification/
 reports/*
 !reports/calibration.md
 web/test-results/
+
+# TRACK03 Step 4: real public-record PDFs are fetched, never committed
+eval/real_public/*.pdf

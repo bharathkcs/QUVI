@@ -48,9 +48,13 @@ test("admin console: an admin sees the overview; a normal user gets the plain 40
   await page.context().addCookies((await admin.storageState()).cookies);
   await admin.dispose();
   await page.goto("/console");
-  await expect(page.getByRole("complementary", { name: "Console navigation" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Console sections" })).toBeVisible();
   const name = page.getByLabel("Your name");
   if (await name.count()) { await name.fill("E2E Admin"); await page.getByRole("button", { name: "Continue" }).click(); }
   await expect(page.locator("#main h1, #main h2").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Agent runs per day" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Vendor trust" })).toBeVisible();
+  await expect(page.getByText("Open alerts")).toBeVisible();
+  await page.screenshot({ path: "D:/dev-cache/admin-overview.png", fullPage: true });
   await checkA11y(page, "admin console");
 });

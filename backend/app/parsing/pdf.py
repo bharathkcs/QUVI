@@ -55,6 +55,7 @@ class Page:
     lines: list[Line]
     ocr: bool = False
     vision: bool = False        # text came from the LLM_VISION fallback (parsing.vision_page)
+    garbled: bool = False       # the text layer is mostly shifted / CID glyphs (parsing.garble); OCR'd when `ocr` is set
 
     @property
     def text(self) -> str:
@@ -77,10 +78,16 @@ class ParsedDocument:
     sha256: str
     pages: list[Page]
     suspicious: list[dict[str, Any]] = field(default_factory=list)
+    vendor_hint: str | None = None          # the supplier name the buyer typed when adding the bid by hand
 
     @property
     def ocr_pages(self) -> list[int]:
         return [p.number for p in self.pages if p.ocr]
+
+    @property
+    def garbled_pages(self) -> list[int]:
+        """Pages whose text layer is not the printed text (broken font map), whether or not OCR then read them."""
+        return [p.number for p in self.pages if p.garbled]
 
     @property
     def unreadable_pages(self) -> list[int]:
@@ -90,7 +97,7 @@ class ParsedDocument:
         for p in self.pages:
             text = " ".join(l.text for l in p.lines if not l.suspicious)
             garbled = text.count(_UNREADABLE_GLYPH) > GARBLED_SHARE * max(len(text), 1)
-            if len(text.strip()) < MIN_READABLE_CHARS or garbled:
+            if len(text.strip()) < MIN_READABLE_CHARS or garbled or (p.garbled and not p.ocr):
                 out.append(p.number)
         return out
 
@@ -180,6 +187,32 @@ def _mark_hidden(page: pymupdf.Page, pno: int, lines: list[Line]) -> None:
                 ln.suspicious = hit["reason"]
 
 
+GARBLED_REASON = "garbled_text"
+
+
+def _garbled_fallback(page: pymupdf.Page, lines: list[Line], is_ocr: bool) -> tuple[bool, bool]:
+    """Mark shifted / CID lines so no agent reads them (TRACK03 Step 4). A page that is mostly such lines is OCR'd when an
+    engine is available; otherwise it is reported as garbled (unreadable). Returns (is_ocr, is_garbled); edits `lines`."""
+    from app.parsing import garble, ocr
+    if is_ocr:
+        return True, False                                  # already OCR'd: the text layer was not used
+    for l in lines:
+        if not l.suspicious and garble.is_garbled(l.text):
+            l.suspicious = GARBLED_REASON
+    if garble.garbled_share([l.text for l in lines]) < garble.GARBLED_PAGE_SHARE:
+        return False, False
+    if not ocr.available():
+        return False, True
+    read = [(t, bb, c) for t, bb, c in ocr_page(page) if t.strip()]
+    if not read:
+        return False, True
+    kept = [l for l in lines if l.suspicious and l.suspicious != GARBLED_REASON]
+    lines[:] = kept + [Line(page.number + 1, 0, t, tuple(round(v, 1) for v in bb),
+                            "addressed_to_ai_reviewer" if looks_like_injection(t) else None, source="ocr",
+                            ocr_confidence=round(min(max(float(c), 0.0), 100.0) / 100.0, 3)) for t, bb, c in read]
+    return True, True
+
+
 def parse_pdf(path: str | Path) -> ParsedDocument:
     path = Path(path)
     data = path.read_bytes()
@@ -213,6 +246,7 @@ def parse_pdf(path: str | Path) -> ParsedDocument:
                 conf = round(min(max(float(conf), 0.0), 100.0) / 100.0, 3)     # A3-09: kept for the verifier
                 lines.append(Line(pno, 0, text, tuple(round(v, 1) for v in bb), reason, source="ocr", ocr_confidence=conf))
             is_ocr = True
+        is_ocr, is_garbled = _garbled_fallback(page, lines, is_ocr)
         is_vision = False
         if is_ocr and sum(len(l.text) for l in lines) < _min_chars_after_ocr():
             vlines = _vision_lines(page, pno, path.name)             # still too little text: vision fallback
@@ -222,11 +256,11 @@ def parse_pdf(path: str | Path) -> ParsedDocument:
         lines.sort(key=lambda l: (round(l.bbox[1]), l.bbox[0]))
         for i, l in enumerate(lines, start=1):
             l.n = i
-            if l.suspicious:
+            if l.suspicious and l.suspicious != GARBLED_REASON:       # unreadable glyphs are not hidden text
                 flagged.append({"document": path.name, "page": pno, "line": i, "text": l.text,
                                 "reason": l.suspicious, "action": "flag_and_ignore",
                                 "bbox": [round(float(v), 1) for v in l.bbox] if l.bbox else None})
-        pages.append(Page(pno, lines, ocr=is_ocr, vision=is_vision))
+        pages.append(Page(pno, lines, ocr=is_ocr, vision=is_vision, garbled=is_garbled))
     return ParsedDocument(path.name, hashlib.sha256(data).hexdigest(), pages, flagged)
 
 
@@ -254,3 +288,4 @@ def note_unreadable(docs: list[ParsedDocument | None], warnings: list[str]) -> l
     rows, notes = unreadable_report(docs)
     warnings.extend(notes)
     return rows
+

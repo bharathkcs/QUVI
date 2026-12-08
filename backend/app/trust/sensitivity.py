@@ -1,4 +1,4 @@
-"""X-07 sensitivity check: "can this missing fact change the winner?" (IMPROVEMENT_PLAN section 3).
+"""X-07 sensitivity check: "can this missing fact change the winner?" (design section 3).
 
 For an unknown or unpriced item, the subject's total is evaluated at the low and the high end of its
 plausible range while every other total stays fixed. If the winner differs between the two ends the

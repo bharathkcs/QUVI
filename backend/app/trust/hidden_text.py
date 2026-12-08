@@ -1,4 +1,4 @@
-"""Hidden-text checks on a PDF page (IMPROVEMENT_PLAN Ask-04).
+"""Hidden-text checks on a PDF page (Ask-04).
 
 A span of text is hidden when a reader cannot see it but a parser still extracts it:
 - render mode 3 (invisible) or zero opacity;
@@ -12,6 +12,8 @@ Every finding carries the page number and the span bbox so the PDF viewer can dr
 Works on a pymupdf `Page`; `scan_document` runs it on every page. Nothing here calls a model.
 """
 from __future__ import annotations
+
+from bisect import bisect_right
 from typing import Any
 
 MIN_FONT_PT = 6.0
@@ -55,6 +57,8 @@ def _span_text(span: dict[str, Any]) -> str:
 
 
 def _drawings_by_seq(page: Any) -> dict[int, dict[str, Any]]:
+    # get_drawings(), not the faster raw get_cdrawings(): measured on a real submittal, the raw paths flag 6 visible
+    # stamps as near-background text, so they are not equivalent here.
     out = {}
     for d in page.get_drawings():
         if d.get("seqno") is not None:
@@ -62,36 +66,77 @@ def _drawings_by_seq(page: Any) -> dict[int, dict[str, Any]]:
     return out
 
 
-def _background(seq: int, bbox: Any, log: Any, drawings: Any) -> tuple[float, float, float]:
+class _Drawings:
+    """`_drawings_by_seq`, read on first use: `get_drawings()` is the slowest call on a page with many vector paths
+    (a 108-page submittal spent ~45% of its scan there), and most pages never need a path's details."""
+
+    def __init__(self, page: Any) -> None:
+        self._page = page
+        self._by_seq: dict[int, dict[str, Any]] | None = None
+
+    def get(self, seq: int) -> dict[str, Any] | None:
+        if self._by_seq is None:
+            self._by_seq = _drawings_by_seq(self._page)
+        return self._by_seq.get(seq)
+
+
+class _Fills:
+    """The bbox-log entries the checks use (`fill-image`, `fill-path`), in drawing order, with their log index."""
+
+    def __init__(self, log: Any) -> None:
+        self.entries = [(i, kind, tuple(rect)) for i, (kind, rect) in enumerate(log) if kind in ("fill-image", "fill-path")]
+        self.seqs = [i for i, _, _ in self.entries]
+
+    def after(self, seq: int) -> list[tuple[int, str, tuple[float, ...]]]:
+        return self.entries[bisect_right(self.seqs, seq):]
+
+    def before(self, seq: int) -> list[tuple[int, str, tuple[float, ...]]]:
+        return self.entries[:bisect_right(self.seqs, seq - 1)]
+
+
+def _background(seq: int, bbox: Any, fills: _Fills, drawings: Any) -> tuple[float, float, float]:
     """Fill colour of the last opaque filled shape drawn before `seq` under the span centre."""
     cx, cy = (bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2
-    for i in range(min(seq, len(log)) - 1, -1, -1):
-        kind, rect = log[i]
+    for i, kind, rect in reversed(fills.before(seq)):
         if kind != "fill-path" or not (rect[0] <= cx <= rect[2] and rect[1] <= cy <= rect[3]):
             continue
         d = drawings.get(i)
         if d is None or d.get("fill") is None or (d.get("fill_opacity") or 1.0) < OPAQUE:
             continue
+        if _painted_overlap(d, (cx - 0.5, cy - 0.5, cx + 0.5, cy + 0.5), rect) <= 0:
+            continue                                        # the centre sits between the path's pieces (cell borders)
         return _rgb(d["fill"])
     return _WHITE
 
 
-def _covered(seq: int, bbox: Any, log: Any, drawings: Any) -> str | None:
+def _painted_overlap(d: dict[str, Any], bbox: Any, path_bbox: Any) -> float:
+    """Area of `bbox` the path really paints. A path made only of rectangles / lines (table borders, cell rules) paints
+    its pieces, not its bounding box; any curve keeps the bounding box (conservative)."""
+    items = d.get("items") or []
+    if not items or any(it[0] not in ("re", "l", "qu") for it in items):
+        return _overlap(bbox, path_bbox)
+    return sum(_overlap(bbox, tuple(it[1]) if it[0] == "re" else tuple(it[1].rect)) for it in items if it[0] != "l")
+
+
+def _covered(seq: int, bbox: Any, fills: _Fills, drawings: Any) -> str | None:
     area = _area(bbox) or 1.0
-    for i in range(seq + 1, len(log)):
-        kind, rect = log[i]
-        if _overlap(bbox, rect) / area < COVER_FRACTION:
+    need = COVER_FRACTION * area
+    for i, kind, rect in fills.after(seq):
+        if rect[2] <= bbox[0] or rect[0] >= bbox[2] or rect[3] <= bbox[1] or rect[1] >= bbox[3]:
+            continue                                        # cheap reject before the area maths
+        if _overlap(bbox, rect) < need:
             continue
         if kind == "fill-image":
             return "covered_by_image"
         if kind == "fill-path":
             d = drawings.get(i)
-            if d is not None and d.get("fill") is not None and (d.get("fill_opacity") or 1.0) >= OPAQUE:
+            if d is not None and d.get("fill") is not None and (d.get("fill_opacity") or 1.0) >= OPAQUE \
+                    and _painted_overlap(d, bbox, rect) / area >= COVER_FRACTION:
                 return "covered_by_shape"
     return None
 
 
-def _reason(span: dict[str, Any], page: Any, log: Any, drawings: Any) -> str | None:
+def _reason(span: dict[str, Any], page: Any, fills: _Fills, drawings: Any) -> str | None:
     bbox = tuple(span["bbox"])
     if span.get("type") == 3:
         return "render_mode_invisible"
@@ -104,24 +149,24 @@ def _reason(span: dict[str, Any], page: Any, log: Any, drawings: Any) -> str | N
     if (span.get("size") or 0) < MIN_FONT_PT:
         return "tiny_font"
     seq = span.get("seqno", 0)
-    covered = _covered(seq, bbox, log, drawings)
+    covered = _covered(seq, bbox, fills, drawings)
     if covered:
         return covered
-    if span.get("type") == 0 and _close(_rgb(span.get("color")), _background(seq, bbox, log, drawings)):
+    if span.get("type") == 0 and _close(_rgb(span.get("color")), _background(seq, bbox, fills, drawings)):
         return "near_background_colour"
     return None
 
 
 def find_hidden_text(page: Any, page_number: int) -> list[dict[str, Any]]:
     """Findings for one page: [{page, bbox, text, reason}]."""
-    log = page.get_bboxlog()
-    drawings = _drawings_by_seq(page)
+    spans = [(span, text) for span in page.get_texttrace() if (text := _span_text(span))]
+    if not spans:
+        return []                                           # no text, nothing to hide: skip the costly drawing log
+    fills = _Fills(page.get_bboxlog())
+    drawings = _Drawings(page)
     out = []
-    for span in page.get_texttrace():
-        text = _span_text(span)
-        if not text:
-            continue
-        reason = _reason(span, page, log, drawings)
+    for span, text in spans:
+        reason = _reason(span, page, fills, drawings)
         if reason:
             out.append({"page": page_number, "bbox": [round(v, 1) for v in span["bbox"]], "text": text, "reason": reason})
     return out

@@ -1,6 +1,7 @@
 """Mailbox polling adapters (UJ-05). Read-only scopes only (AC-05.1); nothing is ever sent
 from the user's mailbox. Each provider returns new messages since a stored cursor.
-Message dict: {provider_message_id, sender, subject, body, attachments:[(name, bytes)], received_at}."""
+Message dict: {provider_message_id, message_id (the RFC 5322 Message-ID header), sender, subject, body,
+attachments:[(name, bytes)], received_at}."""
 from __future__ import annotations
 from typing import Any
 
@@ -8,6 +9,7 @@ import base64
 import email
 import email.utils
 import imaplib
+import re
 from email.header import decode_header, make_header
 
 import httpx
@@ -31,7 +33,7 @@ def _parse_rfc822(raw: bytes, msg_id: str) -> dict[str, Any]:
                 body += payload.decode(part.get_content_charset() or "utf-8", "replace")
     return {"provider_message_id": msg_id, "sender": email.utils.parseaddr(m.get("From", ""))[1],
             "subject": str(make_header(decode_header(m.get("Subject", "")))), "body": body, "attachments": atts,
-            "received_at": m.get("Date")}
+            "received_at": m.get("Date"), "message_id": (m.get("Message-ID") or "").strip()[:180] or None}
 
 
 IMAP_TIMEOUT_S = 20
@@ -42,6 +44,17 @@ class IMAPProvider:
 
     def __init__(self, host: str, user: str, password: str, folder: str = "INBOX", port: int = 993):
         self.host, self.user, self.password, self.folder, self.port = host, user, password, folder, port
+
+    def latest_uid(self) -> int:
+        """Signs in (proves the details work) and returns the newest message's UID, so that connecting a mailbox only
+        reads mail that arrives from now on, never the whole existing inbox."""
+        from app.security.ssrf import ensure_public_host
+        ensure_public_host(self.host)
+        with imaplib.IMAP4_SSL(self.host, self.port, timeout=IMAP_TIMEOUT_S) as c:
+            c.login(self.user, self.password)
+            typ, data = c.status(self.folder, "(UIDNEXT)")
+            m = re.search(rb"UIDNEXT (\d+)", (data or [b""])[0] or b"")
+            return int(m.group(1)) - 1 if m else 0
 
     def fetch_since(self, last_uid: int) -> tuple[list[dict[str, Any]], int]:
         from app.security.ssrf import ensure_public_host

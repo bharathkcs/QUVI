@@ -17,6 +17,14 @@ from app.config import REPO_ROOT
 PDF = (REPO_ROOT / "sample_docs/bid_vendor_C.pdf").read_bytes()
 
 
+@pytest.fixture(autouse=True)
+def _public_dns(monkeypatch):
+    """Providers fetch through app.security.ssrf, which resolves the host first; stub DNS so these mocked-HTTP tests do
+    not fail when the machine is offline (a real lookup made them flaky)."""
+    from app.security import ssrf
+    monkeypatch.setattr(ssrf, "resolve", lambda host: ["151.101.1.1"])
+
+
 def _port():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -136,6 +144,9 @@ def test_gmail_oauth_and_polling(monkeypatch):
         httpx.Response(200, json={"access_token": "at-2", "expires_in": 3600})])
     raw = base64.urlsafe_b64encode(_rfc822("Our bid RFQ-SWG-01", "tenders@vendor-c.example", "Bid attached.", PDF)).decode()
     respx.get("https://gmail.googleapis.com/gmail/v1/users/me/messages").mock(return_value=httpx.Response(200, json={"messages": [{"id": "g1"}]}))
+    respx.get("https://gmail.googleapis.com/gmail/v1/users/me/profile").mock(
+        return_value=httpx.Response(200, json={"historyId": "800", "emailAddress": "mail@example.com"}))
+    respx.get("https://gmail.googleapis.com/gmail/v1/users/me/history").mock(return_value=httpx.Response(200, json={"historyId": "801"}))
     getmsg = respx.get("https://gmail.googleapis.com/gmail/v1/users/me/messages/g1").mock(
         return_value=httpx.Response(200, json={"raw": raw, "historyId": "900"})
     )
@@ -149,7 +160,13 @@ def test_gmail_oauth_and_polling(monkeypatch):
             f"/api/v1/packages/{pk['id']}/invites",
             json={"deadline": "2030-01-01T00:00:00Z", "vendors": [{"name": "Vendor C", "email": "tenders@vendor-c.example"}]},
         )
-        url = c.get("/api/v1/integrations/gmail/connect").json()["authorize_url"]
+        from app import runtime_config
+        from app.db import get_engine as _engine
+        from sqlalchemy.orm import sessionmaker as _sm
+        with _sm(_engine())() as cfg_db:                      # the admin console switches "Connect your Gmail" on
+            runtime_config.set_value(cfg_db, "features.gmail_connect", True, "test")
+            cfg_db.commit()
+        url = c.post("/api/v1/integrations/gmail/connect", json={"agree": True}).json()["authorize_url"]
         assert "gmail.readonly" in url and "state=" in url
         state = httpx.URL(url).params["state"]
         assert c.get("/api/v1/integrations/gmail/callback", params={"code": "c0", "state": "forged"}, follow_redirects=False).status_code == 400

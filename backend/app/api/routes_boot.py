@@ -1,4 +1,4 @@
-"""HANDOFF 2.B: one boot request instead of a waterfall.
+"""Speed: one boot request instead of a waterfall.
 
 The UI used to ask, one after the other: runtime config + session, then strings, then projects, then announcements.
 On a phone each round trip cost a few hundred milliseconds before anything could be drawn. `GET /bootstrap` returns

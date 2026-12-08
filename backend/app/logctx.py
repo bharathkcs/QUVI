@@ -1,4 +1,4 @@
-"""Request id carried through every log line of a request (IMPROVEMENT_PLAN R-06).
+"""Request id carried through every log line of a request (R-06).
 
 The HTTP middleware sets the id; `RequestIdFilter` copies it onto each log record so the JSON formatter can
 write it. A caller-supplied `X-Request-ID` is accepted only if it is short and made of safe characters (no log

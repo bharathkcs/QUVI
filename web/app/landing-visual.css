@@ -1,15 +1,15 @@
-/* Landing illustration (lv-*), shown in the hero on the dark canvas: documents -> agent hub (nine agents) -> answer,
-   plus the small hub on the sign-in panel (.lv-mini, six agents). Theme tokens only (the landing re-points them to dark values), transform/opacity/box-shadow motion only, declared under the reduced-motion setting: no-preference
+/* Landing illustration (lv-*), shown in the hero on the light canvas: documents -> agent hub (nine agents) -> answer,
+   plus the small hub on the sign-in panel (.lv-mini, six agents). Theme tokens only (the landing re-points them), transform/opacity/box-shadow motion only, declared under the reduced-motion setting: no-preference
    (the global reduced-motion rule in utilities.css also stops it for Settings > Appearance). */
 @layer components, utilities, mono;
 @layer mono {
   .lv-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 64px 290px 64px minmax(0, 1fr); align-items: center; gap: 0;
     padding: 36px 32px; border-radius: 26px; border: 1px solid var(--line); overflow: hidden; backdrop-filter: blur(8px);
-    box-shadow: var(--shadow-pop), inset 0 1px 0 rgba(255, 255, 255, .08);
+    box-shadow: var(--shadow-pop);
     background: radial-gradient(45% 80% at 50% 50%, var(--c-violet-bg) 0%, transparent 70%), radial-gradient(40% 60% at 0% 0%, var(--c-teal-bg) 0%, transparent 70%),
-      radial-gradient(40% 60% at 100% 100%, var(--c-iris-bg) 0%, transparent 70%), rgba(255, 255, 255, .04); }
+      radial-gradient(40% 60% at 100% 100%, var(--c-iris-bg) 0%, transparent 70%), #fff; }
   .lv-stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
-    background-image: radial-gradient(rgba(255, 255, 255, .12) 1px, transparent 1px); background-size: 22px 22px; mask-image: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent 100%); }
+    background-image: radial-gradient(rgba(79, 70, 229, .14) 1px, transparent 1px); background-size: 22px 22px; mask-image: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent 100%); }
 
   /* documents */
   .lv-docs { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }

@@ -1,4 +1,4 @@
-"""Check-skill registry (IMPROVEMENT_PLAN A4-10).
+"""Check-skill registry (A4-10).
 
 One check = one function in one module of this package, registered by name:
 

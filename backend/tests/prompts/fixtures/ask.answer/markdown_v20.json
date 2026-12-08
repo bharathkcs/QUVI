@@ -1,0 +1,9 @@
+{"version": "2.0",
+ "variables": {"question": "Compare the three bids side by side.", "summary": "", "turns": []},
+ "sources": [
+   {"id": "S1", "text": "Vendor A Switchgear Pvt Ltd (synthetic) quoted price INR 4,20,00,000. Adders: no excluded items. Leveled total price including freight, testing and all excluded items: INR 4,20,00,000 (INR 4.20 Cr).\nVendor C Power Systems (synthetic) quoted price INR 4,00,00,000. Adders: no excluded items. Leveled total price including freight, testing and all excluded items: INR 4,00,00,000 (INR 4.00 Cr).", "file": "saved result Bid leveling"},
+   {"id": "S2", "text": "Price valid for 30 days from date of quotation.", "file": "bid_vendor_C.pdf", "page": 2, "lines": "3-3"}],
+ "response": {"answer_markdown": "Vendor C has the lowest leveled total at INR 4.00 Cr [S1].\n\n| Supplier | Leveled total | Price validity |\n|---|---|---|\n| Vendor A | INR 4.20 Cr [S1] | not stated |\n| Vendor C | INR 4.00 Cr [S1] | 30 days [S2] |",
+   "abstain": false, "abstain_reason": null,
+   "follow_ups": ["Why is Vendor B not comparable?", "What are the risks in Vendor C's bid?", "What is the award readiness status?"]},
+ "expect": {"abstain": false, "follow_ups[0]": "Why is Vendor B not comparable?"}}

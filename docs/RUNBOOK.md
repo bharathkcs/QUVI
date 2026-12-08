@@ -164,3 +164,34 @@ decisions and the audit chain are kept until a user or admin deletes them (delet
 Python dependencies are pinned in `backend/requirements.lock` (`==`). Hash-pinned installs (`pip install --require-hashes`) need a
 lock generated with hashes for the Linux target (`pip-compile --generate-hashes` in a Linux container); this has not been done
 because Docker is not available on the build machine. JavaScript: `web/package-lock.json` with `npm ci`; `npm audit --omit=dev` runs in CI.
+
+## 10. TRACK03 go-live (2026-12-07)
+
+Use the Railway steps in section 2 (Deploy). Before going live, also do these:
+
+1. **Database.**
+   - Use PostgreSQL. Set `DATABASE_URL` to the Railway Postgres URL, as `postgresql+psycopg://...`.
+   - `deploy/start.sh` runs `alembic upgrade head` on start, unless `MIGRATE_ON_START=false`.
+   - Three new migrations, all additive: `c4d5e0de0014` (jobs), `d6e7f0de0015` (email inbox columns) and `e8f9f0de0016`
+     (item ETA columns).
+2. **Background jobs.**
+   - With one web process, `JOBS_RUNNER=thread` is enough (`JOBS_POOL_SIZE` threads, default 2).
+   - With several processes or replicas, set `CELERY_BROKER_URL` (Redis) and run the `worker` service, which handles
+     `app.conductor.tasks.run_job`. `JOBS_RUNNER` then defaults to `celery`.
+   - Jobs left `queued` or `running` by a restart are picked up again at start (`jobs.recover()`).
+3. **Backups.** Schedule `python scripts/backup.py` daily, and test a restore once with `scripts/restore.py` (section 6).
+4. **Rate limits.**
+   - Uploads are limited to `RATE_LIMIT_UPLOAD_PER_MIN` (30). This now includes bulk supplier-name suggestions.
+   - Stateless agent calls are limited to `RATE_LIMIT_AGENTS_PER_MIN` (20).
+   - Keep `RATE_LIMITS` on. With more than one replica, set `REDIS_URL` so replicas share the counts.
+5. **Admins.** Set `ADMIN_SELF_CLAIM=false` once the admins in `ADMIN_EMAILS` have signed up.
+6. **GeoIP.** Set `GEOIP_AUTO_UPDATE=true` on Docker / Railway, so the free DB-IP Lite database is fetched on start.
+7. **Outbound switches.**
+   - These stay `off` until the owner approves each outside service: `AGENT_URL_FETCH`, `VENDOR_DISCOVERY`
+     (+ `OPENCORPORATES_API_TOKEN`, optional `OPENCORPORATES_JURISDICTION`), `ALTERNATIVES_WEB_SEARCH` (+ `CATALOGUE_URLS` / `BRAVE_SEARCH_API_KEY`),
+     `CARRIER_TRACKING` and `REGISTRY_MODE=live`.
+   - `REAL_PUBLIC_DIR` is only for the evaluation script, never production.
+8. **Secrets.**
+   - Rotate the OpenAI key and the Gmail app password. Both were shared in chat.
+   - Put the new values only in the platform's secret settings.
+

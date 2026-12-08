@@ -12,14 +12,14 @@ from pathlib import Path
 import app.models as models_pkg
 
 # Table count of Base.metadata measured on the single-file module before the split.
-EXPECTED_TABLE_COUNT = 59  # +vendor_delivery_history (A5 delivery-history import), +sign_in_events (console sign-in log)
+EXPECTED_TABLE_COUNT = 60  # +vendor_delivery_history (A5 delivery-history import), +sign_in_events (console sign-in log), +jobs (TRACK03 Step 1)
 MAX_MODULE_LINES = 400
 
 # Every model class / helper importable from the old app/models.py.
 DOMAIN_NAMES = (
     "AdminAccess", "AdminSession", "AgentRun", "Alert", "AlternativeRow", "AnalyticsSession",
     "Announcement", "AskMessage", "AskSession", "AuditLog", "Base", "Bid", "Certificate", "ChunkRow",
-    "Clarification", "ClauseResult", "ConfigEntry", "ConfigHistory", "ContentString", "ContentTemplate",
+    "Clarification", "ClauseResult", "ConfigEntry", "Job", "ConfigHistory", "ContentString", "ContentTemplate",
     "Correction", "Decision", "DecisionInput", "Document", "EMBEDDING_DIM", "EmailMessage", "Embedding",
     "EvidenceRow", "Extraction", "GeoPoint", "Integration", "Invite", "Item", "ItemAlias",
     "LeadTimePrediction", "LevelingLine", "LevelingRun", "LlmCall", "MlModel", "NavItem", "OutboxEvent",

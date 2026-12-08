@@ -80,6 +80,10 @@ class Settings(BaseSettings):
     llm_replay_id: str = "demo"
     anthropic_api_key: str = ""
     openai_api_key: str = ""
+    # ---- Supplier checks (Vendor trust). Read from .env too; the process environment still wins.
+    supplier_web_research: str = "off"        # on: the AI searches the web for the supplier and cites every finding
+    supplier_research_model: str = "gpt-4.1-mini"
+    vendor_discovery: str = "off"             # on: Find suppliers searches the web (AI, cited) and company registers
     gemini_api_key: str = ""
     azure_openai_api_key: str = ""
     azure_openai_endpoint: str = ""
@@ -422,3 +426,23 @@ def load_yaml(name: str) -> dict[str, Any]:
         except (SQLAlchemyError, KeyError, ValueError) as e:  # database not ready yet: the file values apply
             log.debug("config: no live override for %s (%s: %s)", key, type(e).__name__, e)
     return base
+
+
+SCOPE_ALIASES = {"genset": "generator", "dg": "generator", "ats": "transfer_switch", "switchboard": "panel", "mcc": "panel",
+                 "panelboard": "panel", "lt panel": "panel", "kva": "transformer", "xfmr": "transformer"}
+
+
+def scope_template(category: str | None) -> dict[str, Any]:
+    """The scope template for a package category. Matches loosely ("Standby generators" -> generator, "ATS" -> transfer
+    switch) and falls back to `default`, so a category the config does not list never breaks bid comparison."""
+    tpl: dict[str, dict[str, Any]] = load_yaml("scope_templates.yaml") or {}
+    key = (category or "").strip().lower().replace("-", " ")
+    if key.replace(" ", "_") in tpl:
+        return tpl[key.replace(" ", "_")]
+    for alias, target in SCOPE_ALIASES.items():
+        if alias in key.split() or key == alias:
+            return tpl.get(target, tpl["default"])
+    for name in tpl:
+        if name != "default" and name.replace("_", " ").rstrip("s") in key:
+            return tpl[name]
+    return tpl["default"]

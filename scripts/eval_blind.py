@@ -1,4 +1,4 @@
-"""E-01/E-02: score the agents on the sealed blind sets (IMPROVEMENT_PLAN section 5).
+"""E-01/E-02: score the agents on the sealed blind sets (design section 5).
 
     python scripts/eval_blind.py --first-run   # once: writes docs/eval/FIRST_RUN.md + first_run.json (never overwritten)
     python scripts/eval_blind.py               # any time: writes docs/eval/CURRENT.md, shown next to the first run

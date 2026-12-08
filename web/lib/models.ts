@@ -60,6 +60,7 @@ export interface ItemRow {
   id: string; code: string; name: string; vendor?: string | null; category?: string | null; rating_class?: string | null;
   required_on_site?: string | null; date_needed?: boolean; submittal_state?: string | null; risk?: RiskBrief | null;
   quoted_lead_time_weeks?: number | null; origin_city?: string | null; route?: string[]; total_float_days?: number | null;
+  shipped_eta?: string | null; eta_source?: string | null; tracking?: { carrier?: string; number?: string; ship_date?: string } | null;
 }
 export interface ItemDetail extends ItemRow {
   alerts: AlertRow[];
@@ -98,15 +99,31 @@ export interface LevResult {
 }
 export interface LevelingEnvelope { result: LevResult; sources: Evidence[]; confidence?: number | null }
 export interface VendorCheck { type: string; result: string; evidence?: string; source_name?: string | null }
+/** TRACK03 Step 6: pre-qualification scorecard (Vendor trust). */
+export interface ScorecardArea {
+  status: string; evidence: string[]; source_url: string | null; sources: { name: string; url: string | null }[];
+  checked_at: string | null; reason: string; checks: string[];
+}
+export interface Scorecard {
+  overall: string; reasons: string[]; confidence: number; mode: "mock" | "live"; label: string;
+  areas: Record<string, ScorecardArea>; provider?: string | null; checked_at?: string | null;
+}
+/** TRACK03 Step 7: Vendor discovery result. */
+export interface FoundCompany {
+  name: string; website: string | null; location: string | null; why_relevant: string; confidence: number; flags: string[];
+  sources: { name: string; url: string }[];
+}
+export interface DiscoveryEnvelope { summary: string; handoff_reason?: string | null; warnings?: string[]; result: { companies: FoundCompany[] } }
 export interface VendorDetail {
   label: string; checks: VendorCheck[];
   assessment?: { result?: {
     checks_completed_pct?: number;
     reasons?: { code: string; text: string; severity?: string }[];
     next_steps?: { text: string; email_draft: { subject: string; body: string } }[];
+    scorecard?: Scorecard;
   } };
 }
-export interface InvitePreview { id: string; email: string; preview: { subject: string; body: string } }
+export interface InvitePreview { id: string; email: string; preview: { subject: string; body: string }; link?: string }
 
 export interface Proposals {
   packages: { code: string; title: string; source: { filename: string; page: number } }[];
@@ -143,8 +160,11 @@ export interface SettingsResponse {
   project?: { settings?: Record<string, unknown> };
   about: { app_version: string };
 }
+/** Step 2: the last mailbox check ("Last checked 14:05, 3 emails read") or the poll error. */
+export interface MailboxStatus { status: string; last_checked_at: string | null; last_read: number | null; error: string | null }
 export interface Integrations {
-  email?: Record<string, IntegrationMailbox>; smtp_configured?: boolean; twilio_configured?: boolean;
+  email?: Record<string, IntegrationMailbox>; smtp_configured?: boolean; twilio_configured?: boolean; imap_account?: string | null;
+  imap_status?: MailboxStatus | null;
 }
 
 export type AskSource = Evidence & { verified?: boolean };
@@ -160,6 +180,8 @@ export interface AskAnswer {
   grounding_report?: { status?: string };
   /** Newer payload (additive): markdown with GitHub tables, three follow-ups, citation list. */
   answer_markdown?: string; followups?: string[]; citations?: AskCitation[];
+  /** Set when the AI did not write this answer (off, failed or unchecked): the reply is a summary from the saved results. */
+  ai_notice?: string;
 }
 
 export interface PortalData {

@@ -1,4 +1,4 @@
-"""HANDOFF 2.B reliability: the server boots from an empty database and from an older database file (missing columns,
+"""Reliability: the server boots from an empty database and from an older database file (missing columns,
 missing tables, missing indexes), repairs it at start and answers without a 500. Each case runs in its own process
 because the engine and settings are fixed when the app is imported."""
 from __future__ import annotations

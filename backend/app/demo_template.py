@@ -1,4 +1,4 @@
-"""HANDOFF 2.B: "Try the sample project" in about a second instead of 7-20 s.
+"""Speed: "Try the sample project" in about a second instead of 7-20 s.
 
 Running every agent on the sample documents takes 7-20 s. The result does not depend on who asks, so it is built once
 per (mode, code + sample-data fingerprint, day) into a separate SQLite file under STORAGE_DIR/demo_templates, in a

@@ -45,3 +45,15 @@ export function parseValue(raw: string, type: string): { ok: true; value: unknow
   if (!["int", "float", "bool", "list"].includes(type)) return { ok: true, value: raw };
   try { return { ok: true, value: JSON.parse(raw) }; } catch { return { ok: false }; }
 }
+
+/** The same header on every console page: title, one line of help, and actions on the right. */
+export function PageHead({ title, sub, children }: { title: string; sub?: string; children?: ReactNode }) {
+  return (<header className="adm-head"><div><h1>{title}</h1>{sub && <p className="muted small">{sub}</p>}</div>{children && <div className="adm-head-actions">{children}</div>}</header>);
+}
+
+export type Tone = "ok" | "bad" | "warn" | "grey";
+export const Chip = ({ tone = "grey", children }: { tone?: Tone; children: ReactNode }) => <span className={`chip ${tone}`}>{children}</span>;
+
+export function Empty({ children }: { children: ReactNode }) {
+  return <p className="adm-empty">{children}</p>;
+}

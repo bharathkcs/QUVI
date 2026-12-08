@@ -1,4 +1,4 @@
-.PHONY: web-install web-build web-dev install train test test-pg eval bench e2e api mcp up up-offline ollama-pull down rotate-admin-url migrate golden record-prompts calibrate worker beat eval-offline audit a11y load geoip-update
+.PHONY: local-ai eval-real web-install web-build web-dev install train test test-pg eval bench e2e api mcp up up-offline ollama-pull down rotate-admin-url migrate golden record-prompts calibrate worker beat eval-offline audit a11y load geoip-update
 PY ?= python3
 
 install:            ## Python dependencies
@@ -39,6 +39,13 @@ up: web-build        ## Core services; migrations run on api start; the demo pro
 up-offline: web-build  ## Private deployment (spec 11.7): + Ollama, LLM_MODE=local
 	LLM_MODE=local docker compose --profile offline up --build -d
 	@echo "Pull the local models once: make ollama-pull"
+
+local-ai: up-offline ollama-pull  ## TRACK03 Step 11: private AI stack (Ollama, LLM_MODE=local); then: make eval-real
+	@echo "Local AI is up. Models are pulled once (needs the network); after that it runs with the network disabled."
+
+EVAL_FLAGS ?=
+eval-real:          ## TRACK03 Step 4/11: score real quotes (REAL_PUBLIC_DIR=<folder>); EVAL_FLAGS=--llm adds the model columns
+	cd backend && PDESK_ENV_FILE=none python ../scripts/eval_real_public.py --write $(EVAL_FLAGS)
 
 ollama-pull:        ## Download the local model tags into the ollama container
 	docker compose --profile offline exec ollama ollama pull $${LOCAL_MODEL_REASONING_TAG:-qwen2.5:14b-instruct}

@@ -11,7 +11,7 @@ const CLS_GOOD = 0.1;
 const TBT_BUDGET_MS = 200;
 const JS_BUDGET_KB = 200;          // first-load JS budget for the home route, as transferred (gzip/br)
 
-for (const [name, route, ready] of [["home", "/", "#answer-hero"], ["proof", "/proof/", "#baseline-wins"], ["package", "/package/?id=", "#decision-panel"]] as const) {
+for (const [name, route, ready] of [["home", "/", "#answer-hero"], ["proof", "/proof/", "#baseline-wins"], ["package", "/package/?id=", "#recommendation"]] as const) {
   test(`vitals: ${name}`, async ({ page, owner }, info) => {
     const path = name === "package" ? route + owner.packageId : route;
     await page.addInitScript(() => {

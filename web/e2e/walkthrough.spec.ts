@@ -22,15 +22,17 @@ test("walkthrough video", async ({ page }) => {
   await page.locator("#demo-recorded").click();
   await expect(page.locator("#answer-hero")).toBeVisible({ timeout: DEMO_TIMEOUT });
   await pause(2500);
-  await page.locator("#answer-hero").getByRole("link").first().click();
+  // an answer's own link (the header's "All packages ready to award" link comes first and opens the list)
+  await page.locator("#answer-hero .ah-list").getByRole("link").first().click();
   // the answer's link can open the package on another tab (e.g. Questions); the decision panel lives on Overview
   await page.getByRole("tab", { name: "Overview" }).click();
-  await expect(page.locator("#decision-panel")).toBeVisible();
+  await expect(page.locator("#recommendation")).toBeVisible();
   await page.getByRole("tab", { name: "Compare & award" }).click();
   await pause(2000);
   await page.locator("#waterfall").scrollIntoViewIfNeeded();
   await pause(1500);
   await page.locator("#waterfall button.wf-btn[title='See the line in the document']").first().click();
+  await page.locator("#drawer").getByText("Show the page").click();
   await expect(page.locator("#drawer .pdfpage .hl").first()).toBeVisible();
   await pause(3000);
   await page.keyboard.press("Escape");

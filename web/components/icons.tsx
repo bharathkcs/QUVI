@@ -103,5 +103,5 @@ export function Icon({ name, size = 18, strokeWidth = 1.8, ...rest }: { name: Ic
 
 /** Which icon each nav key (runtime config `ui.nav`) shows. */
 export const NAV_ICON: Record<string, IconName> = {
-  home: "home", packages: "package", items: "truck", alerts: "alert", agents: "agents", activity: "activity", ask: "ask", settings: "settings", governance: "shield",
+  home: "home", packages: "package", inbox: "mail", items: "truck", alerts: "alert", agents: "agents", activity: "activity", ask: "ask", settings: "settings", governance: "shield",
 };

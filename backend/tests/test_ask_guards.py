@@ -48,6 +48,7 @@ def _sid(messages, needle):
 
 def _llm(monkeypatch, answer_fn, judge="yes"):
     monkeypatch.setenv("LLM_MODE", "cloud")
+    monkeypatch.setattr("app.llm.registry._pinned", lambda name: "1.1" if name == "ask.answer" else None)  # claims-shaped answers
 
     def t(model, messages, rm, params):
         if rm.__name__ == "QueryRewrite":

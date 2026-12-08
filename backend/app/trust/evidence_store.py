@@ -1,4 +1,4 @@
-"""Stored evidence (IMPROVEMENT_PLAN X-01, plan section 9 `evidence` table).
+"""Stored evidence (X-01, plan section 9 `evidence` table).
 
 Every document citation in an agent envelope (`sources[]` with type "document") is written to `evidence`
 with its page, quote, printed value, resolved value, bbox and verify status, and the source gets an

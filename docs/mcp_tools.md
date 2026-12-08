@@ -1,6 +1,6 @@
-# MCP tools (draft README section)
+# MCP tools
 
-Draft text for the README "MCP" section. Paste it there at the final docs pass; this file is the source until then.
+Merged into the README section "MCP tools and agent API" on 2026-12-07 (TRACK03 Step 5). The README is now the source; this copy is kept for history.
 
 ## Using the MCP server
 

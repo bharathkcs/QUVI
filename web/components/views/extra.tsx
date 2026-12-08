@@ -7,12 +7,12 @@ import { useApp, useLoad } from "@/lib/app";
 import { useHash } from "@/lib/hooks";
 import { docName, humanize, verdict } from "@/lib/humanize";
 import { Icon, IconName } from "../icons";
-import { Chip, Empty, Panel, PdfHighlight, Tip, useFmtDate } from "../ui";
+import { Chip, Empty, PdfHighlight, Tip } from "../ui";
 import { Badge, DetailScope, LineTabs, Section } from "../x";
 import { DocPage } from "../evidence";
 import { usePaged } from "../table";
 import { announceTab } from "../assistant/page-tab";
-import type { SettingsResponse, AlertRow, Clarification, Evidence, DocRow, LevelingEnvelope, SubmittalEnvelope } from "@/lib/models";
+import type { SettingsResponse, AlertRow, Evidence, DocRow, LevelingEnvelope, SubmittalEnvelope } from "@/lib/models";
 
 // ------------------------------------------------------------------ route strip (origin → ports → site, alert markers)
 export function RouteStrip({ route, origin, alerts }: { route: string[]; origin?: string | null; alerts: AlertRow[] }) {
@@ -71,71 +71,6 @@ export function Tabs({ tabs }: { tabs: TabDef[] }) {
 }
 
 // ------------------------------------------------------------------ package tabs: Questions, Documents
-type Call = (fn: () => Promise<unknown>, msg: string) => Promise<void>;
-
-function initials(name: string): string {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join("") || "?";
-}
-
-function AnswerForm({ c, call }: { c: Clarification; call: Call }) {
-  const { t } = useApp();
-  return (
-    <form className="qa-form"
-      onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget);
-        call(() => api(`/clarifications/${c.id}`, { method: "PATCH", body: { answer: f.get("answer"), shared_with_all: !!f.get("all") } }), "Answer sent."); }}>
-      <textarea name="answer" rows={2} required aria-label={t("Your answer")} placeholder={t("Type your answer…")} />
-      <div className="row space"><label className="check"><input type="checkbox" name="all" />{t("Share with all suppliers")}</label>
-        <button className="sm"><Icon name="send" size={13} />{t("Send answer")}</button></div></form>);
-}
-
-function QuestionThread({ c, call }: { c: Clarification; call: Call }) {
-  const { t } = useApp();
-  const fmt = useFmtDate();
-  const who = c.vendor || t("Your note");
-  return (
-    <li className={`card pk-q ${c.answer ? "answered" : "open"}`}>
-      <div className="pk-q-head"><span className={`pk-av ${c.vendor ? "hue-sky" : "hue-violet"}`} aria-hidden="true">{initials(who)}</span>
-        <div className="grow u-min0"><b>{who}</b><div className="small muted">{fmt(c.created_at)}</div></div>
-        <Chip label={t(c.answer ? "Answered" : "Waiting for your answer")} cls={c.answer ? "ok" : "warn"} /></div>
-      <p className="pk-q-text">{c.question}</p>
-      {c.answer ? <div className="pk-q-ans"><Icon name="checkCircle" size={15} /><div className="grow"><span>{c.answer}</span>
-        {c.shared_with_all && <div><Chip label={t("Shared with all suppliers")} cls="info" /></div>}</div></div> : <AnswerForm c={c} call={call} />}
-    </li>);
-}
-
-function AddQuestion({ pkgId, invited, call }: { pkgId: string; invited: string[]; call: Call }) {
-  const { t } = useApp();
-  return (
-    <Panel icon="plus" tone="info" title={t("Add a question or notice")} sub={t("For example a change to the scope that every supplier should know about")}>
-      <form id="addq" className="qa-add" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget, d = new FormData(f);
-        call(async () => { await api(`/packages/${pkgId}/clarifications`, { method: "POST", body: { question: d.get("question"),
-          answer: d.get("answer") || null, vendor: d.get("vendor") || null, shared_with_all: !!d.get("all") } }); f.reset(); }, "Saved."); }}>
-        <label>{t("Question or notice")}<textarea name="question" rows={2} required minLength={3} /></label>
-        <label>{t("Answer (optional)")}<textarea name="answer" rows={2} /></label>
-        <label>{t("From supplier (optional)")}<select name="vendor"><option value="">{t("Your note")}</option>{invited.map((v) => <option key={v}>{v}</option>)}</select></label>
-        <div className="qa-add-foot"><label className="check"><input type="checkbox" name="all" />{t("Share with all suppliers")}</label>
-          <button><Icon name="check" size={15} />{t("Save")}</button></div>
-      </form>
-    </Panel>);
-}
-
-export function QuestionsTab({ pkgId, clar, invited, onChange }: { pkgId: string; clar: Clarification[]; invited: string[]; onChange: () => void }) {
-  const { t, toast } = useApp();
-  const call: Call = async (fn, msg) => { try { await fn(); toast(t(msg), "ok"); onChange(); } catch (e) { toast(errorText(e), "bad"); } };
-  const open = clar.filter((c) => !c.answer).length;
-  return (
-    <div className="x-stack">
-      <section className="x-card qa-list" aria-labelledby="qa-h">
-        <div className="pk-sec-h"><h2 id="qa-h">{t("Questions and answers")}</h2>
-          <span className="small muted">{clar.length ? `${clar.length} ${t("in total")} · ${open} ${t("waiting for an answer")}` : t("Questions from suppliers, and notes you have added")}</span></div>
-        {clar.length ? <ul className="pk-qs">{clar.map((c) => <QuestionThread key={c.id} c={c} call={call} />)}</ul>
-          : <Empty icon="ask" tone="grey" title={t("No questions from suppliers yet.")}
-            hint={t("When a supplier asks something through their bid link, it appears here for you to answer.")} />}
-      </section>
-      <AddQuestion pkgId={pkgId} invited={invited} call={call} />
-    </div>);
-}
-
 const KIND_ICON: Record<string, IconName> = { bid: "mail", spec: "book", specification: "book", submittal: "file", datasheet: "layers", schedule: "calendar" };
 const kindHue = (k: string) => (k === "bid" ? "iris" : k?.startsWith("spec") ? "violet" : k === "schedule" ? "amber" : "teal");
 
@@ -203,20 +138,41 @@ function DocLine({ d, lev, open, toggle }: { d: DocRow; lev: LevelingEnvelope | 
     </>);
 }
 
-export function FilesTab({ pkgId, lev = null }: { pkgId: string; lev?: LevelingEnvelope | null }) {
+/** Step 3: add the package's spec or a datasheet right here (PDF). */
+function AddDocForm({ code, onDone }: { code: string; onDone: () => void }) {
+  const { t, project, toast } = useApp();
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault(); const form = e.currentTarget; const f = new FormData(form); f.append("package_code", code);
+    setBusy(true);
+    try { await api(`/projects/${project?.id ?? ""}/documents`, { method: "POST", body: f }); toast(t("File added."), "ok"); form.reset(); onDone(); }
+    catch (er) { toast(errorText(er), "bad"); } finally { setBusy(false); }
+  };
+  return (
+    <form className="row u-gap-8 doc-add" onSubmit={submit}>
+      <label className="sr-only" htmlFor="doc-kind">{t("Type")}</label>
+      <select id="doc-kind" name="kind" defaultValue="spec"><option value="spec">{t("Add the spec")}</option><option value="datasheet">{t("Add a datasheet")}</option></select>
+      <label className="sr-only" htmlFor="doc-file">{t("File (PDF)")}</label>
+      <input id="doc-file" name="file" type="file" accept=".pdf" required />
+      <button className="sm" disabled={busy}><Icon name="upload" size={13} />{t(busy ? "Reading…" : "Add file")}</button>
+    </form>);
+}
+
+export function FilesTab({ pkgId, code, lev = null }: { pkgId: string; code?: string; lev?: LevelingEnvelope | null }) {
   const { t, project, tick } = useApp();
-  const [docs, err] = useLoad(() => api<DocRow[]>(`/projects/${project?.id ?? ""}/documents`), [project?.id, tick]);
+  const [n, setN] = useState(0);
+  const [docs, err] = useLoad(() => api<DocRow[]>(`/projects/${project?.id ?? ""}/documents`), [project?.id, tick, n]);
   const [open, setOpen] = useState<string | null>(null);
   const mine = (docs || []).filter((d) => d.package_id === pkgId);
   const { slice, pager } = usePaged(mine, 10, "documents");
   if (err) return <div className="card badbox">{errorText(err)}</div>;
   return (
-    <Section title={t("Documents")} total={mine.length} extra={<span className="small muted">{t("Select a file to see what it contains, then view it.")}</span>}>
+    <Section title={t("Documents")} total={mine.length} extra={code ? <AddDocForm code={code} onDone={() => setN(n + 1)} /> : undefined}>
       {mine.length ? <><table className="x-table pk2-docs">
         <thead><tr><th>{t("File")}</th><th>{t("Type")}</th><th>{t("From")}</th><th className="num">{t("Pages")}</th><th>{t("Safety check")}</th>
           <th className="exp"><span className="sr-only">{t("Details")}</span></th></tr></thead>
         <tbody>{slice.map((d) => <DocLine key={d.id} d={d} lev={lev} open={open === d.id} toggle={() => setOpen(open === d.id ? null : d.id)} />)}</tbody>
-      </table>{pager}</> : <Empty icon="file" tone="grey" title={t("No files for this package yet.")} />}
+      </table>{pager}</> : <Empty icon="file" tone="grey" title={t("No files for this package yet.")} hint={t("Add the spec first: every bid and datasheet is checked against it.")} />}
     </Section>);
 }
 

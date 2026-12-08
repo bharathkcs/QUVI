@@ -25,7 +25,7 @@
         "adders_inr": 3000000,
         "leveled_inr": null,
         "status": "not_comparable",
-        "note": "silent on FAT and spares and no peer priced them: not ranked until clarified (IMPROVEMENT_PLAN A3-01 ladder step 4)",
+        "note": "silent on FAT and spares and no peer priced them: not ranked until clarified (A3-01 ladder step 4)",
         "exclusions": [
           {
             "item": "freight",

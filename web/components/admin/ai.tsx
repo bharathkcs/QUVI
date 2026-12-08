@@ -3,8 +3,8 @@
  *  missing only), this month's use by model, the AI call log and the AI-assisted decisions. */
 import { useState } from "react";
 import { useApp, useLoad } from "@/lib/app";
-import { adminApi, Card, useAdmin } from "./common";
-import { Col, ExportLink, Filters, PagedTable, PageOf, Pick, SearchBox, useServerPage, when } from "./paged";
+import { adminApi, Card, PageHead, useAdmin } from "./common";
+import { Col, ExportLink, Filters, PagedTable, PageOf, Pick, SearchBox, ServerList, useClientPage, useServerPage, when } from "./paged";
 
 interface Sourced { effective: string; override: string; environment: string; source: string }
 interface AiRole extends Sourced { role: string; available: boolean }
@@ -103,7 +103,7 @@ function SettingsCard({ o, reload }: { o: AiOverview; reload: () => void }) {
 function UsageCard({ o }: { o: AiOverview }) {
   const cols: Col<AiOverview["usage_this_month"][number]>[] = [["Model", (r) => <span className="mono">{r.model}</span>], ["Calls", (r) => r.calls, "num"],
     ["Tokens in", (r) => r.tokens_in.toLocaleString(), "num"], ["Tokens out", (r) => r.tokens_out.toLocaleString(), "num"], ["Cost", (r) => usd(r.cost_usd, 4), "num"]];
-  return <Card title="Use this month by model"><PagedTable rows={o.usage_this_month} cols={cols} rowKey={(r) => r.model} empty="No AI calls this month." /></Card>;
+  return <Card title="Use this month by model"><UsageRows rows={o.usage_this_month} cols={cols} /></Card>;
 }
 
 const CALL_COLS: Col<AiCall>[] = [
@@ -117,7 +117,7 @@ function CallLog() {
   const [q, setQ] = useState("");
   const [f, setF] = useState<Filters>({ model: "", status: "", date_from: "", date_to: "" });
   const filters = { ...f, q };
-  const { data, pager } = useServerPage<AiCallsPage>("/ai/calls", filters);
+  const { data, err, pager } = useServerPage<AiCallsPage>("/ai/calls", filters);
   const pick = (k: string) => (v: string) => setF((x) => ({ ...x, [k]: v }));
   return (<Card title="AI call log">
     <div className="admin-filters"><SearchBox onSearch={setQ} placeholder="Search purpose, model, user, project or error" />
@@ -126,8 +126,7 @@ function CallLog() {
       <label className="admin-pick"><span>From</span><input type="date" value={f.date_from} onChange={(e) => pick("date_from")(e.target.value)} aria-label="From date" /></label>
       <label className="admin-pick"><span>To</span><input type="date" value={f.date_to} onChange={(e) => pick("date_to")(e.target.value)} aria-label="To date" /></label>
       <span className="grow" /><ExportLink path="/ai/calls/export" filters={filters} /></div>
-    {data ? <PagedTable rows={data.items} cols={CALL_COLS} rowKey={(r) => r.id} empty="No AI calls match." /> : <p className="muted">Loading…</p>}
-    {pager}</Card>);
+    <ServerList data={data} err={err} cols={CALL_COLS} rowKey={(r) => r.id} empty="No AI calls match." pager={pager} /></Card>);
 }
 
 const DECISION_COLS: Col<AiDecision>[] = [
@@ -139,18 +138,22 @@ const DECISION_COLS: Col<AiDecision>[] = [
 function Decisions() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
-  const { data, pager } = useServerPage<PageOf<AiDecision>>("/ai/decisions", { q, status });
+  const { data, err, pager } = useServerPage<PageOf<AiDecision>>("/ai/decisions", { q, status });
   return (<Card title="AI-assisted decisions">
     <div className="admin-filters"><SearchBox onSearch={setQ} placeholder="Search type, choice, person or project" />
       <Pick label="Status" value={status} onChange={setStatus} options={[["", "All"], ["pending", "Waiting for a person"], ["done", "Decided"], ["STALE", "Out of date"]]} /></div>
-    {data ? <PagedTable rows={data.items} cols={DECISION_COLS} rowKey={(r) => r.id} empty="No decisions match." /> : <p className="muted">Loading…</p>}
-    {pager}</Card>);
+    <ServerList data={data} err={err} cols={DECISION_COLS} rowKey={(r) => r.id} empty="No decisions match." pager={pager} /></Card>);
 }
 
 export function AiPage() {
   const [o, err, reload] = useLoad(() => adminApi<AiOverview>("/ai/overview"), []);
-  return (<><h1>AI settings & logs</h1>
+  return (<><PageHead title="AI usage & logs" sub="Advanced model settings, this month's use by model, and every AI call. Day-to-day switches are under AI control." />
     {err ? <p className="err">Could not load the AI settings.</p> : !o ? <p className="muted">Loading…</p>
       : <><SettingsCard key={JSON.stringify(draftOf(o))} o={o} reload={reload} /><UsageCard o={o} /></>}
     <CallLog /><Decisions /></>);
+}
+
+function UsageRows<T extends { model: string }>({ rows, cols }: { rows: T[]; cols: Col<T>[] }) {
+  const pg = useClientPage(rows);
+  return <><PagedTable rows={pg.rows} cols={cols} rowKey={(r) => r.model} empty="No AI calls this month." />{pg.pager}</>;
 }

@@ -16,6 +16,8 @@ import { BAND, bandOf, ItemsHeader } from "./list-head";
 import { Column, DataTable, Hi } from "../table";
 import { MiniTrack } from "./journey";
 import { currentStage, ItemFull, Mode, modeOf, MODE_ICON, MODE_LABEL, overallProgress, riskOf, stagesOf } from "./model";
+import { TrackerUpload } from "./upload";
+import { EtaForm } from "./eta";
 
 const DETAIL_CAP = 60;
 
@@ -79,7 +81,7 @@ function itemNext(i: ItemRow, t: (k: string) => string): [string, string][] {
   return out.length ? out : [["ok", t("On track. Nothing to do right now.")]];
 }
 
-function RowDetail({ i, trip }: { i: ItemRow; trip?: Trip }) {
+function RowDetail({ i, trip, reload }: { i: ItemRow; trip?: Trip; reload: () => void }) {
   const { t } = useApp();
   const route = [i.origin_city, ...(i.route || []).filter((x) => x !== i.origin_city)].filter(Boolean).join(" → ");
   const facts: FactTile[] = [
@@ -97,10 +99,10 @@ function RowDetail({ i, trip }: { i: ItemRow; trip?: Trip }) {
           : <p className="na">{t("Dates not known yet")}</p>}</section>
       <section className="pk2-sec"><h3>{t("Key facts")}</h3>
         <FactTiles items={facts} /></section>
+      <section className="pk2-sec"><h3>{t("Expected arrival")}</h3><EtaForm i={i} onDone={reload} /></section>
       <section className="pk2-sec"><h3>{t("What to do next")}</h3>
         <ul className="pk2-next">{itemNext(i, t).map(([tone, text]) => <li key={text} className={tone}><Icon name={NEXT_ICON[tone]} size={15} /><span>{text}</span></li>)}</ul></section>
       <footer className="pk2-actions">
-        <Link className="btn ghost sm" href={`/item/?id=${i.id}#journey`}><Icon name="pin" size={13} />{t("Track the journey")}</Link>
         <Link className="btn sm" href={`/item/?id=${i.id}`}>{t("Open item")}<Icon name="arrowRight" size={13} /></Link></footer>
     </div>);
 }
@@ -117,20 +119,21 @@ function inDays(d: string | null | undefined, t: (k: string) => string): string 
 export function ItemsView() {
   const { t, project, tick } = useApp();
   const [its, err, reload] = useLoad(() => api<ItemRow[]>(`/projects/${project?.id ?? ""}/items`), [project?.id, tick]);
-  const [band, setBand] = useState<string | null>(() => (typeof window === "undefined" ? null : new URLSearchParams(location.search).get("risk")));
+  const [band] = useState<string | null>(() => (typeof window === "undefined" ? null : new URLSearchParams(location.search).get("risk")));
   const trips = useTrips(its);
   const cols = useColumns(trips);
   if (err) return <ErrorCard err={err} retry={reload} />;
   if (!its) return <Skeleton rows={1} height={320} />;
   return (
-    <><ItemsHeader its={its} band={band} onBand={setBand} stages={Object.fromEntries(Object.entries(trips).map(([k, v]) => [k, v.stage]))} />
+    <><ItemsHeader its={its} />
       <section className="x-card it-list" aria-label={t("All equipment")}>
         <header className="x-card-h"><h2>{t("All equipment")}</h2><span className="x-count">{its.length}</span></header>
         <DataTable key={band || "all"} rows={its} columns={cols} rowKey={(i) => i.id} searchText={(i) => `${i.code} ${i.name} ${i.vendor || ""}`} searchPlaceholder={t("Search item or supplier")}
           initialFacet={band || undefined} initialSort={{ key: "risk", dir: "desc" }} exportName="equipment" noun="items"
           facets={[{ key: "late", label: "Likely late", test: (i) => bandOf(i) === "late" }, { key: "watch", label: "At risk", test: (i) => bandOf(i) === "watch" },
             { key: "ok", label: "On track", test: (i) => bandOf(i) === "ok" }, { key: "none", label: "No estimate", test: (i) => bandOf(i) === "none" }]}
-          expand={(i) => <RowDetail i={i} trip={trips[i.id]} />} />
+          expand={(i) => <RowDetail i={i} trip={trips[i.id]} reload={reload} />} />
       </section>
+      <TrackerUpload onDone={reload} />
       <CriticalPathPanel projectId={project?.id ?? ""} tick={tick} /></>);
 }

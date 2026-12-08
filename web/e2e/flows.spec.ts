@@ -30,7 +30,7 @@ test("left navigation: every tab opens with content inside the budget", async ({
 });
 
 test("package page and item page open fast and do not shift", async ({ page, owner }) => {
-  await timed(page, "package", async () => { await page.goto(`/package/?id=${owner.packageId}`); }, "#decision-panel");
+  await timed(page, "package", async () => { await page.goto(`/package/?id=${owner.packageId}`); }, "#recommendation");
   await checkA11y(page, "package");
   await timed(page, "item", async () => { await page.goto(`/item/?id=${owner.itemIds[0]}`); }, "main h1");
 });

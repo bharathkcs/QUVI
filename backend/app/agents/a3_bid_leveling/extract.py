@@ -11,6 +11,8 @@ import re
 from datetime import date
 from dataclasses import dataclass, field, replace
 
+from app.agents.a3_bid_leveling import terms
+from app.agents.a3_bid_leveling.supplier import ADDRESSEE, supplier_name
 from app.parsing.pdf import Line, ParsedDocument
 from app.rules.leveling_commercial import BoqLine, detect_tax_basis, parse_boq_line, total_mismatch
 from app.rules.leveling_rules import (EXCLUSION, INCLUSION, MAX_DELIVERY_WEEKS, MIN_DELIVERY_WEEKS,  # noqa: F401 (re-export)
@@ -18,9 +20,6 @@ from app.rules.leveling_rules import (EXCLUSION, INCLUSION, MAX_DELIVERY_WEEKS, 
                                       is_not_total, is_subtotal_line, is_total_line, money_amounts, priced_amounts)
 
 _NAME = re.compile(r"^(?:Quotation|Offer|Proposal|Quote|Bid)\s*[-–:]\s*(.+)$", re.I)
-_VALIDITY = re.compile(r"(?:valid(?:ity)?(?:\s+for)?|firm for)\s*(\d+)\s*days|(?:valid|validity)[^.\d]{0,20}(\d+)\s*days", re.I)
-_DELIVERY = re.compile(r"\b(?:delivery|despatch|dispatch|lead[- ]?time|shipment|ex-?works)\b[^.\d]{0,30}"
-                       r"(\d+(?:\.\d+)?)\s*(weeks?|wks?|days?|months?)", re.I)
 _ADVANCE = re.compile(r"(\d+)\s*%\s*advance", re.I)
 
 # scope line code -> text cues. Order matters little; evidence is gathered per line.
@@ -42,6 +41,7 @@ class Evidence:
     amount: float | None
     line: Line
     implicit: bool = False
+    strong: bool = False      # an explicit "freight allowed / prepaid / included" statement (beats generic terms)
 
 
 @dataclass
@@ -72,6 +72,13 @@ class VendorBid:
     tax_line: Line | None = None
     boq: list[tuple[BoqLine, Line]] = field(default_factory=list)  # priced line items (A3-06/07)
     disagreements: list[dict[str, Any]] = field(default_factory=list)       # A3-10: model vs rules, rules value kept
+    delivery_range: tuple[int, int] | None = None   # (low, high) weeks as stated; delivery_weeks is the high end
+    delivery_multiple: bool = False                 # more than one different delivery period stated (review)
+    validity_conflict: bool = False                 # two different validity periods / expiry dates (review)
+    dollar_assumed: bool = False                    # '$' read as USD, no 'USD' printed anywhere (TRACK03 Step 4)
+    rating: tuple[float, str] | None = None         # first stated kW / kVA rating
+    rating_line: Line | None = None
+    several_packages: bool = False                  # separately priced packages: the first is the total, the rest alternates
 
     @property
     def delivery_flagged(self) -> bool:
@@ -309,9 +316,10 @@ _COMPANY_SUFFIX = re.compile(r"\b(pvt\.?\s*ltd|private limited|ltd|limited|llc|l
                              r"pte\.? ltd|plc|bv|nv|s\.?r\.?o|\(p\) ltd|co)\b\.?(\s*\(synthetic\))?$", re.I)
 _NOT_A_NAME = re.compile(r"(_?synthetic test document|^dear\b|^ref\b|^our ref|^date\b|^gstin|^vat\b|^trade licen|^page \d|"
                          r"\b(offer|quotation|quote|proposal|tender|enquiry|rfq|price|bid|schedule|summary|terms|letter|"
-                         r"specification|technical|commercial|revised|addendum|invoice)\b|\d{3,})", re.I)
+                         r"specification|technical|commercial|revised|addendum|invoice|bill of materials?)\b|\d{3,})", re.I)
 _LABELLED = re.compile(r"^(?:from|vendor|bidder|supplier|company|offered by|submitted by)\s*[:\-]\s*(.+)$", re.I)
 HEAD_LINES = 12
+LETTERHEAD_LINES = 3
 MAX_NAME_CHARS = 70
 
 
@@ -333,34 +341,93 @@ def vendor_name(doc: ParsedDocument) -> str:
         if m:
             return m.group(1).strip()
     for text in head:
-        if len(text) <= MAX_NAME_CHARS and _COMPANY_SUFFIX.search(text) and not re.search(r"\d{4}", text):
+        if len(text) <= MAX_NAME_CHARS and _COMPANY_SUFFIX.search(text) and not re.search(r"\d{4}", text) \
+                and not ADDRESSEE.search(text):
             return text
-    for text in head:
-        if 3 <= len(text) <= MAX_NAME_CHARS and not _NOT_A_NAME.search(text) and len(text.split()) >= 2 and text[0].isupper():
+    if (found := supplier_name(doc, head)):
+        return found
+    for i, text in enumerate(head[:LETTERHEAD_LINES]):         # the letterhead is at the very top, before any field
+        after_label = i > 0 and head[i - 1].endswith(":")
+        if 3 <= len(text) <= MAX_NAME_CHARS and not _NOT_A_NAME.search(text) and len(text.split()) >= 2 \
+                and text[0].isupper() and not text.endswith(":") and not after_label and not ADDRESSEE.search(text):
             return text
     return doc.filename
 
 
-_WEEKS_PER = {"w": 1.0, "d": 1 / 7, "m": 52 / 12}
+_DELIVERY_CATS = frozenset({"delivery", "freight", "price_validity", "payment_terms"})
+_DELIVERY_WORDS = re.compile(r"lead[- ]?time|\bARO\b|\bships?\b", re.I)
+_USD_PRINTED = re.compile(r"\bUSD\b|US\$|U\.?S\.?\s+dollars?", re.I)
 
 
-def _weeks(n: float, unit: str) -> int:
-    """A stated delivery period in weeks (days and months converted, rounded to the nearest week)."""
-    return round(n * _WEEKS_PER[unit[0].lower()])
+def _read_delivery(vb: VendorBid, lines: list[Line], cats: list[str]) -> None:
+    """First delivery statement wins (vendor-stated; an implausible value is kept and flagged, never dropped); a value
+    printed under its own 'Lead Time' label is paired with it; several different periods are flagged."""
+    found: list[tuple[tuple[int, int], Line]] = []
+    for i, ln in enumerate(lines):
+        keyed = cats[i] in _DELIVERY_CATS or bool(_DELIVERY_WORDS.search(ln.text))
+        rng, at = terms.delivery_period(ln.text, keyed_ok=keyed), ln
+        if rng is None and terms.DELIVERY_LABEL.match(ln.text):
+            rng, at = next(((p, nx) for nx in lines[i + 1:i + 4] if (p := terms.bare_period(nx.text))), (None, ln))
+        if rng is not None:
+            found.append((rng, at))
+    if found:
+        (lo, hi), line = found[0]
+        vb.delivery_weeks, vb.delivery_range, vb.delivery_line = hi, (lo, hi), line
+        vb.delivery_multiple = len({r for r, _ in found}) > 1
+
+
+_EXCL_HEADING = re.compile(r"^[\w ]{0,40}?\b(?:exclusions?|excludes?|excluded|not included)\b[^.]{0,30}:?\s*$", re.I)
+_TAX_WORD = re.compile(r"\btax(?:es)?\b", re.I)
+_TAX_EXCLUDED = re.compile(r"(?:\bnot\s+include[sd]?|\bexclud\w*|\bwithout)\b[^.]{0,30}\btax(?:es)?\b|"
+                           r"\btax(?:es)?\b[^.]{0,20}\b(?:not included|excluded|extra)\b", re.I)
+EXCL_LIST_LINES = 20
+EXCL_ITEM_CHARS = 60
+
+
+def _excluded_items(lines: list[Line], start: int) -> list[Line]:
+    """Short lines listed under an 'Exclusions' / '... Excludes:' heading, up to an 'includ...' line or running text."""
+    out: list[Line] = []
+    for ln in lines[start + 1:start + 1 + EXCL_LIST_LINES]:
+        t = ln.text.strip()
+        if re.search(r"\binclud", t, re.I) or len(t) > EXCL_ITEM_CHARS + 30:
+            break
+        if len(t) <= EXCL_ITEM_CHARS:
+            out.append(ln)
+    return out
+
+
+def _read_exclusions(vb: VendorBid, lines: list[Line]) -> None:
+    """Taxes / freight named in an exclusions list, or 'does not include any tax' (TRACK03 Step 4)."""
+    for i, ln in enumerate(lines):
+        if vb.taxes_extra is None and _TAX_EXCLUDED.search(ln.text):
+            vb.taxes_extra = ln
+        if not _EXCL_HEADING.match(ln.text.strip()):
+            continue
+        for item in _excluded_items(lines, i):
+            if vb.taxes_extra is None and _TAX_WORD.search(item.text):
+                vb.taxes_extra = item
+            if _SCOPE_CUES["freight"].search(item.text):
+                vb.scope.setdefault("freight", []).append(Evidence("excl", None, item))
+
+
+def _read_terms(vb: VendorBid, lines: list[Line], cats: list[str]) -> None:
+    """Validity, warranty and rating: the first statement is the one used; differing validity statements are flagged."""
+    _read_delivery(vb, lines, cats)
+    stated: list[tuple[str, str | int]] = []
+    for ln in lines:
+        if (v := terms.validity(ln.text)):
+            stated.append(v)
+            if v[0] == "days" and vb.validity_days is None:
+                vb.validity_days, vb.validity_line = int(v[1]), ln
+        if vb.warranty_months is None and (w := terms.warranty_months(ln.text)) is not None:
+            vb.warranty_months, vb.warranty_line = w, ln
+        if vb.rating is None and (r := terms.rating(ln.text)):
+            vb.rating, vb.rating_line = r, ln
+    vb.validity_conflict = terms.validity_conflict(stated)
 
 
 def _terms(vb: VendorBid, ln: Line, cl: Any) -> None:
     text = ln.text
-    if (m := _VALIDITY.search(text)):
-        vb.validity_days, vb.validity_line = int(m.group(1) or m.group(2)), ln
-    if (m := _DELIVERY.search(text)) and cl.category in ("delivery", "freight", "price_validity", "payment_terms"):
-        # vendor-stated; an implausible value is kept and flagged (`delivery_flagged`), never silently dropped
-        vb.delivery_weeks, vb.delivery_line = _weeks(float(m.group(1)), m.group(2)), ln
-    if re.search(r"\bwarranty\b", text, re.I):
-        nums = [float(n) for n in re.findall(r"(\d+(?:\.\d+)?)\s*months?", text, re.I)] + \
-               [float(n) * 12 for n in re.findall(r"(\d+(?:\.\d+)?)\s*years?", text, re.I)]
-        if nums:
-            vb.warranty_months, vb.warranty_line = min(nums), ln      # conservative: the shorter limb
     if cl.category == "taxes" and cl.clause_type == EXCLUSION:
         vb.taxes_extra = ln
     if cl.category == "payment_terms":
@@ -378,12 +445,50 @@ def _scope(vb: VendorBid, ln: Line, cl: Any, amts: list[float]) -> None:
     for code, rx in _SCOPE_CUES.items():               # a single line may speak about several scope lines
         if not rx.search(text) and cl.category != code:  # the clause category is a cue too ("delivery to site", "commission")
             continue
+        if code == "freight" and _freight_by_words(vb, ln, text):
+            continue
         if code == "freight" and re.search(r"\b(ex-?works)\b", text, re.I) and cl.clause_type == EXCLUSION and not amts:
             vb.scope.setdefault(code, []).append(Evidence("excl", None, ln, implicit=True))
         elif cl.clause_type == EXCLUSION or re.search(r"\bnot in (our|vendor'?s?) scope\b|charged separately", text, re.I):
             vb.scope.setdefault(code, []).append(Evidence("excl", amts[0] if amts else None, ln))
         elif cl.clause_type == INCLUSION or re.search(r"\bincluded|inclusive", text, re.I):
             vb.scope.setdefault(code, []).append(Evidence("incl", None, ln))
+
+
+_OFFLOADING = re.compile(r"\(?\s*(?:off-?loading|unloading)\b[^)]*\)?", re.I)
+_FREIGHT_PAID = re.compile(r"\bfreight\s+(?:is\s+)?(?:allowed|prepaid|included)\b", re.I)
+
+
+_FREIGHT_BILLED = re.compile(r"\bfreight\b(?:[^.]|\.\d){0,40}?\b(?:invoiced|billed|passed\s+through|charged|additional)\b|"
+                             r"\b(?:invoiced|billed)\b[^.]{0,20}\bfreight\b", re.I)
+_SELLER_ORIGIN = re.compile(r"\bf\.?\s?o\.?\s?b\.?\s*(?:factory|origin|shipping\s+point|works)\b|\bex-?works\b", re.I)
+
+
+_SENTENCE_END = re.compile(r"(?<!\d)\.(?!\d)\s*")       # a full stop, not the point in "$700.00"
+
+
+def _freight_sentence(sentence: str, whole: str) -> Evidence | None:
+    """One sentence about freight -> evidence, or None when it says nothing decisive."""
+    if _FREIGHT_BILLED.search(sentence):
+        amounts = [a for a, _ in priced_amounts(sentence)]
+        return Evidence("excl", amounts[0] if amounts else None, Line(0, 0, sentence, (0, 0, 0, 0)))
+    if _FREIGHT_PAID.search(sentence):
+        if _SELLER_ORIGIN.search(whole):         # "delivered F.O.B. Factory. Freight is prepaid ..." = added to the invoice
+            return Evidence("excl", None, Line(0, 0, sentence, (0, 0, 0, 0)))
+        return Evidence("incl", None, Line(0, 0, sentence, (0, 0, 0, 0)), strong=True)
+    return None
+
+
+def _freight_by_words(vb: VendorBid, ln: Line, text: str) -> bool:
+    """Judged sentence by sentence: 'freight invoiced / billed / passed through / charged' is freight on top (with its
+    amount when printed); 'freight allowed / prepaid / included' is freight included, unless the line says F.O.B.
+    factory / origin (prepaid and added to the invoice); off-loading at site is not freight. True when settled here."""
+    found = [e for s in _SENTENCE_END.split(text) if s.strip() and (e := _freight_sentence(s, text)) is not None]
+    for e in found:
+        vb.scope.setdefault("freight", []).append(replace(e, line=ln))
+    if found:
+        return True
+    return bool(_OFFLOADING.search(text)) and not _SCOPE_CUES["freight"].search(_OFFLOADING.sub(" ", text))
 
 
 def _tax(vb: VendorBid, ln: Line, bases: list[tuple[str, float | None, Line, bool]]) -> None:
@@ -409,9 +514,20 @@ _BASIS_WORD = re.compile(r"\b(ex-?works|for site|fob|cif|cip|dap|ddp|exw)\b(?:\s
 _SEPARATE = re.compile(r"charged separately|can be offered|\bextra\b|\bexcluded\b|not included", re.I)
 
 
+_EXTENDED_TOTAL = re.compile(r"\btotal\b[^=]*\b(?:x\s*\d+|\d+\s*x)\b[^=]*=", re.I)    # 'Total $X each X2 = $Y'
+_NOT_A_PRICE = re.compile(r"\bminimum\b|not less than|\bper (?:hour|day|month|pound|mile)\b|\bstorage\b|restocking|"
+                          r"\binterest\b|late (?:fee|charge)", re.I)
+
+
+def _labelled_total(text: str) -> bool:
+    return is_total_line(text) or bool(_EXTENDED_TOTAL.search(text))
+
+
 def _price_candidate(text: str, cl: Any, priced: list[Any]) -> bool:
     if not priced or has_alternate(text):
         return False
+    if not _labelled_total(text) and (cl.category == "freight" or _NOT_A_PRICE.search(text)):
+        return False                                        # a freight charge or a billing term is not the bid price
     if cl.category == "taxes" and is_total_line(text):     # "Total INR X (excl. GST)" is still the total
         return True
     if is_total_line(text) and _BASIS_WORD.search(text) and not _SEPARATE.search(_BASIS_WORD.sub(" ", text)):
@@ -421,7 +537,7 @@ def _price_candidate(text: str, cl: Any, priced: list[Any]) -> bool:
 
 
 def _settle_total(vb: VendorBid, cands: list[tuple[float, str, Line]]) -> None:
-    labelled = [c for c in cands if is_total_line(c[2].text)]
+    labelled = [c for c in cands if _labelled_total(c[2].text)]
     if not labelled:                                       # "Sub-total before tax" as the only and largest figure is the price
         subs = [c for c in cands if is_subtotal_line(c[2].text)]
         if len(subs) == 1 and subs[0][0] >= max(c[0] for c in cands):
@@ -445,7 +561,9 @@ def _settle_total(vb: VendorBid, cands: list[tuple[float, str, Line]]) -> None:
                  and (is_subtotal_line(c[2].text) or not is_not_total(c[2].text))]
     else:
         parts = [b.amount for b, _ in vb.boq]
-    vb.total_mismatch = total_mismatch(vb.quoted_total, parts)
+    tol = abs(vb.quoted_total) * 0.005
+    restated = any(abs(p - vb.quoted_total) <= tol for p in parts)     # "Sub Total $X" / line "$X" then "Total $X"
+    vb.total_mismatch = not restated and total_mismatch(vb.quoted_total, parts)
 
 
 _TAX_LINE = re.compile(r"(?<!\w)(gst|igst|vat|tax(?:es)?)(?!\w)[^\n]{0,30}?\d+(?:\.\d+)?\s*%", re.I)
@@ -468,14 +586,59 @@ def _infer_tax_from_arithmetic(vb: VendorBid, amounts: list[tuple[float, Line]])
             return
 
 
+_TOTAL_HEADER = re.compile(r"^\s*(?:total\s+price|total\s+amount|total|extended\s+price)\s*:?\s*$", re.I)
+HEADER_REACH = 20             # lines below a "TOTAL PRICE" column header that its amount may sit
+
+
+def _header_totals(vb: VendorBid, lines: list[Line], cands: list[tuple[float, str, Line]]) -> bool:
+    """No line labels the total, but each package's amount stands alone under a "TOTAL PRICE" column header: the first
+    package is the total, the others are listed as alternates and the bid is flagged (several_packages)."""
+    if any(is_total_line(c[2].text) for c in cands):
+        return False
+    pos = {id(ln): i for i, ln in enumerate(lines)}
+    found = []
+    for amount, cur, ln in cands:
+        i = pos.get(id(ln))
+        if i is None or not _AMOUNT_ONLY.match(ln.text.strip()):
+            continue
+        above = lines[max(0, i - HEADER_REACH):i]
+        if any(_TOTAL_HEADER.match(x.text) and x.page == ln.page for x in above):
+            found.append((amount, cur, ln))
+    if not found:
+        return False
+    vb.quoted_total, vb.total_currency, vb.total_line = found[0]
+    vb.several_packages = len(found) > 1
+    vb.alternates += [c[2] for c in found[1:]]
+    return True
+
+
+def _settle_freight(vb: VendorBid) -> None:
+    """An explicit "freight allowed / prepaid / included" beats a generic, unpriced exclusion elsewhere (terms pages);
+    a priced freight exclusion always stays."""
+    evs = vb.scope.get("freight", [])
+    if any(e.strong for e in evs):
+        vb.scope["freight"] = [e for e in evs if e.kind == "incl" or e.amount is not None]
+
+
+def _single_rating(vb: VendorBid, lines: list[Line]) -> None:
+    """A total that covers several sizes of the same unit (300 / 500 / 750 kVA) has no single rating."""
+    if vb.rating is None or vb.total_line is None:
+        return
+    end = next((i for i, ln in enumerate(lines) if ln is vb.total_line), len(lines))
+    sizes = {r[0] for ln in lines[:end] if (r := terms.rating(ln.text)) and r[1] == vb.rating[1]}
+    if len(sizes) > 1:
+        vb.rating, vb.rating_line = None, None
+
+
 def extract_bid(doc: ParsedDocument, spec_warranty_months: float | None) -> VendorBid:
     """LLM seam: replace with schema-validated LLM extraction later; the rest of A3 is unchanged."""
-    vb = VendorBid(doc, vendor_name(doc))
+    vb = VendorBid(doc, getattr(doc, "vendor_hint", None) or vendor_name(doc))
     vb.currency_assumed = currency_was_assumed(doc)
     cands: list[tuple[float, str, Line]] = []               # (amount, currency, line)
     amounts: list[tuple[float, Line]] = []                  # every priced line (tax arithmetic check)
     bases: list[tuple[str, float | None, Line, bool]] = []
-    for ln in bid_lines(doc):
+    lines, cats = bid_lines(doc), []
+    for ln in lines:
         text = ln.text
         vb.currencies |= detect_currencies(text)
         priced = priced_amounts(text)
@@ -484,7 +647,8 @@ def extract_bid(doc: ParsedDocument, spec_warranty_months: float | None) -> Vend
         if has_alternate(text) and priced:
             vb.alternates.append(ln)
         cl = classify_clause(text, spec_warranty_months)
-        amts = money_amounts(text)
+        cats.append(cl.category)
+        amts = money_amounts(text) or [a for a, _ in priced]       # '$900' as well as 'Rs 900'
         _terms(vb, ln, cl)
         _scope(vb, ln, cl, amts)
         _tax(vb, ln, bases)
@@ -494,7 +658,13 @@ def extract_bid(doc: ParsedDocument, spec_warranty_months: float | None) -> Vend
             amount, cur = max(priced, key=lambda p: p[0])
             cands.append((amount, cur, ln))
     _settle_tax(vb, bases)
-    if cands or vb.boq:
+    if not _header_totals(vb, lines, cands) and (cands or vb.boq):
         _settle_total(vb, cands)
     _infer_tax_from_arithmetic(vb, amounts)
+    _read_terms(vb, lines, cats)
+    _settle_freight(vb)
+    _single_rating(vb, lines)
+    _read_exclusions(vb, lines)
+    vb.dollar_assumed = vb.quoted_total is not None and vb.total_currency == "USD" and \
+        not _USD_PRINTED.search("\n".join(ln.text for ln in lines))
     return vb

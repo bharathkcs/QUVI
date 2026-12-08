@@ -1,4 +1,4 @@
-"""HANDOFF 2.B: "Run live" as a background job with a progress bar instead of a request that blocks for 7-20 s.
+"""Speed: "Run live" as a background job with a progress bar instead of a request that blocks for 7-20 s.
 
 POST /demo/load?mode=live&background=true starts the real pipeline in a worker thread and returns a job id at once;
 GET /demo/jobs/{id} reports the stage in plain words, a 0..1 progress value and the elapsed time. Jobs live in memory

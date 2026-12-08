@@ -137,6 +137,7 @@
   @keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
 
   /* ------------------------------------------------------------ AI launcher (bottom right on every signed-in page) */
+  .page { padding-bottom: 96px; }                     /* room under the last card so the launcher never covers a button */
   .ai-fab { position: fixed; right: 22px; bottom: 22px; z-index: 70; height: 52px; min-width: 52px; padding: 0 18px 0 14px; border-radius: 999px; border: 0;
     display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 750; font-size: 14px; letter-spacing: .02em;
     background: var(--grad-brand); box-shadow: 0 12px 28px -10px rgba(91, 97, 221, .75), 0 2px 6px rgba(20, 26, 46, .18); }

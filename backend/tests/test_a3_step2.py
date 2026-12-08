@@ -1,4 +1,4 @@
-"""IMPROVEMENT_PLAN Step 2 (A3-05..A3-14, X-07) and the ten A3 acceptance scenarios (plan section 4).
+"""Step 2 (A3-05..A3-14, X-07) and the ten A3 acceptance scenarios (plan section 4).
 
 Every bid is a synthetic one-page PDF built here from `tests/fixtures/leveling/*.json` (all _SYNTHETIC).
 LLM_MODE is off (conftest); nothing here calls a model."""

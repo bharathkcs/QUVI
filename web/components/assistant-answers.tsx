@@ -85,11 +85,13 @@ function Refused({ a }: { a: AskAnswer }) {
 
 /** The answer's markdown, revealed block by block when it has just arrived; the rest appears once it is all shown. */
 function Revealed({ tn, a, text, cite, copyText, onSource, onAsk, lede, note }: AfterProps & { text: string; cite: CiteProps; lede?: string; note?: string }) {
+  const { t } = useApp();
   const n = tn.n;
   const done = useCallback(() => settle(n), [n]);
   const { shown, revealing } = useReveal(parseBlocks(text).length, !!tn.fresh, done);
   return (
     <div className={`ans-card flat ${revealing ? "revealing" : ""}`}>
+      {a.ai_notice && <p className="as-notice" role="note"><Icon name="info" size={13} />{t(a.ai_notice)}</p>}
       {lede && <p className="as-lede">{lede}</p>}
       <div className="md-flow"><Markdown text={text} limit={shown} {...cite} /></div>
       {!revealing && <>

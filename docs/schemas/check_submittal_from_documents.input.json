@@ -1,0 +1,75 @@
+{
+  "$defs": {
+    "Document": {
+      "description": "A document passed by value. `url` is fetched only when the server runs with AGENT_URL_FETCH=on.",
+      "properties": {
+        "base64": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base64"
+        },
+        "name": {
+          "maxLength": 200,
+          "title": "Name",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Document",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "category": {
+      "default": "switchgear",
+      "title": "Category",
+      "type": "string"
+    },
+    "datasheet": {
+      "$ref": "#/$defs/Document"
+    },
+    "item_code": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Item Code"
+    },
+    "spec": {
+      "$ref": "#/$defs/Document"
+    }
+  },
+  "required": [
+    "spec",
+    "datasheet"
+  ],
+  "title": "CheckSubmittalInput",
+  "type": "object"
+}

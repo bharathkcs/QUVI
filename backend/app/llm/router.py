@@ -43,7 +43,7 @@ from pydantic import BaseModel, ValidationError
 from app.errors import DB_ERRORS, REDIS_ERRORS
 
 from app.config import get_settings
-from app.llm import cache, costs, registry
+from app.llm import activities, cache, costs, registry
 from app.llm.schemas import SCHEMAS
 
 log = logging.getLogger("llm")
@@ -175,6 +175,13 @@ def _provider(model: str) -> str:
     return model.split("/", 1)[0] if "/" in model else "openai"
 
 
+def provider_key(attr: str) -> str:
+    """A provider key: the one saved in the admin console wins, else the environment (.env). Never logged."""
+    from app.secret_store import console_secret
+
+    return console_secret(attr.upper()) or str(getattr(get_settings(), attr, "") or "")
+
+
 def _has_key(model: str) -> bool:
     if _transport_always_available:
         return True
@@ -182,7 +189,7 @@ def _has_key(model: str) -> bool:
     if p not in PROVIDER_KEYS:
         return False
     attr = PROVIDER_KEYS[p]
-    return attr is None or bool(getattr(get_settings(), attr, ""))
+    return attr is None or bool(provider_key(attr))
 
 
 def _cloud_model(role: str) -> str:
@@ -196,8 +203,9 @@ def _local_model(role: str) -> str:
     return model
 
 
-def candidates(role: str) -> list[str]:
-    """Ordered models to try for a role in the current mode (empty = unavailable)."""
+def candidates(role: str, preferred: str = "") -> list[str]:
+    """Ordered models to try for a role in the current mode (empty = unavailable). `preferred` is the model the
+    console picked for the calling activity; it goes first, the role's models stay as the fallback."""
     m = mode()
     if m == "off":
         return []
@@ -209,6 +217,8 @@ def candidates(role: str) -> list[str]:
         chain = [_local_model(role), _cloud_model(role)]
     else:
         chain = [_cloud_model(role)]
+    if preferred and m != "local":
+        chain = [preferred] + [c for c in chain if c != preferred]
     fb = str(_rc("ai.fallback_model") or get_settings().llm_fallback_model or "")
     if fb and fb not in chain:
         chain.append(fb)
@@ -311,8 +321,8 @@ def _provider_credentials(model: str) -> dict[str, Any]:
     p = _provider(model)
     attr = PROVIDER_KEYS.get(p)
     out: dict[str, Any] = {}
-    if attr and getattr(s, attr, ""):
-        out["api_key"] = getattr(s, attr)
+    if attr and provider_key(attr):
+        out["api_key"] = provider_key(attr)
     if p == "azure":
         if s.azure_openai_endpoint:
             out["api_base"] = s.azure_openai_endpoint
@@ -459,6 +469,8 @@ def _call_model(pr: Prompt, model: str, messages: list[dict[str, Any]], model_cl
             ms = int((time.perf_counter() - t0) * 1000)
             c = costs.cost(model, usage.tokens_in, usage.tokens_out, usage.cached_tokens)
             cid = _record(run_id, pr.name, pr.role, model, pr.version, temp, usage, ms, c.usd, req_hash, True, False, None)
+            log.info("llm call %s on %s: %d tokens in (%d cached), %d out, cost $%.5f%s, %d ms", pr.key, model, usage.tokens_in,
+                     usage.cached_tokens, usage.tokens_out, c.usd, "" if c.known else " (price not entered)", ms)
             if cacheable and temp == 0.0:
                 cache.put(ck, {"data": data.model_dump() if model_cls else data})
             return LLMResult(data, model, pr.name, pr.version, pr.role, temp, usage.tokens_in, usage.tokens_out, usage.cached_tokens,
@@ -486,7 +498,9 @@ def complete(prompt_name: str, variables: dict[str, Any] | None = None, *, sourc
     """Render the prompt, call the role's models in order, validate, log and return. Raises LLMUnavailable
     when no model may be called (callers fall back to rules) and LLMFailed when all candidates fail."""
     pr = registry.get(prompt_name, version)
-    chain = candidates(pr.role)
+    if not activities.is_on(pr.name):
+        raise LLMUnavailable(f"The AI is switched off for {pr.name.split('.', 1)[0]} in the admin console.")
+    chain = candidates(pr.role, activities.model_for(pr.name))
     if not chain:
         raise LLMUnavailable(f"No model available for role {pr.role} (mode={mode()}).")
     system, task = pr.render(variables or {})

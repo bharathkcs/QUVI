@@ -3,8 +3,8 @@ import { apiLogin, checkA11y, DEMO_TIMEOUT, expect, fixturePdf, loadDemo, newEma
 test("package page: recommendation, decision record and waterfall step opens the evidence with a box", async ({ page, owner }) => {
   await page.goto(`/package/?id=${owner.packageId}`);
   await expect(page.getByRole("heading", { name: /SWG-01/ })).toBeVisible();
-  await expect(page.locator("#decision-panel")).toBeVisible();
-  await expect(page.locator("#decision-panel")).toContainText("rules (no AI involved)", { ignoreCase: true });
+  await expect(page.locator("#recommendation")).toBeVisible();
+  await expect(page.locator("#rec-lock")).toContainText("Nothing is awarded until you confirm");
   await expect(page.locator("#confirm-award")).toBeVisible();
   await page.getByRole("tab", { name: "Compare & award" }).click();
   const wf = page.locator("#waterfall");
@@ -16,6 +16,7 @@ test("package page: recommendation, decision record and waterfall step opens the
   await step.click();
   const drawer = page.locator("#drawer");
   await expect(drawer).toBeVisible();
+  await drawer.getByText("Show the page").click();             // the page is folded under the quoted line
   const img = drawer.locator(".pdfpage img");
   await expect(img).toBeVisible();
   await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);

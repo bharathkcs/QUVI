@@ -1,4 +1,4 @@
-# A3-02 total-line labels (IMPROVEMENT_PLAN section 4, A3). Matched as whole words, case-insensitive.
+# A3-02 total-line labels (design section 4, A3). Matched as whole words, case-insensitive.
 # A line is the bid total only if it carries a total label and no not-total label.
 # Add a language by adding a key; nothing else changes.
 total_labels:

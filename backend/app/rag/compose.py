@@ -281,6 +281,17 @@ def _from_llm(out: dict[str, Any], question: str, pm: ProjectModel) -> dict[str,
                   "composer": {"topic": "llm", "statements": len(claims), "numbers_checked": True}}
 
 
+def _from_llm_markdown(out: dict[str, Any], question: str, pm: ProjectModel) -> dict[str, Any]:
+    """A checked ask.answer v2 answer is shown as the model wrote it (never replaced by a template); this only adds the
+    follow-up questions and the citation list."""
+    followups = pick_followups(question, [str(f) for f in out.get("follow_ups") or []], pm)
+    srcs = Citations(out.get("sources") or [], prefix="S")
+    kind = "abstain" if out.get("abstain") else "direct"
+    return out | {"answer_markdown": str(out.get("answer", "")).strip() + "\n", "followups": followups,
+                  "sections": [{"title": "Answer", "kind": kind}], "citations": srcs.citations(),
+                  "composer": {"topic": "llm_markdown", "statements": len(out.get("claims") or []), "numbers_checked": True}}
+
+
 def compose_answer(idx: Any, question: str, out: dict[str, Any], hits: list[dict[str, Any]], absent: list[str],
                    scope: dict[str, Any] | None = None) -> dict[str, Any]:
     """Add the composed fields to a finished Ask payload. Never raises: on any internal error the payload is returned with a plain
@@ -289,7 +300,9 @@ def compose_answer(idx: Any, question: str, out: dict[str, Any], hits: list[dict
         from app.rag.ask import _in_scope
 
         pm = build_model([c for c in idx.chunks if _in_scope(c, scope)])
-        hard = out.get("refused_action") or out.get("status") == "refused_output" or out.get("abstain_reason") in HARD_ABSTAIN
+        if (out.get("grounding_report") or {}).get("generator") == "llm_markdown" and out.get("status") != "refused_output":
+            return _from_llm_markdown(out, question, pm)
+        hard =out.get("refused_action") or out.get("status") == "refused_output" or out.get("abstain_reason") in HARD_ABSTAIN
         hard = hard or (out.get("abstain") and not _weak_abstain(out, question))
         llm_sections = (out.get("grounding_report") or {}).get("generator") == "llm" and any(
             c.get("section", "answer") != "answer" for c in out.get("claims") or [])

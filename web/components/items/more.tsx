@@ -6,7 +6,6 @@ import { api, errorText } from "@/lib/api";
 import { useApp } from "@/lib/app";
 import type { Alternative, AlternativesEnvelope, ItemDetail, PassportEvent, RiskResult } from "@/lib/models";
 import { agentCode, assistantName, eventLabel, niceDate, plain, verdict } from "@/lib/humanize";
-import { Ring } from "../charts";
 import { Icon, IconName } from "../icons";
 import { SupplierAvatar } from "../packages/pkg-ui";
 import { usePaged } from "../table";
@@ -84,24 +83,34 @@ function AltChecks({ a }: { a: Alternative }) {
 
 interface RowProps { r: CmpRow; rec: boolean; open: boolean; toggle: () => void; need: number | null; lo: number; hi: number }
 
-function CmpTr({ r, rec, open, toggle, need, lo, hi }: RowProps) {
+/** Spec match as one number with a thin bar: "100% · 6 of 6 checks". */
+function SpecMatch({ r }: { r: CmpRow }) {
+  const { t } = useApp();
+  if (r.match == null) return <span className="al-spec cur"><b>{t("Approved")}</b><small>{t("current order")}</small></span>;
+  const a = r.alt as Alternative;
+  return (<span className={`al-spec ${r.mustHaves ? "ok" : "bad"}`}><b>{Math.round(r.match * 100)}%</b>
+    <span className="al-spec-bar" aria-hidden="true"><span style={{ width: `${Math.round(r.match * 100)}%` }} /></span>
+    <small>{a.requirements_met} {t("of")} {a.requirements_total} {t("checks met")}</small></span>);
+}
+
+function CmpTr({ r, rec, open, toggle, need, lo, hi, late }: RowProps & { late: boolean }) {
   const { t } = useApp();
   const can = !!r.alt;
   const key = (e: KeyboardEvent<HTMLTableRowElement>) => { if (can && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(); } };
+  const recLabel = rec && r.current && late ? t("No better option yet") : t("Recommended");
   return (
     <Fragment>
-      <tr className={`al-row ${r.current ? "cur" : ""} ${rec ? "rec" : ""} ${can ? "clickable" : ""} ${open ? "open" : ""}`} onClick={can ? toggle : undefined}
+      <tr className={`al-row ${r.current ? "cur" : ""} ${rec ? (r.current && late ? "recwarn" : "rec") : ""} ${can ? "clickable" : ""} ${open ? "open" : ""}`} onClick={can ? toggle : undefined}
         onKeyDown={can ? key : undefined} tabIndex={can ? 0 : undefined} aria-expanded={can ? open : undefined}>
-        <td><span className="pk2-who"><SupplierAvatar name={r.name} /><span className="u-min0"><b>{r.name}</b>
-          <span className="pk2-sub">{r.product}</span></span>
-          {r.current && <span className="al-tag cur">{t("Current")}</span>}{rec && <span className="al-tag rec"><Icon name="star" size={11} />{t("Recommended")}</span>}</span></td>
-        <td className="nowrap">{r.lead ? <>{r.lead.replace("wk", t("wk"))}{!r.current && <div className="small muted">{t("typical for the category")}</div>}</> : <span className="na">{t("Not known")}</span>}</td>
+        <td><span className="al-who"><SupplierAvatar name={r.name} /><span className="u-min0"><b>{r.name}</b>
+          <span className="pk2-sub">{r.product}</span>
+          {(r.current || rec) && <span className="al-tags">{r.current && <span className="al-tag cur">{t("Current")}</span>}
+            {rec && <span className={`al-tag rec ${r.current && late ? "warn" : ""}`}><Icon name="star" size={11} />{recLabel}</span>}</span>}</span></span></td>
+        <td className="nowrap">{r.lead ? r.lead.replace("wk", t("weeks")) : <span className="na">{t("Not known")}</span>}</td>
         <td><DateBar at={r.arrival} need={need} lo={lo} hi={hi} /></td>
-        <td>{r.current ? <span className="small muted">{t("Current price")}</span> : <span className="al-pill hue-sky"><Icon name="mail" size={12} />{t("Ask for a quote")}</span>}</td>
-        <td>{r.match == null ? <span className="small muted">{t("Approved")}</span>
-          : <span className="al-match"><Ring value={r.match} size={30} stroke={4} color={r.mustHaves ? "var(--c-green)" : "var(--c-rose)"} label={`${Math.round(r.match * 100)}% ${t("match")}`} />
-            <b>{Math.round(r.match * 100)}%</b></span>}</td>
         <td><span className={`al-pill hue-${r.risk.hue}`}><Icon name={r.risk.icon} size={12} />{t(r.risk.label)}</span></td>
+        <td><SpecMatch r={r} /></td>
+        <td>{r.current ? <span className="small muted">{t("As ordered")}</span> : <span className="al-pill hue-sky"><Icon name="mail" size={12} />{t("Ask for a quote")}</span>}</td>
         <td className="exp">{can && <Icon name={open ? "chevronDown" : "chevronRight"} size={15} />}</td></tr>
       {open && r.alt && <tr className="detail-row"><td colSpan={7}><div className="row-detail"><AltChecks a={r.alt} /></div></td></tr>}
     </Fragment>);
@@ -130,14 +139,16 @@ function CompareTable({ it, rk, e }: { it: ItemDetail; rk: RiskResult | null; e:
   return (
     <section className="x-card al-card" aria-labelledby="al-h">
       <div className="al-sum"><span className="al-sum-ic"><Icon name="sparkles" size={18} /></span>
-        <div className="u-min0"><h3 id="al-h">{t("Current supplier against the alternatives")}</h3><p className="u-m0">{summaryOf(rows, recKey, rk, t)}</p></div></div>
+        <div className="u-min0 grow"><h3 id="al-h">{t("Current supplier against the alternatives")}</h3><p className="u-m0">{summaryOf(rows, recKey, rk, t)}</p></div>
+        {e.result.category_lead_time && <span className="chip info nowrap"><Icon name="clock" size={12} />{t("Typical build")}: {e.result.category_lead_time.low_weeks}–{e.result.category_lead_time.high_weeks} {t("weeks")}</span>}</div>
       <div className="tablewrap" tabIndex={0}><table className="dt al-t">
-        <thead><tr><th>{t("Supplier")}</th><th>{t("Lead time")}</th><th>{t("Delivery against the date needed")}</th><th>{t("Price difference")}</th>
-          <th>{t("Spec match")}</th><th>{t("Risk")}</th><th className="u-w-36"><span className="sr-only">{t("Details")}</span></th></tr></thead>
-        <tbody>{slice.map((r) => <CmpTr key={r.key} r={r} rec={r.key === recKey} open={open === r.key} toggle={() => setOpen(open === r.key ? null : r.key)} need={need} lo={lo} hi={hi} />)}</tbody>
+        <thead><tr><th>{t("Supplier")}</th><th>{t("Build time")}</th><th>{t("Arrival against the date needed")}</th><th>{t("Delivery risk")}</th>
+          <th>{t("Spec match")}</th><th>{t("Price")}</th><th className="u-w-36"><span className="sr-only">{t("Details")}</span></th></tr></thead>
+        <tbody>{slice.map((r) => <CmpTr key={r.key} r={r} rec={r.key === recKey} open={open === r.key} toggle={() => setOpen(open === r.key ? null : r.key)} need={need} lo={lo} hi={hi}
+          late={!!rk && rk.p_late >= 0.3} />)}</tbody>
       </table></div>
       {pager}
-      <p className="small muted al-note"><Icon name="info" size={13} />{t("Alternatives' dates assume an order today, the typical manufacturing time for the category and about a month of shipping. Prices need a quote.")}</p>
+      <p className="small muted al-note"><Icon name="info" size={13} />{t("Alternatives' build time is the typical time for this category; their dates assume an order today and about a month of shipping. Prices need a quote.")}</p>
     </section>);
 }
 
@@ -154,10 +165,8 @@ export function AlternativesTab({ it, rk }: { it: ItemDetail; rk: RiskResult | n
   const r = e.result;
   return (
     <div className="stack" id="alts">
-      <div className="it-tabbar"><p className="u-m0">{plain(e.summary)}</p>
-        {r.category_lead_time && <span className="chip info"><Icon name="clock" size={12} />{t("Typical manufacturing")}: {r.category_lead_time.low_weeks}–{r.category_lead_time.high_weeks} {t("weeks")}</span>}</div>
       {r.alternatives.length ? <CompareTable it={it} rk={rk} e={e} />
-        : <div className="card"><Empty icon="layers" tone="grey" title={t("No matching products found")} /></div>}
+        : <div className="card"><Empty icon="layers" tone="grey" title={t("No matching products found")} hint={plain(e.summary)} /></div>}
       {r.request_draft && <details className="card draft"><summary><Icon name="mail" size={14} />{t("Draft request to suppliers")}</summary>
         <b>{r.request_draft.subject}</b><pre className="small u-prewrap">{r.request_draft.body}</pre></details>}
     </div>);
@@ -168,7 +177,7 @@ const words = (s: string): string => plain(s).replace(/\b[A-Z]{2,}(?:_[A-Z]+)+\b
 
 const AGENT_ICON: Record<string, [IconName, string]> = {
   A1: ["mail", "iris"], A2: ["shield", "violet"], A3: ["scale", "iris"], A4: ["file", "teal"], A5: ["factory", "info"],
-  A6: ["globe", "warn"], A7: ["truck", "bad"], A8: ["layers", "ok"],
+  A6: ["globe", "warn"], A7: ["truck", "bad"], A8: ["layers", "ok"], A9: ["search", "info"],
 };
 
 export function HistoryTab({ pp }: { pp: PassportEvent[] }) {

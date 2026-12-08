@@ -46,13 +46,14 @@ class Rule:
 
 
 _POST = frozenset({"POST"})
-_UPLOADS = re.compile(r"^/api/v1/(projects/[^/]+/(documents|files|datasheets)|packages/[^/]+/bids/upload|items/[^/]+/submittals"
+_UPLOADS = re.compile(r"^/api/v1/(projects/[^/]+/(documents|files|datasheets)|packages/[^/]+/bids/(?:upload|suggest-name)|items/[^/]+/submittals"
                       r"|intake/email|demo/upload|portal/[^/]+/submit)/?$")
 API_RULES: tuple[Rule, ...] = (
     Rule("ask", _POST, re.compile(r"^/api/v1/ask/?$"), "RATE_LIMIT_ASK_PER_MIN", 20),
     Rule("upload", _POST, _UPLOADS, "RATE_LIMIT_UPLOAD_PER_MIN", 30),
     Rule("delivery_history", _POST, re.compile(r"^/api/v1/(items/[^/]+/delivered|vendors/delivery-history/import)/?$"),
          "RATE_LIMIT_DELIVERY_HISTORY_PER_MIN", 30),
+    Rule("agents", _POST, re.compile(r"^/api/v1/agents/"), "RATE_LIMIT_AGENTS_PER_MIN", 20),   # TRACK03 Step 5
 )
 MCP_RULES: tuple[Rule, ...] = (
     Rule("mcp", frozenset({"GET", "POST", "DELETE"}), re.compile(r"^/mcp"), "RATE_LIMIT_MCP_PER_MIN", 120),

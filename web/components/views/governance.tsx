@@ -27,23 +27,24 @@ function useProjectRole(): ProjectRole | null {
   return members?.find((m) => m.user_id === me?.id)?.role ?? null;
 }
 
-export function GovernanceView({ initialTab = "overview" }: { initialTab?: string }) {
+/** `admin`: shown inside the admin console, where every tab is visible and the page address is left alone. */
+export function GovernanceView({ initialTab = "overview", admin = false }: { initialTab?: string; admin?: boolean }) {
   const { t, project, tick } = useApp();
   const role = useProjectRole();
-  const lead = !!role && LEAD_ROLES.includes(role);
+  const lead = admin || (!!role && LEAD_ROLES.includes(role));
   const wanted = OLD_TAB[initialTab] ?? (TABS.some(([k]) => k === initialTab) ? (initialTab as TabKey) : "overview");
   const [picked, setTab] = useState<TabKey>(wanted);
   const tab: TabKey = picked === "controls" && !lead ? "overview" : picked;
   const [auditAgent, setAuditAgent] = useState("");
   const [d, err, reload] = useLoad(() => loadGov(project?.id ?? ""), [project?.id, tick]);
-  const go = (k: TabKey) => { setTab(k); history.replaceState(null, "", `/governance/?tab=${k}`); };
+  const go = (k: TabKey) => { setTab(k); if (!admin) history.replaceState(null, "", `/governance/?tab=${k}`); };
   if (err) return <ErrorCard err={err} retry={reload} />;
   const waiting = d ? decisionRows(d).length : undefined;
   const tabs = TABS.filter(([k]) => k !== "controls" || lead)
     .map(([key, label, icon]) => ({ key, label: t(label), icon, ...(key === "decisions" ? { count: waiting, alert: !!waiting } : {}) }));
   return (
     <>
-      <PageTitle title={t("AI governance")} sub={t("What the AI did, what is waiting for a person, and a full record of every AI result in this project.")} />
+      {!admin && <PageTitle title={t("AI governance")} sub={t("What the AI did, what is waiting for a person, and a full record of every AI result in this project.")} />}
       <LineTabs label={t("Governance sections")} idPrefix="gtab" cur={tab} onPick={(k) => go(k as TabKey)} tabs={tabs} />
       <div role="tabpanel" id={`gtabpanel-${tab}`} aria-labelledby={`gtab-${tab}`} className="x-tabpanel"><DetailScope>
       {!d ? <Skeleton rows={2} height={160} /> : tab === "overview" ? <Overview d={d} go={go} onRetry={reload} showControls={lead} />

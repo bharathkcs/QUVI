@@ -28,7 +28,10 @@ def _base_out(vb: VendorBid, trust_labels: dict[str, str]) -> dict[str, Any]:
             "quoted_currency": vb.total_currency if vb.quoted_total is not None else None, "adders": [], "leveled_total": None,
             "conditions": [], "anomalies": [], "delivery_weeks": vb.delivery_weeks, "validity_days": vb.validity_days,
             "status": "comparable", "block_reasons": [], "tax_basis": vb.tax_basis, "gst_rate": vb.tax_rate, "waterfall": [],
-            "alternates": [], "review": [], "flags": ["DELIVERY_IMPLAUSIBLE"] if vb.delivery_flagged else [], "fx": None,
+            "alternates": [], "fx": None,
+            "review": ["VALIDITY_CONFLICT"] * vb.validity_conflict + ["SEVERAL_DELIVERY_PERIODS"] * vb.delivery_multiple,
+            "flags": ["DELIVERY_IMPLAUSIBLE"] if vb.delivery_flagged else [],
+            "validity_conflict": vb.validity_conflict, "delivery_multiple": vb.delivery_multiple,   # TRACK03 Step 4
             "unpriced_scope": [],
             "disagreement": bool(vb.disagreements), "disagreements": []}
 

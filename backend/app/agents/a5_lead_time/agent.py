@@ -230,7 +230,12 @@ def _confidence(est: _Estimate, n_comp: int) -> float:
 class LeadTimeAgent(BaseAgent):
     code, name, version = "A5", "lead_time", "1.1.0"
 
-    def run(self, item_code: str, category: str, rating_class: str | None = None, vendor_quote_weeks: float | None = None,
+    def run(self, item_code: str, category: str, *args: Any, **kwargs: Any) -> Envelope:
+        """The estimate below, plus the public-quote range for the item's family (TRACK03 Step 9; see public_quotes.py)."""
+        from app.agents.a5_lead_time.public_quotes import with_public_quotes
+        return with_public_quotes(self._estimate(item_code, category, *args, **kwargs), category)
+
+    def _estimate(self, item_code: str, category: str, rating_class: str | None = None, vendor_quote_weeks: float | None = None,
             manufacturer_region: str | None = None, order_date: date | None = None, release_date: date | None = None,
             release_basis: str = "actual", features: dict[str, Any] | None = None, today: date | None = None,
             est_resubmittal_days: int = 0, quote_text: str | None = None, quote_basis: str | None = None,

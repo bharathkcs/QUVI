@@ -296,15 +296,17 @@ def assess_delivery_risk(project_id: str, item_code: str, what_if: dict[str, Any
 
 
 @mcp.tool(structured_output=False)
-def find_alternatives(project_id: str, item_code: str) -> dict[str, Any]:
-    """A8 output: only products from the datasheet library, each with a requirement match table."""
+def find_alternatives(project_id: str, item_code: str, search_web: bool = False) -> dict[str, Any]:
+    """A8 output: products from the datasheet library, each with a requirement match table. `search_web=true` also
+    fetches manufacturer datasheets from the web (only if the server runs with ALTERNATIVES_WEB_SEARCH=on); every
+    product is cited by its datasheet, with the requirements it meets or misses."""
     with Session() as db:
         if g := _gate(db, "A8", item_code):
             return g
         p = _project(db, project_id)
-        env = _latest(db, p, "A8", f"item:{item_code}")
+        env = None if search_web else _latest(db, p, "A8", f"item:{item_code}")
         if env is None:
-            r = workflow.on_alternatives_needed(db, p, _item(db, p, item_code), trigger="user")
+            r = workflow.on_alternatives_needed(db, p, _item(db, p, item_code), trigger="user", search_web=search_web)
             db.commit()
             env = r.envelope if r else {"status": "insufficient_data", "summary": "The item's package has no spec."}
         return env if env is not None else {"status": "insufficient_data"}
@@ -397,6 +399,78 @@ def ask_why(project_id: str, question: str, scope: dict[str, Any] | None = None)
         if not runtime_config.get(db, "features.ask_why"):
             return {"status": "disabled", "summary": "Ask why is switched off."}
         return ask_service(services.project_index(db, _project(db, project_id)), question, scope)
+
+
+# ---------------------------------------------------------------- stateless tools (TRACK03 Step 5): no project, no setup
+def _stateless(code: str, subject: str, fn: Any, *args: Any) -> dict[str, Any]:
+    """Run one stateless specialist. The administrator's on/off switch still applies; a bad input is a ToolError."""
+    from app.agents import stateless  # noqa: F401  (imported here: keeps MCP start-up light)
+    with Session() as db:
+        if (off := _gate(db, code, subject)) is not None:
+            return off
+    try:
+        out: dict[str, Any] = fn(*args)
+    except ValueError as e:
+        raise ToolError(str(e)[:400]) from e
+    return out
+
+
+@mcp.tool(structured_output=False)
+def level_bids_from_documents(documents: list[dict[str, Any]], spec: dict[str, Any] | None = None, currency: str = "INR",
+                              category: str = "switchgear") -> dict[str, Any]:
+    """Level 2-10 bids passed as [{name, base64}] (+ optional spec): leveled totals, scope gaps, ranking, sources.
+    No QUVI project needed. Schema: docs/schemas/level_bids_from_documents.*.json"""
+    from app.agents import stateless
+    return _stateless("A3", "documents", stateless.level_bids_from_documents, documents, spec, currency, category)
+
+
+@mcp.tool(structured_output=False)
+def check_submittal_from_documents(spec: dict[str, Any], datasheet: dict[str, Any], category: str = "switchgear") -> dict[str, Any]:
+    """Check a vendor datasheet {name, base64} against a spec {name, base64}: comply / deviate / missing per clause."""
+    from app.agents import stateless
+    return _stateless("A4", "documents", stateless.check_submittal_from_documents, spec, datasheet, category)
+
+
+@mcp.tool(structured_output=False)
+def predict_lead_time_for(category: str, rating: str | None = None, region: str | None = None, quantity: int = 1,
+                          vendor_quote_weeks: float | None = None) -> dict[str, Any]:
+    """Lead time P10/P50/P90 around a vendor's quoted weeks. Without a quote: insufficient data, no number."""
+    from app.agents import stateless
+    return _stateless("A5", category, stateless.predict_lead_time_for, category, rating, region, quantity, vendor_quote_weeks)
+
+
+@mcp.tool(structured_output=False)
+def assess_vendor_by_name(name: str, country: str | None = None, registry_ids: dict[str, str] | None = None) -> dict[str, Any]:
+    """Vendor trust on a company name (+ country, registry ids): registry, sanctions and red-flag checks with sources."""
+    from app.agents import stateless
+    return _stateless("A2", name, stateless.assess_vendor_by_name, name, country, registry_ids)
+
+
+@mcp.tool(structured_output=False)
+def extract_bid(document: dict[str, Any]) -> dict[str, Any]:
+    """Read one bid {name, base64}: supplier, total, currency, delivery, validity, warranty, rating, scope; each value
+    with its page and line, or null."""
+    from app.agents import stateless
+    return _stateless("A3", document.get("name", "document"), stateless.extract_bid, document)
+
+
+@mcp.tool(structured_output=False)
+def prequalify_vendor(name: str, country: str | None = None, registry_ids: dict[str, str] | None = None) -> dict[str, Any]:
+    """Pre-qualification scorecard for a company: licensing, safety, financial, legal and references, each pass / flag /
+    fail / not_checked with evidence, source and time; overall verdict, reasons and confidence. Mock data is labelled."""
+    from app.agents import stateless
+    env = _stateless("A2", name, stateless.assess_vendor_by_name, name, country, registry_ids)
+    card: dict[str, Any] = dict((env.get("result") or {}).get("scorecard") or {})
+    return {"vendor": name, **card, "status": env.get("status"), "run_id": env.get("run_id")} if card else env
+
+
+@mcp.tool(structured_output=False)
+def discover_vendors(category: str, rating: str | None = None, region: str | None = None,
+                     certifications: list[str] | None = None, count: int = 10) -> dict[str, Any]:
+    """Possible suppliers for a category (+ rating, region, certifications) from public sources, ranked, each with its
+    source link; a company found in only one source is flagged. Off unless the server runs with VENDOR_DISCOVERY=on."""
+    from app.agents import stateless
+    return _stateless("A9", category, stateless.discover_vendors, category, rating, region, certifications, count)
 
 
 def main() -> None:

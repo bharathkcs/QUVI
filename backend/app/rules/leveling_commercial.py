@@ -1,4 +1,4 @@
-"""Commercial normalisation rules for A3 (IMPROVEMENT_PLAN A3-04, A3-05, A3-06, ladder step 3).
+"""Commercial normalisation rules for A3 (A3-04, A3-05, A3-06, ladder step 3).
 
 - `detect_tax_basis`  incl. / excl. GST on a line, with the rate when printed (A3-05).
 - `parse_boq_line`    "Item 1: VCB panel, 8 nos @ INR 25,00,000 = INR 2,00,00,000" -> qty, unit, rate, amount.

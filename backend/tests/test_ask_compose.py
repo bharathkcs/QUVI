@@ -315,6 +315,7 @@ def _llm_fake(model, messages, rm, params):
 
 
 def test_provider_answer_is_arranged_by_section_with_a_table(monkeypatch):
+    monkeypatch.setattr("app.llm.registry._pinned", lambda name: "1.1" if name == "ask.answer" else None)  # the claim-based version
     from app.parsing.pdf import Line, Page, ParsedDocument
     from app.rag.chunking import chunk_document
 

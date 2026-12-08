@@ -1,4 +1,4 @@
-"""A3-13 bid-rigging screen (IMPROVEMENT_PLAN section 4). Flag only, never an automatic reject.
+"""A3-13 bid-rigging screen (design section 4). Flag only, never an automatic reject.
 
 A pair of vendors is reported only when at least two independent signals agree:
 - IDENTICAL_LINE_PRICES   the same amount on >= 50% of the line items both priced (and >= 3 lines);

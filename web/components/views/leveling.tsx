@@ -101,6 +101,32 @@ function AwardActions({ rec, award, pkg, blocked, a }: Omit<RecProps, "lev" | "i
 
 interface StoryStep { icon: IconName; hue: string; title: string; text: ReactNode }
 
+const NAMES_SHOWN = 2;
+
+/** "A, B and 3 more": stays one short line however many suppliers bid. */
+function namesUpTo(names: string[], t: (k: string) => string): string {
+  if (names.length <= NAMES_SHOWN + 1) return names.join(", ");
+  return `${names.slice(0, NAMES_SHOWN).join(", ")} ${t("and")} ${names.length - NAMES_SHOWN} ${t("more")}`;
+}
+
+/** The spread of quoted prices, lowest and highest only, so 3 bids and 30 bids read the same. */
+function quoteRange(quoted: LevVendor[], t: (k: string) => string): ReactNode {
+  if (!quoted.length) return t("No priced bids yet.");
+  const by = [...quoted].sort((x, y) => (x.quoted_total ?? 0) - (y.quoted_total ?? 0));
+  const lo = by[0], hi = by[by.length - 1];
+  if (lo === hi) return <>{t("Quoted")} <b>{inr(lo.quoted_total)}</b>.</>;
+  return <>{t("Quotes from")} <b>{inr(lo.quoted_total)}</b> ({lo.vendor}) {t("to")} <b>{inr(hi.quoted_total)}</b> ({hi.vendor}).</>;
+}
+
+/** The long reasoning as short points, one sentence each, instead of a paragraph. */
+function Reasoning({ text }: { text: string }) {
+  const { t } = useApp();
+  const parts = text.split(/(?<=[.;])\s+(?=[A-Z0-9])/).map((x) => x.trim().replace(/;$/, ".")).filter(Boolean);
+  return (
+    <details className="rs-more"><summary>{t("Read the full reasoning")}</summary>
+      <ul className="rs-reasons">{parts.map((x, i) => <li key={i}>{x}</li>)}</ul></details>);
+}
+
 /** How the recommendation was reached, told in four steps from the bids themselves. */
 function storySteps(rec: Recommended, vs: LevVendor[], label: Record<string, string>, t: (k: string) => string): StoryStep[] {
   const quoted = vs.filter((v) => v.quoted_total != null);
@@ -112,10 +138,10 @@ function storySteps(rec: Recommended, vs: LevVendor[], label: Record<string, str
   const verified = vs.filter((v) => (label[v.vendor] || v.trust_label) === "VERIFIED").length;
   const unpriced = priced.length < quoted.length ? quoted.length - priced.length : 0;
   return [
-    { icon: "file", hue: "iris", title: `${t("Read")} ${quoted.length} ${t(quoted.length === 1 ? "bid" : "bids")}`,
-      text: quoted.map((v) => `${v.vendor} ${inr(v.quoted_total)}`).join(" · ") },
+    { icon: "file", hue: "iris", title: `${t("Read")} ${quoted.length} ${t(quoted.length === 1 ? "bid" : "bids")}`, text: quoteRange(quoted, t) },
     { icon: "plus", hue: "amber", title: gaps.length ? t("Added back what was left out") : t("Nothing was left out"),
-      text: gaps.length ? gaps.map((v) => `${v.vendor}: ${v.adders.map((x) => x.scope).join(", ")}`).join(" · ") + (unpriced ? `. ${unpriced} ${t(unpriced === 1 ? "bid needs" : "bids need")} ${t("an answer before it can be compared.")}` : "")
+      text: gaps.length ? `${namesUpTo(gaps.map((v) => `${v.vendor} (${v.adders.length} ${t(v.adders.length === 1 ? "item" : "items")})`), t)}.`
+        + (unpriced ? ` ${unpriced} ${t(unpriced === 1 ? "bid needs" : "bids need")} ${t("an answer before it can be compared.")}` : "")
         : t("Every bid priced the full scope, so they compare as quoted.") },
     { icon: "scale", hue: "violet", title: t("Compared on the same basis"),
       text: <>{rec.vendor} {t("is lowest at")} <b>{inr(me?.leveled_total)}</b>{gap != null && second ? <>, <b>{gap.toFixed(1)}%</b> {t("below")} {second.vendor}</> : null}.</> },
@@ -156,9 +182,9 @@ function RecHero({ rec, vs, trustLabel, conf }: { rec: Recommended; vs: LevVendo
   const n = vs.length;
   return (
     <header className="rx-hero">
-      <div className="rx-id"><SupplierAvatar name={rec.vendor} lg />
+      <div className="rx-id"><span className="rx-ring"><SupplierAvatar name={rec.vendor} lg /></span>
         <div className="u-min0">
-          <span className="rx-eyebrow"><Icon name="sparkles" size={12} />{t("QUVI recommends")} · {t("Bid leveling")}</span>
+          <span className="rx-eyebrow rx-live"><span className="rx-pulse" aria-hidden="true" /><Icon name="sparkles" size={12} />{t("QUVI recommends")} · {t("Bid leveling")}</span>
           <h2>{rec.vendor}</h2>
           <div className="rx-tags">{trustLabel && <TrustBadge label={trustLabel} />}
             <span className="chip accent nodot"><Icon name="award" size={11} />{t("Best of")} {n} {t(n === 1 ? "bid" : "bids")}</span></div>
@@ -193,14 +219,14 @@ function RecommendationCard({ rec, lev, award, pkg, blocked, a, intro, decision 
       <div className="rx-body">
         <div className="rx-main">
           <Story steps={storySteps(rec, a.vs, a.label, t)} />
-          {rec.narrative && <details className="rs-more"><summary>{t("Read the full reasoning")}</summary><p>{rec.narrative}</p></details>}
+          {rec.narrative && <Reasoning text={rec.narrative} />}
         </div>
         <div className="rx-side">
           {intro && <section className="rx-sec rx-before"><h3>{t("Before you award")}</h3>{intro}</section>}
           <RecTerms rec={rec} vs={a.vs} />
         </div>
       </div>
-      {decision && <div className="rx-how">{decision}</div>}
+      {decision}
       <footer className="rx-foot"><AwardActions rec={rec} award={award} pkg={pkg} blocked={blocked} a={a} /><AskChips rec={rec} vs={a.vs} /></footer>
     </section>
   );

@@ -43,6 +43,8 @@ from app.rag.answer import _rewrite as _rewrite
 from app.rag.answer import _source_for as _source_for
 from app.rag.answer import _technical as _technical
 from app.rag.answer import _verify_llm as _verify_llm
+from app.rag import ask_llm
+from app.rag.ask_llm import FALLBACK_NOTICE
 from app.rag.chunking import Chunk
 from app.rag.records import AGGREGATE_PREFIXES
 from app.rag.vocab import COMMON_CAPITALISED, GENERIC_QUESTION_WORDS, normalise_question
@@ -594,6 +596,21 @@ def _missing_standards(idx: Index, question: str) -> list[str]:
     return [m.group(0) for m in _STANDARD.finditer(question) if m.group(1).lower() not in idx.corpus_lower]
 
 
+def _model_answer(idx: Index, question: str, hits: list[dict[str, Any]], history: dict[str, Any] | None, scope: dict[str, Any] | None,
+                  calls: list[Any], queries: list[str], absent: list[str]) -> tuple[dict[str, Any] | None, str]:
+    """(payload, "") from the model, or (None, notice) for the records summary. ask.answer v2 writes markdown checked line by
+    line (ask_llm.py); an older pinned version (v1.x) writes claims verified one by one (answer.py)."""
+    from app.llm import registry
+
+    if registry.get("ask.answer").response_model == "AskMarkdown":
+        return ask_llm.answer(idx, question, hits, history, scope, calls, queries)
+    technical: dict[str, Any] = {}
+    gen = _llm_generate(idx, question, hits, history, technical, calls) if hits and not absent else None
+    if gen is None:
+        return None, FALLBACK_NOTICE
+    return _finish_llm(idx, question, gen, hits, calls, technical, queries), ""
+
+
 def ask(idx: Index, question: str, scope: dict[str, Any] | None = None, history: dict[str, Any] | None = None) -> dict[str, Any]:
     """Answer a question with verified citations or abstain. `history` = {"summary": str, "turns": [{role, text}]}
     (session memory, 10.8)."""
@@ -618,14 +635,9 @@ def ask(idx: Index, question: str, scope: dict[str, Any] | None = None, history:
     use_llm = bool(idx.chunks) and router.prompt_available("ask.answer")
     queries = _rewrite(question, calls) if use_llm else [question]
     hits = retrieve_multi(idx, queries, scope)
-    gen = None
-    technical: dict[str, Any] = {}
-    if use_llm and hits and not absent:
-        gen = _llm_generate(idx, question, hits, history, technical, calls)
-    if gen is not None:
-        out = _finish_llm(idx, question, gen, hits, calls, technical, queries)
-    else:
-        out = _finish_extractive(idx, question, hits, absent, calls, queries, scope)
+    out, notice = _model_answer(idx, question, hits, history, scope, calls, queries, absent) if use_llm else (None, FALLBACK_NOTICE)
+    if out is None:  # no model, it failed, or its answer failed the checks: the summary from the records, labelled as such
+        out = _finish_extractive(idx, question, hits, absent, calls, queries, scope) | {"ai_notice": notice}
     out = _guard_output(out)
     out["quarantined"] = _quarantined(idx, hits)
     out = compose_answer(idx, original, out, hits, absent, scope)  # long structured answer (adds fields; guards already applied)

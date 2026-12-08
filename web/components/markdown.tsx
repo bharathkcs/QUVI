@@ -6,7 +6,7 @@ import { Fragment, ReactNode } from "react";
 type Block =
   | { kind: "h"; level: number; text: string }
   | { kind: "p"; text: string }
-  | { kind: "ul" | "ol"; items: string[] }
+  | { kind: "ul" | "ol"; items: string[]; start?: number }
   | { kind: "quote"; text: string }
   | { kind: "hr" }
   | { kind: "table"; head: string[]; align: string[]; rows: string[][] };
@@ -46,8 +46,15 @@ function readList(lines: string[], at: number): { block: Block; next: number } |
   if (!re) return null;
   const items: string[] = [];
   let i = at;
-  while (i < lines.length && re.test(lines[i])) { items.push(lines[i].replace(re, "$1")); i++; }
-  return { block: { kind: re === bullet ? "ul" : "ol", items }, next: i };
+  while (i < lines.length) {
+    if (re.test(lines[i])) { items.push(lines[i].replace(re, "$1")); i++; continue; }
+    let j = i;                                   // a "loose" list: blank lines between items keep it one list
+    while (j < lines.length && !lines[j].trim()) j++;
+    if (j === i || j >= lines.length || !re.test(lines[j])) break;
+    i = j;
+  }
+  const start = re === number ? Number(/^\s*(\d+)/.exec(lines[at])?.[1] ?? 1) : 1;
+  return { block: { kind: re === bullet ? "ul" : "ol", items, start }, next: i };
 }
 
 const startsBlock = (l: string): boolean => /^(#{1,4}\s|>|\s*[-*•]\s|\s*\d+[.)]\s|-{3,}\s*$)/.test(l) || l.includes("|");
@@ -130,7 +137,7 @@ function BlockView({ b, ...rest }: { b: Block } & MarkdownProps) {
     case "hr": return <hr />;
     case "table": return <Table b={b} {...rest} />;
     case "ul": return <ul>{b.items.map((x, i) => <li key={i}><Inline {...rest} text={x} /></li>)}</ul>;
-    case "ol": return <ol>{b.items.map((x, i) => <li key={i}><Inline {...rest} text={x} /></li>)}</ol>;
+    case "ol": return <ol start={b.start && b.start !== 1 ? b.start : undefined}>{b.items.map((x, i) => <li key={i}><Inline {...rest} text={x} /></li>)}</ol>;
   }
 }
 

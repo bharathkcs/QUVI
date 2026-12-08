@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { api, errorText } from "@/lib/api";
 import { useApp, useLoad } from "@/lib/app";
-import { AuditVerify, DecisionRecord, PackageAnswer } from "@/lib/types";
+import type { AuditVerify, DecisionRecord, PackageAnswer } from "@/lib/types";
 import { Icon } from "./icons";
 
 
@@ -27,13 +27,6 @@ export function usePackageTrust(pkgId: string, tick: number, enabled = true): [P
 
 export const isStale = (d: DecisionRecord | null | undefined) => !!d && (d.stale || d.status === "STALE");
 
-function StatusChip({ d }: { d: DecisionRecord }) {
-  const { t } = useApp();
-  if (isStale(d)) return <span className="chip nodot bad"><Icon name="alert" size={12} />{t("Stale")}</span>;
-  if (d.status === "pending") return <span className="chip nodot info"><Icon name="clock" size={12} />{t("Waiting for a person")}</span>;
-  return <span className="chip nodot ok"><Icon name="check" size={12} />{t("Decided")}</span>;
-}
-
 function StaleBanner({ d, busy, approve }: { d: DecisionRecord | null; busy: boolean; approve: () => void }) {
   const { t } = useApp();
   return (
@@ -43,20 +36,14 @@ function StaleBanner({ d, busy, approve }: { d: DecisionRecord | null; busy: boo
         <div className="u-mt-8"><button type="button" className="sm" disabled={busy} onClick={approve}>{t("Review and approve the new inputs")}</button></div></div></div>);
 }
 
-function AuditChip({ audit }: { audit: AuditVerify | null }) {
-  const { t } = useApp();
-  if (audit == null) return <span className="na-chip">{t("Not checked yet")}</span>;
-  return audit.ok ? <span className="chip nodot ok"><Icon name="check" size={12} />{t("Intact: no record was changed")}</span>
-    : <span className="chip nodot bad"><Icon name="xCircle" size={12} />{t("Broken")}{audit.broken_id ? ` · ${audit.broken_id}` : ""}</span>;
-}
-
-/** How the recommendation was decided, shown inside the recommendation: who made it, who decides, whether the audit trail
- *  is intact. When the inputs changed after the recommendation, the STALE banner blocks the award until a person approves. */
+/** The decision record behind the recommendation stays on the server (who decided, rules version, audit chain); the
+ *  Overview shows only what needs action: when the inputs changed after the recommendation, the STALE banner blocks the
+ *  award until a person approves the new inputs. Nothing is shown otherwise. */
 export function DecisionPanel({ trust, onChange }: { trust: PackageTrust; onChange: () => void }) {
   const { t, toast } = useApp();
   const [busy, setBusy] = useState(false);
-  const { answer, decision: d, audit } = trust;
-  if (!answer && !d) return null;
+  const d = trust.decision;
+  if (!isStale(d)) return null;
   const approve = async () => {
     if (!d) return;
     setBusy(true);
@@ -64,16 +51,5 @@ export function DecisionPanel({ trust, onChange }: { trust: PackageTrust; onChan
     catch (e) { toast(errorText(e), "bad"); }
     finally { setBusy(false); }
   };
-  const by = answer?.decided_by === "rules" ? t("Procurement rules (no AI involved)") : answer?.decided_by || t("Not recorded");
-  return (
-    <section className={`rec-how ${isStale(d) ? "stale" : ""}`} id="decision-panel" aria-labelledby="decision-h">
-      <h3 id="decision-h">{t("How this was decided")}{d && <StatusChip d={d} />}</h3>
-      {isStale(d) && <StaleBanner d={d} busy={busy} approve={approve} />}
-      <ul>
-        <li><Icon name="scale" size={14} /><span>{t("Recommended by")}</span><b>{by}</b></li>
-        <li><Icon name="users" size={14} /><span>{t("Award decided by")}</span><b>{d?.decided_by || t("You, when you confirm")}</b></li>
-        <li><Icon name="lock" size={14} /><span>{t("Audit trail")}</span><AuditChip audit={audit} /></li>
-        {d?.rules_version && <li><Icon name="book" size={14} /><span>{t("Rules version")}</span><b>{d.rules_version}</b></li>}
-      </ul>
-    </section>);
+  return <section className="rec-how stale" id="decision-panel" aria-label={t("Inputs changed")}><StaleBanner d={d} busy={busy} approve={approve} /></section>;
 }

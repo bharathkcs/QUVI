@@ -18,7 +18,10 @@ import numpy as np
 INCLUSION, EXCLUSION, CONDITION, NEUTRAL = "INCLUSION", "EXCLUSION", "CONDITION", "NEUTRAL"
 
 # amount with an explicit currency marker only (avoids picking up "15 kV, 25 kA")
-_MONEY = re.compile(r"(?:INR|Rs\.?|₹)\s*([\d,]+(?:\.\d+)?)(?:\s*(crores?|cr|lakhs?|lac))?", re.I)
+# 'RS232' / 'RS-485' are serial ports, not rupees (seen on real generator quotes)
+# 'INR' / 'Rs' must start a word ('Transformers, PO Box 535' is not rupees) and the amount must start with a digit
+_MONEY = re.compile(r"(?:(?<![A-Za-z])(?:INR|Rs\.?(?!-?(?:232|422|423|485)\b))|₹)\s*(\d[\d,]*(?:\.\d+)?)(?:\s*(crores?|cr|lakhs?|lac))?",
+                    re.I)
 
 
 def money_amounts(text: str) -> list[float]:

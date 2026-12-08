@@ -224,3 +224,8 @@
   label.check { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 500; cursor: pointer; }
   label.check input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
 }
+
+@layer mono {
+  .mbx-form { display: grid; gap: 10px; margin-top: 14px; padding: 14px; border: 1px dashed var(--line-2); border-radius: 10px; background: var(--panel-2); }
+  .mbx-form p { margin: 0; }
+}

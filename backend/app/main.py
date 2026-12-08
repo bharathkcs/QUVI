@@ -7,6 +7,7 @@ import asyncio
 import re
 import logging
 import os
+import threading
 import time
 from pathlib import Path
 from contextlib import asynccontextmanager
@@ -16,12 +17,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from itsdangerous import BadData
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import sessionmaker
 from starlette.background import BackgroundTasks
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import runtime_config
+from app import jobs, runtime_config
 from app.analytics import client_ip, parse_ua, place, redact, truncate_ip
 from app.api import routes_admin, routes_agents, routes_core, routes_corrections, routes_items, routes_packages
 from app.config import REPO_ROOT, get_settings
@@ -85,49 +87,33 @@ def poll_mail(db: Any) -> None:
 
 
 def poll_mailboxes(db: Any) -> int:
-    """One pass over every connected mailbox (IMAP, Gmail, Outlook). Returns messages processed."""
-    from app.agents.a1_intake import oauth
-    from app.agents.a1_intake.mail_providers import GmailProvider, GraphProvider, IMAPProvider
-    from app.api.routes_items import _IMAP_SECRETS, process_email
-    from app.models import Integration, Project
-    total = 0
-    cursor: int | str | None
-    for integ in db.query(Integration).filter(Integration.status == "connected").all():
-        try:
-            if integ.provider == "imap":
-                pw = _IMAP_SECRETS.get(integ.user_id)
-                if not pw:
-                    continue
-                msgs, cursor = IMAPProvider(integ.config["host"], integ.config["user"], pw, integ.config.get("folder", "INBOX")).fetch_since(
-                    int(integ.cursor or 0)
-                )
-            else:
-                tok, cfg = oauth.access_token(integ.provider, integ.config)
-                if cfg is not integ.config:
-                    integ.config = cfg  # refreshed token, stored encrypted
-                prov = GmailProvider(tok) if integ.provider == "gmail" else GraphProvider(tok)
-                msgs, cursor = prov.fetch_since(integ.cursor)
-        except Exception as e:
-            log.warning("mail poll failed for %s: %s", integ.provider, e)
-            integ.status = "error" if "reconnect" in str(e) else integ.status
-            db.commit()
-            continue
-        projects = db.query(Project).filter(Project.created_by == integ.user_id, Project.archived.is_(False)).all()
-        for m in msgs:
-            for p in projects:  # first project with an open matching package wins
-                out = process_email(db, p, {**m, "provider": integ.provider}, m["attachments"])
-                if out.get("status") == "matched":
-                    break
-            total += 1
-        integ.cursor = str(cursor) if cursor is not None else integ.cursor
-        db.commit()
-    return total
+    """One pass over every connected mailbox (IMAP, Gmail, Outlook). Returns messages read (app/agents/a1_intake/inbox.py)."""
+    from app.agents.a1_intake.inbox import poll_mailboxes as poll
+    return poll(db)
+
+
+def run_watch_once(db: Any, clock: Any = time.monotonic) -> int:
+    """One Global Watch pass over the live projects, stopped once it has used agents.A6.max_run_seconds (default 60 s).
+    Returns how many projects were checked; the rest wait for the next run (owner 2026-12-08: about 1 minute a day)."""
+    from app.conductor import workflow
+    from app.models import Project
+
+    budget = int(runtime_config.get(db, "agents.A6.max_run_seconds"))
+    start, done = clock(), 0
+    for p in db.query(Project).filter(Project.archived.is_(False)).all():
+        if clock() - start >= budget:
+            log.warning("global watch stopped after %ss; %s project(s) checked, the rest wait for the next run", budget, done)
+            break
+        workflow.on_watch_poll(db, p)
+        done += 1
+    db.commit()
+    return done
 
 
 async def scheduler() -> None:
-    """Beat (spec 8.4): deadlines every minute, Global Watch every A6 poll interval, risk refresh daily at 06:00."""
+    """Beat (spec 8.4): deadlines every minute, Global Watch once a day (A6 poll interval, at most A6 max_run_seconds),
+    risk refresh daily at 06:00."""
     from app.conductor import workflow
-    from app.models import Project
 
     last_watch, last_daily = 0.0, None
     Session = sessionmaker(get_engine(), expire_on_commit=False)
@@ -136,9 +122,7 @@ async def scheduler() -> None:
             with Session() as db:
                 workflow.tick(db)
                 if time.time() - last_watch >= 60 * int(runtime_config.get(db, "agents.A6.poll_minutes")):
-                    for p in db.query(Project).filter(Project.archived.is_(False)).all():
-                        workflow.on_watch_poll(db, p)
-                    db.commit()
+                    run_watch_once(db)
                     last_watch = time.time()
                 poll_mail(db)
                 lt = time.localtime()
@@ -172,8 +156,11 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
     from app import warmup
 
-    warmup.start()  # HANDOFF 2.B: sklearn/scipy/onnxruntime import in the background, not on the first click
-    demo_template.prewarm()  # HANDOFF 2.B: the sample project is copied, not rebuilt, when someone clicks
+    warmup.start()  # Speed: sklearn/scipy/onnxruntime import in the background, not on the first click
+    demo_template.prewarm()  # Speed: the sample project is copied, not rebuilt, when someone clicks
+    from app import jobs
+
+    jobs.recover()  # TRACK03 Step 1: jobs a crash left running are re-queued and finished once
     # with Celery beat running, the in-process scheduler stays off (SCHEDULER=off)
     task = asyncio.create_task(scheduler()) if os.getenv("SCHEDULER", "on") == "on" else None
     yield
@@ -261,38 +248,53 @@ def _request_project(request: Request, path: str) -> str | None:
     return pid if pid and _SAFE_ID.match(pid) else None
 
 
+PENDING_USAGE_MAX = 500                   # usage rows kept in memory while a job holds the SQLite write lock
+_PENDING_USAGE: list[dict[str, Any]] = []
+_PENDING_LOCK = threading.Lock()
+
+
+def _queue_usage(row: dict[str, Any]) -> None:
+    with _PENDING_LOCK:
+        if len(_PENDING_USAGE) < PENDING_USAGE_MAX:
+            _PENDING_USAGE.append(row)
+
+
+def _take_pending_usage() -> list[dict[str, Any]]:
+    with _PENDING_LOCK:
+        rows = list(_PENDING_USAGE)
+        _PENDING_USAGE.clear()
+    return rows
+
+
+def _usage_row(request: Request, path: str, status: int, latency_ms: int) -> dict[str, Any]:
+    ua, ip = parse_ua(request.headers.get("user-agent", "")), client_ip(request)
+    actor = ("admin" if path.startswith("/api/v1/admin") or path.startswith(f"/{routes_admin.PREFIX}/")
+             else "vendor" if path.startswith(("/api/v1/portal", "/b/")) else "user")
+    return {"user_id": _cookie_uid(request), "path": redact(path)[:200], "method": request.method, "status": status,
+            "actor_type": actor, "ip_trunc": truncate_ip(ip), "os": ua["os"], "device": ua["device"], "browser": ua["browser"],
+            "latency_ms": latency_ms, **place(ip)}
+
+
 def _record_usage(request: Request, path: str, status: int, latency_ms: int) -> None:
     """One usage_events row per API request (analytics). A database write: the middleware attaches it to the response as
     a background task (run in the threadpool after the body is sent), so waiting for the SQLite write lock neither stalls
-    the event loop nor delays the response the user is waiting for (W13)."""
+    the event loop nor delays the response the user is waiting for (W13). While a background job holds the SQLite write
+    lock the row is kept in memory and written with the next request after the job, so nothing waits on the lock."""
+    if path.endswith("/events/stream"):
+        return
+    from app.api.routes_admin_observe import PROBE_HEADER, PROBE_TOKEN
+    if request.headers.get(PROBE_HEADER) == PROBE_TOKEN:  # the console's own status checks are not usage
+        return
     Session = sessionmaker(get_engine(), expire_on_commit=False)
     try:
-        ua, ip = parse_ua(request.headers.get("user-agent", "")), client_ip(request)
+        row = _usage_row(request, path, status, latency_ms)
+        if jobs.writer_busy():
+            _queue_usage(row)
+            return
         with Session() as db:
-            if runtime_config.get(db, "features.analytics") and not path.endswith("/events/stream"):
-                actor = (
-                    "admin"
-                    if path.startswith("/api/v1/admin") or path.startswith(f"/{routes_admin.PREFIX}/")
-                    else "vendor"
-                    if path.startswith(("/api/v1/portal", "/b/"))
-                    else "user"
-                )
-                uid = _cookie_uid(request)
-                db.add(
-                    UsageEvent(
-                        user_id=uid,
-                        path=redact(path)[:200],
-                        method=request.method,
-                        status=status,
-                        actor_type=actor,
-                        ip_trunc=truncate_ip(ip),
-                        os=ua["os"],
-                        device=ua["device"],
-                        browser=ua["browser"],
-                        latency_ms=latency_ms,
-                        **place(ip),
-                    )
-                )
+            if runtime_config.get(db, "features.analytics"):
+                for r in [*_take_pending_usage(), row]:
+                    db.add(UsageEvent(**r))
                 db.commit()
     except Exception:
         log.exception("usage logging failed")
@@ -351,6 +353,23 @@ async def platform(request: Request, call_next: Any) -> Any:
     return resp
 
 
+BUSY_TITLE = "QUVI is finishing a long step (for example opening and comparing bids). Please try again in a minute."
+BUSY_RETRY_S = 30
+
+
+@app.exception_handler(OperationalError)
+async def _database_busy(request: Request, exc: OperationalError) -> JSONResponse:
+    """SQLite allows one writer at a time; a write that waited the full busy timeout behind a long job gets a plain
+    'try again' (503 + Retry-After), not an internal error. Any other database error is still a 500."""
+    if "locked" not in str(exc.orig).lower() and "busy" not in str(exc.orig).lower():
+        log.error("database error on %s", request.url.path, exc_info=exc)
+        return JSONResponse({"type": "server_error", "title": "Something went wrong. Please try again.", "status": 500},
+                            status_code=500, media_type="application/problem+json")
+    log.warning("database busy on %s", request.url.path)
+    return JSONResponse({"type": "busy", "title": BUSY_TITLE, "status": 503}, status_code=503,
+                        media_type="application/problem+json", headers={"Retry-After": str(BUSY_RETRY_S)})
+
+
 @app.exception_handler(StarletteHTTPException)
 async def problem(request: Request, exc: StarletteHTTPException) -> HTMLResponse | JSONResponse:
     """RFC 9457 problem+json for the API; the plain 404 page elsewhere (same bytes as a wrong admin token)."""
@@ -395,9 +414,25 @@ app.include_router(routes_import.router)
 from app.api import routes_proof  # noqa: E402  # plan section 10: answer, waterfall, page image, clauses, proof, demo load
 
 app.include_router(routes_proof.router)
-from app.api import routes_boot  # noqa: E402  # HANDOFF 2.B: GET /bootstrap (config + session + strings + projects in one call)
+from app.api import routes_boot  # noqa: E402  # Speed: GET /bootstrap (config + session + strings + projects in one call)
 
 app.include_router(routes_boot.router)
+from app.api import routes_jobs  # noqa: E402  # TRACK03 Step 1: GET /jobs/{id}, /projects/{id}/jobs
+
+app.include_router(routes_jobs.router)
+from app.api import routes_inbox  # noqa: E402  # TRACK03 Step 2: Intake inbox
+
+app.include_router(routes_inbox.router)
+from app.api import routes_gmail  # noqa: E402  # Connect your Gmail (consent, status); admin console switches it on
+
+app.include_router(routes_gmail.router)
+from app.api import routes_bid_tools  # noqa: E402  # TRACK03 Step 3: bulk add bids (suggest supplier names)
+
+app.include_router(routes_bid_tools.router)
+from app.api import routes_stateless  # noqa: E402  # TRACK03 Step 5: stateless specialist tools (REST twins of the MCP tools)
+app.include_router(routes_stateless.router)
+from app.api import routes_tracking  # noqa: E402  # TRACK03 Step 10: Update ETA on an item
+app.include_router(routes_tracking.router)
 from app.api import routes_scenarios  # noqa: E402  # user-created alerts and what-if scenarios (project-scoped)
 app.include_router(routes_scenarios.router)
 app.include_router(routes_admin.router)

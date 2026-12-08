@@ -20,6 +20,15 @@ models:
     input: null
     cached_input: null
     output: null
+  # OpenAI list prices from https://openai.com/api/pricing (checked 2026-12-08).
+  openai/gpt-4.1:
+    input: 2.00
+    cached_input: 0.50
+    output: 8.00
+  openai/gpt-4.1-mini:
+    input: 0.40
+    cached_input: 0.10
+    output: 1.60
 
 # Any model whose name starts with one of these prefixes is free (runs on your own hardware).
 free_prefixes: ["ollama/", "ollama_chat/", "mock/"]

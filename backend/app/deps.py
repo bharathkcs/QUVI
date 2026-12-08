@@ -5,17 +5,22 @@ With AUTH_REQUIRED=true only password-login sessions count; the dev-only /identi
 """
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timedelta, timezone
 
 from fastapi import Cookie, Depends, HTTPException, Request
 from itsdangerous import URLSafeTimedSerializer
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from app import jobs
 from app.auth import roles
 from app.auth.session import COOKIE, MAX_AGE, METHOD_PASSWORD, read_session, sign_session, signer
 from app.config import get_settings
 from app.db import get_session
 from app.models import User, now
+
+log = logging.getLogger("pdesk.auth")
 
 __all__ = ["COOKIE", "MAX_AGE", "current_user", "optional_user", "sign_uid", "user_from_cookie"]
 SIGN_IN_MESSAGE = "Please sign in with your email and password."
@@ -62,6 +67,16 @@ def _utc_naive(d: datetime) -> datetime:
     return d.astimezone(timezone.utc).replace(tzinfo=None) if d.tzinfo is not None else d
 
 
+def _stamp_last_seen(db: Session, user: User, stamp: datetime) -> None:
+    """Best effort: a busy database (a long job holding the SQLite write lock) must never fail the page."""
+    try:
+        user.last_seen_at = stamp
+        db.commit()
+    except OperationalError:
+        db.rollback()
+        log.warning("last-seen not saved: database busy")
+
+
 def current_user(request: Request, pd_uid: str | None = Cookie(default=None), db: Session = Depends(get_session)) -> User:
     if not pd_uid:
         raise HTTPException(401, SIGN_IN_MESSAGE)
@@ -69,9 +84,8 @@ def current_user(request: Request, pd_uid: str | None = Cookie(default=None), db
     if user is None:
         raise HTTPException(401, INVALID_MESSAGE)
     stamp = now()
-    if _last_seen_stale(user.last_seen_at, stamp):
-        user.last_seen_at = stamp
-        db.commit()
+    if _last_seen_stale(user.last_seen_at, stamp) and not jobs.writer_busy():
+        _stamp_last_seen(db, user, stamp)
     roles.mark_request(user, request.method, request.url.path)
     return user
 

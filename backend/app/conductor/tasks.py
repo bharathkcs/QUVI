@@ -83,3 +83,11 @@ def digest() -> int:
     from app.conductor import workflow
     with _session() as db:
         return workflow.maybe_send_digests(db)
+
+
+@celery.task(name="app.conductor.tasks.run_job", acks_late=True)
+def run_job_task(job_id: str) -> None:
+    """TRACK03 Step 1: one background job (open bids, compare, parse uploads) when JOBS_RUNNER=celery."""
+    from app import jobs
+    from app.api import job_handlers  # noqa: F401  # registers the job kinds
+    jobs.run_job(job_id)

@@ -11,3 +11,69 @@ switchgear:
   typical_spec_parameters: ["noise level"]
   required_submittal_fields:
     - {name: "circuit breaker model number", pattern: "circuit breaker.*(model|type|make)"}
+
+# ------------------------------------------------------------------ other common equipment
+# Matched loosely by name ("Standby generator" -> generator). Anything else uses `default`.
+transformer:
+  scope_lines:
+    - {code: main_equipment, description: "Transformer supply", keywords: ["transformer", "kva", "mva", "unit price", "total price", "lump sum"]}
+    - {code: freight,        description: "Freight to site", keywords: ["freight", "transport", "shipping", "delivered", "fob", "ex-works"]}
+    - {code: testing_commissioning, description: "Testing & commissioning", keywords: ["commissioning", "site testing", "start-up", "startup"]}
+    - {code: fat,            description: "Factory / routine tests", keywords: ["factory test", "routine test", "test report", "fat"]}
+    - {code: oil,            description: "Oil fill / first fill", keywords: ["oil", "fluid", "fr3", "first fill"]}
+  typical_spec_parameters: ["impedance", "losses", "kva rating"]
+  required_submittal_fields:
+    - {name: "kVA rating", pattern: "\\d+\\s*kva"}
+generator:
+  scope_lines:
+    - {code: main_equipment, description: "Generator set supply", keywords: ["generator", "genset", "kw", "standby", "prime", "total price", "lump sum"]}
+    - {code: ats,            description: "Automatic transfer switch", keywords: ["transfer switch", "ats"]}
+    - {code: enclosure,      description: "Enclosure / housing", keywords: ["enclosure", "sound attenuated", "weather protective", "housing"]}
+    - {code: fuel_tank,      description: "Fuel tank", keywords: ["fuel tank", "sub-base tank", "day tank", "gallon"]}
+    - {code: installation,   description: "Installation & pad", keywords: ["install", "concrete pad", "rigging", "set in place"]}
+    - {code: freight,        description: "Freight to site", keywords: ["freight", "transport", "shipping", "delivered", "fob"]}
+    - {code: testing_commissioning, description: "Start-up, load bank & commissioning", keywords: ["start-up", "startup", "load bank", "commissioning"]}
+  typical_spec_parameters: ["kw rating", "fuel type", "voltage", "emissions tier"]
+  required_submittal_fields:
+    - {name: "kW rating", pattern: "\\d+\\s*kw"}
+transfer_switch:
+  scope_lines:
+    - {code: main_equipment, description: "Transfer switch supply", keywords: ["transfer switch", "ats", "amp", "total price"]}
+    - {code: freight,        description: "Freight to site", keywords: ["freight", "shipping", "delivered", "fob"]}
+    - {code: testing_commissioning, description: "Start-up & testing", keywords: ["start-up", "startup", "commissioning", "testing"]}
+ups:
+  scope_lines:
+    - {code: main_equipment, description: "UPS supply", keywords: ["ups", "kva", "total price", "lump sum"]}
+    - {code: batteries,      description: "Batteries", keywords: ["battery", "batteries", "runtime"]}
+    - {code: freight,        description: "Freight to site", keywords: ["freight", "shipping", "delivered", "fob"]}
+    - {code: testing_commissioning, description: "Start-up & commissioning", keywords: ["start-up", "startup", "commissioning"]}
+chiller:
+  scope_lines:
+    - {code: main_equipment, description: "Chiller supply", keywords: ["chiller", "tr", "tons", "total price", "lump sum"]}
+    - {code: freight,        description: "Freight to site", keywords: ["freight", "shipping", "delivered", "fob"]}
+    - {code: testing_commissioning, description: "Start-up & commissioning", keywords: ["start-up", "startup", "commissioning"]}
+    - {code: refrigerant,    description: "Refrigerant charge", keywords: ["refrigerant", "charge", "r-134a", "r-513a"]}
+pump:
+  scope_lines:
+    - {code: main_equipment, description: "Pump supply", keywords: ["pump", "gpm", "m3/h", "total price"]}
+    - {code: motor,          description: "Motor / drive", keywords: ["motor", "vfd", "drive"]}
+    - {code: freight,        description: "Freight to site", keywords: ["freight", "shipping", "delivered", "fob"]}
+    - {code: testing_commissioning, description: "Start-up & testing", keywords: ["start-up", "startup", "commissioning", "testing"]}
+cable:
+  scope_lines:
+    - {code: main_equipment, description: "Cable supply", keywords: ["cable", "conductor", "per metre", "per meter", "per foot", "total price"]}
+    - {code: freight,        description: "Freight to site", keywords: ["freight", "shipping", "delivered", "fob"]}
+    - {code: drums,          description: "Drums / reels", keywords: ["drum", "reel"]}
+panel:
+  scope_lines:
+    - {code: main_equipment, description: "Panel / switchboard supply", keywords: ["panel", "switchboard", "panelboard", "mcc", "total price"]}
+    - {code: freight,        description: "Freight to site", keywords: ["freight", "shipping", "delivered", "fob"]}
+    - {code: testing_commissioning, description: "Testing & commissioning", keywords: ["commissioning", "testing", "start-up"]}
+default:
+  scope_lines:
+    - {code: main_equipment, description: "Main equipment supply", keywords: ["total price", "lump sum", "unit price", "grand total", "total"]}
+    - {code: freight,        description: "Freight to site", keywords: ["freight", "transport", "shipping", "delivered", "fob", "ex-works"]}
+    - {code: installation,   description: "Installation", keywords: ["install", "installation", "erection"]}
+    - {code: testing_commissioning, description: "Testing & commissioning", keywords: ["commissioning", "start-up", "startup", "testing"]}
+  typical_spec_parameters: []
+  required_submittal_fields: []

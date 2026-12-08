@@ -1,0 +1,70 @@
+{
+  "$defs": {
+    "Source": {
+      "description": "Where a value was read: document, page, line and the printed text.",
+      "properties": {
+        "document": {
+          "title": "Document",
+          "type": "string"
+        },
+        "line": {
+          "title": "Line",
+          "type": "integer"
+        },
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "document",
+        "page",
+        "line",
+        "text"
+      ],
+      "title": "Source",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "amount": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Amount"
+    },
+    "scope": {
+      "title": "Scope",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/Source"
+    },
+    "treatment": {
+      "enum": [
+        "incl",
+        "excl"
+      ],
+      "title": "Treatment",
+      "type": "string"
+    }
+  },
+  "required": [
+    "scope",
+    "treatment",
+    "source"
+  ],
+  "title": "ScopeLine",
+  "type": "object"
+}

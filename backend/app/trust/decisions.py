@@ -1,4 +1,4 @@
-"""Decision records: who decided, on which facts (IMPROVEMENT_PLAN X-03).
+"""Decision records: who decided, on which facts (X-03).
 
 Each recommendation and approval writes a `decision_inputs` row: `decided_by` (rules | model | human:<role>),
 `inputs_hash` (sha256 of the canonical JSON of every input fact), `rules_version` and `model_version`; the

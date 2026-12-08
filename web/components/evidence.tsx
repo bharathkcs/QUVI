@@ -58,8 +58,9 @@ export interface EvidenceTarget {
   verified?: boolean;
 }
 
-/** Resolves the document, finds the box (given, or from the line numbers) and shows the page. */
-export function EvidenceView({ projectId, target }: { projectId: string; target: EvidenceTarget }) {
+/** Resolves the document, finds the box (given, or from the line numbers) and shows the page. `compact` shows the quoted
+ *  line first and keeps the full page folded until the reader asks for it (used by the source drawer). */
+export function EvidenceView({ projectId, target, compact = false }: { projectId: string; target: EvidenceTarget; compact?: boolean }) {
   const { t } = useApp();
   const [docId, setDocId] = useState(target.docId || "");
   const [boxes, setBoxes] = useState<PageBox[] | null>(null);
@@ -83,13 +84,14 @@ export function EvidenceView({ projectId, target }: { projectId: string; target:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId, key]);
   if (err) return <p className="err" role="alert">{err}</p>;
+  const page = boxes && <DocPage docId={docId} page={target.page} boxes={boxes} alt={`${t("Page")} ${target.page}, ${docName(target.filename || "")}`} />;
   if (!boxes) return <div className="sk sk-420" role="status" aria-label={t("Loading page")} />;
   return (
     <>
       {target.quote && <blockquote className="quote"><span>“{target.quote}”</span>
         {target.verified !== false && tone === "hl" && <span className="verified"><Icon name="check" size={13} />{t("Matches the document")}</span>}</blockquote>}
       {!boxes.length && <p className="small muted">{t("The exact position on the page is not known; the whole page is shown.")}</p>}
-      <DocPage docId={docId} page={target.page} boxes={boxes} alt={`${t("Page")} ${target.page}, ${docName(target.filename || "")}`} />
+      {compact && target.quote ? <details className="ev-page"><summary>{t("Show the page")}</summary>{page}</details> : page}
     </>
   );
 }

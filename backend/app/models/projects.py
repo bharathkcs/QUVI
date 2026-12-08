@@ -75,6 +75,9 @@ class Item(Base):
     lane_code: Mapped[str | None] = mapped_column(String(40))
     is_import: Mapped[bool] = mapped_column(Boolean, default=False)
     install_days: Mapped[float | None] = mapped_column(Float)          # W5: site installation duration; None => config default
+    shipped_eta: Mapped[date | None] = mapped_column(Date)             # TRACK03 Step 10: carrier / supplier ETA once shipped
+    eta_source: Mapped[str | None] = mapped_column(String(300))        # who said so: "email from ...", "set by ..."
+    tracking: Mapped[dict[str, Any] | None] = mapped_column(JSON)      # {carrier, number, ship_date, po_refs}
 
 
 class ItemAlias(Base):

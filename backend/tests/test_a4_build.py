@@ -1,4 +1,4 @@
-"""IMPROVEMENT_PLAN A4-01, A4-02, A4-05, A4-06: no silent approvals, comparator grammar, IP digits, "or equivalent".
+"""A4-01, A4-02, A4-05, A4-06: no silent approvals, comparator grammar, IP digits, "or equivalent".
 Synthetic one-page PDFs only."""
 import re
 

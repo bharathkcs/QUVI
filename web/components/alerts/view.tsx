@@ -10,7 +10,7 @@ import type { AlertRow, ItemRow, WorldEvent } from "@/lib/models";
 import { Icon } from "../icons";
 import { Column, DataTable, Hi, SearchField, Seg } from "../table";
 import { Chip, Empty, ErrorCard, PageHead, Skeleton } from "../ui";
-import { KpiStrip } from "../x";
+import { KpiStrip, LineTabs } from "../x";
 import { Act, AlertDetail, useAlertColumns } from "./card";
 import { CreateAlertDialog } from "./create";
 import { AlertsData, CustomAlert, headline, ScenarioKind, SEV_LABEL, sevBand, ShownAlert } from "./model";
@@ -120,13 +120,13 @@ function EventsTable({ evs }: { evs: WorldEvent[] }) {
     </div>);
 }
 
+/** The same tab bar as an equipment item (Overview, Journey, …), so the two pages feel alike (owner review 2026-12-08). */
 function ViewTabs({ view, setView, d }: { view: View; setView: (v: View) => void; d?: AlertsData }) {
   const { t } = useApp();
   const open = (d?.alerts || []).filter((a) => a.status === "open").length;
-  const tab = (k: View, icon: "bell" | "globe", label: string, n?: number) => (
-    <button role="tab" aria-selected={view === k} className={view === k ? "on" : ""} onClick={() => setView(k)}>
-      <Icon name={icon} size={15} />{t(label)}{n != null && <span className="count">{n}</span>}</button>);
-  return <div className="tabs pill" role="tablist">{tab("alerts", "bell", "Your alerts", d ? open : undefined)}{tab("events", "globe", "World events watched", d?.events.length)}</div>;
+  return <LineTabs label={t("Alert sections")} idPrefix="atab" cur={view} onPick={(k) => setView(k as View)}
+    tabs={[{ key: "alerts", label: t("Your alerts"), icon: "bell", count: d ? open : undefined, alert: open > 0 },
+      { key: "events", label: t("World event watch"), icon: "globe", count: d?.events.length }]} />;
 }
 
 export function AlertsView() {
@@ -144,9 +144,10 @@ export function AlertsView() {
           <button className="ghost" id="poll" title={t("Look for new disruptions on every route now")}
             onClick={() => act(() => api(`/watch/poll?project_id=${project?.id ?? ""}`, { method: "POST" }), t("Routes checked."))}><Icon name="refresh" size={15} />{t("Check routes now")}</button>
           <button className="ghost" id="new-whatif" onClick={() => setCreating("what_if")}><Icon name="sliders" size={15} />{t("Try a what-if")}</button>
-          <button id="new-alert" onClick={() => setCreating("alert")}><Icon name="plus" size={15} />{t("Create alert")}</button></>}
-        below={<ViewTabs view={view} setView={setView} d={d} />} />
-      {!d ? <Skeleton rows={2} height={140} /> : view === "alerts" ? <AlertList d={d} act={act} onCreate={setCreating} /> : <EventsTable evs={d.events} />}
+          <button id="new-alert" onClick={() => setCreating("alert")}><Icon name="plus" size={15} />{t("Create alert")}</button></>} />
+      <ViewTabs view={view} setView={setView} d={d} />
+      <div role="tabpanel" id={`atabpanel-${view}`} aria-labelledby={`atab-${view}`} className="x-tabpanel al-panel">
+        {!d ? <Skeleton rows={2} height={140} /> : view === "alerts" ? <AlertList d={d} act={act} onCreate={setCreating} /> : <EventsTable evs={d.events} />}</div>
       {creating && d && <CreateAlertDialog items={d.items} kind={creating} onClose={() => setCreating(null)}
         onCreated={(a) => { setCreating(null); setView("alerts"); toast(t(a.scenario?.kind === "what_if" ? "What-if added. Its impact is shown on the card." : "Alert created."), "ok"); reload(); }} />}
     </>);

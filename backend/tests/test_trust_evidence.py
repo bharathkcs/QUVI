@@ -1,4 +1,4 @@
-"""IMPROVEMENT_PLAN X-01: two-step evidence verifier (app/trust/evidence.py).
+"""X-01: two-step evidence verifier (app/trust/evidence.py).
 Documents are built in memory from synthetic text only."""
 from decimal import Decimal
 

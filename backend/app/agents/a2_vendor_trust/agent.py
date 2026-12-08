@@ -158,11 +158,30 @@ def llm_identity(docs: list[ParsedDocument], vendor: str, run_id: str | None = N
     return ident, where, warns, [res]
 
 
+_DRAFT_CACHE: dict[tuple[str, str], dict[str, Any] | None] = {}
+
+
+def _ai_drafts_on() -> bool:
+    """Owner 2026-12-08: onboarding emails use the built-in templates (no AI cost) unless agents.A2.ai_email_drafts is on."""
+    from app import runtime_config
+    return bool(runtime_config.get(None, "agents.A2.ai_email_drafts"))
+
+
 def _llm_draft(vendor: str, step: str, ask_for: str, run_id: str | None) -> dict[str, Any] | None:
-    """Next-step email draft (temperature 0.3, the user sends). Never sent automatically (BR-61)."""
+    """Next-step email draft (temperature 0.3, the user sends). Never sent automatically (BR-61). Off by default; when on,
+    each vendor + step is drafted once per process and reused, so re-running the checks costs nothing more."""
     from app.llm import router
-    if not router.prompt_available("a2.draft_email"):
+    if not _ai_drafts_on() or not router.prompt_available("a2.draft_email"):
         return None
+    key = (vendor.strip().lower(), step)
+    if key in _DRAFT_CACHE:
+        return _DRAFT_CACHE[key]
+    _DRAFT_CACHE[key] = out = _llm_draft_call(vendor, step, ask_for, run_id)
+    return out
+
+
+def _llm_draft_call(vendor: str, step: str, ask_for: str, run_id: str | None) -> dict[str, Any] | None:
+    from app.llm import router
     res = router.try_complete("a2.draft_email", {"vendor": vendor, "step": step, "ask_for": ask_for}, run_id=run_id)
     if res is None or "fraud" in (res.data.subject + res.data.body).lower():           # AC-07.1
         return None
@@ -455,6 +474,9 @@ def _identity_gstins(docs: list[ParsedDocument], form: dict[str, Any], identity:
     return gstins + [str(v) for v in (form.get("gstin"), identity.get("gstin")) if v]
 
 
+from app.agents.a2_vendor_trust.scorecard import build_scorecard  # noqa: E402  (no import cycle: scorecard imports nothing from here)
+
+
 class VendorTrustAgent(BaseAgent):
     code, name, version = "A2", "vendor_trust", "1.0.0"
 
@@ -483,7 +505,7 @@ class VendorTrustAgent(BaseAgent):
         id_conflicts = tr.identity_conflicts(identity, _identity_gstins(docs, form, identity))                  # A2-03
         warnings += [c["detail"] for c in id_conflicts]
 
-        reg = self.provider.lookup(identity)
+        reg = self.provider.lookup({**identity, "legal_name": identity.get("legal_name") or vendor_name})
         checks, email_type, dev, refs = self._run_checks(identity, vendor_name, reg, pdf_meta, quoted_total, peer_totals, now)
         by = {c.type: c for c in checks}
         pct = _completed_pct(checks)
@@ -503,8 +525,8 @@ class VendorTrustAgent(BaseAgent):
                   "rule_inputs": {("cheating_court_cases" if k == "fraud_court_cases" else k): v for k, v in row.items()},
                   "registry_snapshot": getattr(self.provider, "snapshot_date", None),
                   "identity_conflicts": id_conflicts, "certificate_validity": cert_rows, "trust_card": card,
-                  "provider": self._provider_info(checks, now), "unreadable_pages": unread_rows,
-                  "collusion_signals": tr.collusion_for_vendor(vendor_name, a3_results)}
+                  "provider": (prov := self._provider_info(checks, now, reg)), "unreadable_pages": unread_rows,
+                  "collusion_signals": tr.collusion_for_vendor(vendor_name, a3_results), "scorecard": build_scorecard(checks_out, cert_rows, prov)}
         meta, conf = _run_meta(llm_results, t0, ml_score, book, label, pct)
         return Envelope(agent=self.agent_id, agent_version=self.version, run_id=run_id,
                         subject={"type": "vendor", "id": vendor_name, "code": vendor_name},
@@ -515,8 +537,9 @@ class VendorTrustAgent(BaseAgent):
                             "Identity fields conflict across documents." if conflicts else None),
                         sources=book.items, warnings=warnings, run_meta=meta)
 
-    def _provider_info(self, checks: list[Check], now: str) -> dict[str, Any]:
+    def _provider_info(self, checks: list[Check], now: str, reg: dict[str, Any] | None = None) -> dict[str, Any]:
         return {"name": self.provider.name, "mode": "live" if self.provider.name != "mock" else "mock", "checked_at": now,
+                "safety_record": (reg or {}).get("safety_record"),
                 "sources": sorted({c.source_name for c in checks if c.source_name}),
                 "snapshot_date": getattr(self.provider, "snapshot_date", None)}
 

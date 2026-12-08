@@ -1,36 +1,57 @@
-# QUVI backend dependencies (same list as backend/pyproject.toml). Python 3.12+.
-# You don't need to install these by hand: `python run.py` does it for you.
-fastapi
-uvicorn[standard]
-pydantic>=2
-pydantic-settings
-email-validator
-sqlalchemy>=2
-alembic
-psycopg[binary]
-pint
-pymupdf
-rapidfuzz
-pyyaml
-numpy
-pandas
-scikit-learn
-python-multipart
-itsdangerous
-httpx
-cryptography
-user-agents
-geoip2
-mcp
-reportlab
-jinja2
-litellm
-instructor
-langgraph
-langgraph-checkpoint-postgres
-langgraph-checkpoint-sqlite
-lightgbm
-pgvector
-celery
-redis
-boto3
+# QUVI: every Python package the app needs, pinned to the versions it was tested with (2749 backend tests pass).
+# Needs Python 3.12 or newer.
+#
+# You do not need to install this by hand: from the project folder run   python run.py
+# It creates backend/.venv, installs everything below, installs and builds the web app (Node.js), and starts QUVI.
+#
+# Manual install (same result):   python -m pip install -r requirements.txt
+
+# Web server and API
+fastapi==0.165.1
+uvicorn[standard]==0.54.0
+python-multipart==0.0.32
+pydantic==2.13.5
+pydantic-settings==2.16.4
+email-validator==2.4.0
+itsdangerous==2.2.0
+cryptography==50.0.1
+httpx==0.29.0
+jinja2==3.1.6
+
+# Database (SQLite by default; PostgreSQL + pgvector optional)
+sqlalchemy==2.1.9
+alembic==1.20.1
+psycopg[binary]==3.3.9
+pgvector==0.5.1
+
+# Documents: PDF reading, OCR for scanned pages, PDF reports
+pymupdf==2.2
+rapidocr-onnxruntime==1.4.4
+reportlab==5.0.1
+
+# Rules, units, numbers and ML models
+pint==0.26.2
+rapidfuzz==3.14.7
+pyyaml==6.0.3
+numpy==2.5.3
+pandas==3.0.5
+scikit-learn==1.9.1
+lightgbm==4.7.0
+
+# AI layer (off unless you add a key) and agent workflow
+litellm==1.112.1
+instructor==1.18.0
+langgraph==1.2.25
+langgraph-checkpoint-sqlite==3.1.3
+langgraph-checkpoint-postgres==3.2.1
+mcp==2.3.0
+
+# Admin console: visitor location, device and server health
+user-agents==2.2.0
+geoip2==5.4.0
+psutil==7.2.2
+
+# Optional background workers and file storage (not needed for a local run)
+celery==5.7.0
+redis==8.2.0
+boto3==1.44.18

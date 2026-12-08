@@ -24,7 +24,7 @@ from app.agents.a4_submittal.evidence import standard_found, witness_found
 from app.agents.a4_submittal.datasheet import (NUMUNIT, UNITS, Candidate, Match, candidates, line_candidates, match,
                                                split_label_value, table_candidates, unreadable_pages)
 from app.agents.base import BaseAgent, Envelope, RunMeta, SourceBook, band
-from app.config import get_settings, load_yaml
+from app.config import get_settings, load_yaml, scope_template
 from app.parsing.pdf import Line, ParsedDocument
 from app.rules.checks import CheckInput, run_check
 from app.rules.checks.basis import parse_basis
@@ -141,53 +141,58 @@ def _is_standard_clause(body: str, low: str) -> bool:
     return "type test" in low or "type-test" in low or (_STD.search(body) is not None and _STANDARD_CLAUSE.search(body) is not None)
 
 
+def _clause_requirement(code: str, body: str, ln: Line) -> Requirement | None:
+    """One spec clause -> a requirement; None for a commercial / scope clause (A3's job)."""
+    low = body.lower()
+    mandatory = not _OPTIONAL.search(body)
+    mm = _MINMAX.search(body)
+    rg = _RANGE_REQ.search(body) or _BETWEEN.search(body)
+    ips = {x.upper().replace(" ", "") for x in _IP.findall(body)}
+    if mm:
+        op = "min" if _MIN_WORDS.fullmatch(mm.group(1)) else "max"
+        return Requirement(code, _clause_label(body, mm.start()), op, mm.group(2).replace(",", ""), mm.group(3), mandatory, ln)
+    if rg and not _STD.search(body[max(0, rg.start() - 12):rg.end()]):
+        return Requirement(code, _clause_label(body, rg.start()), "range",
+                           f"{rg.group(1).lstrip('+')} to {rg.group(2).lstrip('+')}", rg.group(3), mandatory, ln)
+    if len(ips) == 1 and (ip := _IP.search(body)) is not None:  # an IP code in a spec is a minimum (IEC 60529)
+        return Requirement(code, _clause_label(body, ip.start()), "one_of_or_better", ip.group(0).upper().replace(" ", ""),
+                           None, mandatory, ln)
+    if _is_standard_clause(body, low):
+        std = _STD.search(body)
+        return Requirement(code, "Type-test certificate", "equals_or_approved_equal",
+                           re.sub(r"\s+", " ", std.group(1)).strip() if std else None, None, True, ln,
+                           {"certificate": "certificate" in low, "approved_equal": "approved equal" in low})
+    if "factory acceptance" in low or re.search(r"\bfat\b", low):
+        return Requirement(code, "Factory acceptance test", "boolean", None, None, True, ln, {"witness": "witness" in low})
+    if "witness" in low:                                # "routine tests shall be witnessed by the purchaser"
+        return Requirement(code, "Test witnessing", "boolean", None, None, True, ln, {"witness": True})
+    if "o&m" in low:
+        parts = {kind: int(n) for n, kind in re.findall(r"(\d+)\s+(hard|soft)", low)}
+        return Requirement(code, "O&M manuals", "presence", None, None, True, ln, {"parts": parts})
+    if _is_commercial(body):
+        return None
+    # technical, or prose the rules cannot read: never drop it silently (A4-01)
+    return Requirement(code, _clause_label(body), "unassessed", None, None, mandatory, ln, {"raw": body})
+
+
 def extract_requirements(spec: ParsedDocument) -> tuple[list[Requirement], list[Line]]:
-    """Returns (requirements, scope_lines). Scope-only lines (delivery, freight,
-    spares, dates) are handed to A3 instead of being checked against a submittal."""
+    """Returns (requirements, scope_lines). Scope-only lines (delivery, freight, spares, dates) are handed to A3 instead
+    of being checked against a submittal. A spec with no "x.y" clauses is read as a numbered fill-in form."""
     reqs: list[Requirement] = []
     scope: list[Line] = []
-    for ln in spec.clean_lines():
-        m = _REQ_LINE.match(ln.text)
-        if not m:
+    clauses = [(m.group(1), m.group(2), ln) for ln in spec.clean_lines() if (m := _REQ_LINE.match(ln.text))]
+    read = _clause_requirement
+    if not clauses:
+        from app.agents.a4_submittal.fill_in_form import form_items, form_requirement
+        clauses, read = form_items(spec), form_requirement
+    for code, body, ln in clauses:
+        if read is _clause_requirement and _is_heading(code, body):
             continue
-        code, body = m.group(1), m.group(2)
-        low = body.lower()
-        mandatory = not _OPTIONAL.search(body)
-        if _is_heading(code, body):
-            continue
-
-        mm = _MINMAX.search(body)
-        rg = _RANGE_REQ.search(body) or _BETWEEN.search(body)
-        ips = {x.upper().replace(" ", "") for x in _IP.findall(body)}
-        if mm:
-            op = "min" if _MIN_WORDS.fullmatch(mm.group(1)) else "max"
-            unit = mm.group(3)
-            reqs.append(Requirement(code, _clause_label(body, mm.start()), op, mm.group(2).replace(",", ""), unit, mandatory, ln))
-        elif rg and not _STD.search(body[max(0, rg.start() - 12):rg.end()]):
-            reqs.append(Requirement(code, _clause_label(body, rg.start()), "range",
-                                    f"{rg.group(1).lstrip('+')} to {rg.group(2).lstrip('+')}", rg.group(3), mandatory, ln))
-        elif len(ips) == 1 and (ip := _IP.search(body)) is not None:  # an IP code in a spec is a minimum (IEC 60529)
-            reqs.append(Requirement(code, _clause_label(body, ip.start()), "one_of_or_better", ip.group(0).upper().replace(" ", ""),
-                                    None, mandatory, ln))
-        elif _is_standard_clause(body, low):
-            std = _STD.search(body)
-            reqs.append(Requirement(code, "Type-test certificate", "equals_or_approved_equal",
-                                    re.sub(r"\s+", " ", std.group(1)).strip() if std else None, None, True, ln,
-                                    {"certificate": "certificate" in low, "approved_equal": "approved equal" in low}))
-        elif "factory acceptance" in low or re.search(r"\bfat\b", low):
-            reqs.append(Requirement(code, "Factory acceptance test", "boolean", None, None, True, ln,
-                                    {"witness": "witness" in low}))
-        elif "witness" in low:                                # "routine tests shall be witnessed by the purchaser"
-            reqs.append(Requirement(code, "Test witnessing", "boolean", None, None, True, ln, {"witness": True}))
-        elif "o&m" in low:
-            parts = {}
-            for n, kind in re.findall(r"(\d+)\s+(hard|soft)", low):
-                parts[kind] = int(n)
-            reqs.append(Requirement(code, "O&M manuals", "presence", None, None, True, ln, {"parts": parts}))
-        elif _is_commercial(body):
-            scope.append(ln)                                  # commercial / scope line: A3's job
-        else:            # technical, or prose the rules cannot read: never drop it silently (A4-01)
-            reqs.append(Requirement(code, _clause_label(body), "unassessed", None, None, mandatory, ln, {"raw": body}))
+        req = read(code, body, ln)
+        if req is None:
+            scope.append(ln)
+        else:
+            reqs.append(req)
     return reqs, scope
 
 
@@ -528,6 +533,13 @@ def _judge_offered(req: Requirement, row: dict[str, Any], found: Match, sub: Par
     """Fill the row from the matched candidate and decide it. Returns (verdict, submittal citation verified)."""
     cand = found.candidate
     offered, unit = parse_value(req, cand.value)
+    shown = cand.value
+    if req.operator in ("min", "max", "equals") and unit is None and req.unit:
+        # "40KW/50 KVA at 277/480v ... Stand-by Power Rating" + "per the factory:": the number sits in the label line
+        lab = next((m for m in NUMUNIT.finditer(cand.label) if m.group(2).lower() == req.unit.lower()), None)
+        if lab is not None:
+            offered, unit = lab.group(1).replace(",", ""), lab.group(2)
+            shown = f"{offered} {unit}"
     number = _positive_number(offered) if req.operator in ("min", "max", "equals") else None
     sub_sid, src = _cite_offered(book, sub, cand, number)
     row.update(
@@ -543,7 +555,7 @@ def _judge_offered(req: Requirement, row: dict[str, Any], found: Match, sub: Par
     )
     if src["verified"]:
         row["submittal_source_id"] = sub_sid
-        return _qualify_verdict(_decide_value(req, cand.label, cand.value), found), True
+        return _qualify_verdict(_decide_value(req, cand.label, shown), found), True
     if src.get("verify_status") == "VALUE_NOT_IN_QUOTE":
         return Verdict(NEEDS_REVIEW, f"VALUE_NOT_IN_QUOTE: offered value {offered} is not printed in the quote"), False
     # never mark a value present without a quote
@@ -636,7 +648,7 @@ def _assess_all(reqs: list[Requirement], spec: ParsedDocument, submittal: Parsed
 
 def _scope_gaps(spec: ParsedDocument, submittal: ParsedDocument, category: str) -> tuple[list[str], list[str]]:
     """Items the spec / submittal do not cover (checklist from scope_templates.yaml)."""
-    tpl = load_yaml("scope_templates.yaml").get(category, {})
+    tpl = scope_template(category)
     spec_text = " ".join(l.text.lower() for l in spec.clean_lines())
     not_in_spec = [p for p in tpl.get("typical_spec_parameters", []) if p.lower() not in spec_text]
     not_in_sub = []

@@ -14,6 +14,7 @@ import { HOME_ROWS, riskMix } from "../home/insights";
 import { RiskCard } from "../home/visuals";
 import { ErrorCard, Skeleton } from "../ui";
 import type { BadgeTone } from "../x";
+import { FirstSteps } from "../home/first-steps";
 
 const UploadOwn = dynamic(() => import("../demo").then((m) => m.UploadOwn), { ssr: false });
 
@@ -105,6 +106,7 @@ export function HomeView() {
     <div className="hm">
       <HomeHero needs={needs.length} stats={{ packages: d.pks.length, ready: d.pks.filter((p) => p.status === "awaiting_award").length, late: mix.late, items: d.its.length,
         alerts: groups.length, critical: groups.filter((g) => g.severity >= 8).length }} />
+      {feature("packages") && <FirstSteps pks={d.pks} />}
       {feature("packages") && <AnswerHero answers={d.answers} />}
       <div className={feature("items") ? "hm-two" : undefined}>
         <NeedsYou needs={needs} reload={reload} />

@@ -3,7 +3,7 @@
  *  (comparable, need answers, verified), column filters, sortable headers, a column chooser, "compare only the ticked
  *  suppliers", paging and CSV export. The best value in each column is marked. A row opens how its true price was
  *  built up from the quote, line by line (each line opens its source), and every term the supplier stated. */
-import { ReactNode, useMemo, useState } from "react";
+import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { api, inr } from "@/lib/api";
 import { useApp, useLoad } from "@/lib/app";
 import { confidenceWord, humanize, trust as trustWord } from "@/lib/humanize";
@@ -77,7 +77,7 @@ function StepLine({ st, open }: { st: WaterfallStep; open: (sid?: string) => voi
   const sid = st.source_ids?.[0];
   const sign = !total && st.amount != null ? (st.amount >= 0 ? "+ " : "− ") : "";
   return (
-    <li className={`cb-step ${st.step === "leveled_total" ? "end" : total ? "start" : "add"}`}>
+    <li className={`cb-step ${st.step === "leveled_total" ? "end" : total ? "start" : "cb-added"}`}>
       <span className="cb-step-l">{t(st.label)}{st.computed && <small> ({t("computed")})</small>}</span>
       <span className="cb-step-v">{st.amount == null ? <span className="na">{t("Not priced")}</span> : <>{sign}{inr(Math.abs(st.amount))}</>}</span>
       {sid ? <button type="button" className="ghost sm wf-btn" title={t("See the line in the document")} onClick={() => open(sid)}><Icon name="file" size={13} />{t("Source")}</button>
@@ -91,10 +91,10 @@ function RowDetail({ r, open }: { r: Row; open: (sid?: string) => void }) {
   const blocked = r.v.leveled_total == null;
   return (
     <div className="cb4-detail">
-      <section><h4>{t("From quoted price to true price")}</h4>
+      <section><h4>{t("How the true price was built")}</h4>
         <ol className="cb-steps">{stepsOf(r, t).map((s, i) => <StepLine key={`${s.step}-${i}`} st={s} open={open} />)}</ol>
         {blocked && (r.wf?.block_reasons.length ?? 0) > 0 && <p className="cb-block"><Icon name="alert" size={14} />{r.wf?.block_reasons.map((b) => t(BLOCK_TEXT[b] || humanize(b))).join(" ")}</p>}</section>
-      <section><h4>{t("Terms in the bid")}</h4>
+      <section><h4>{t("Terms")}</h4>
         <dl className="cb-terms">
           <div><dt>{t("Delivery time")}</dt><dd>{r.v.delivery_weeks ? `${r.v.delivery_weeks} ${t("weeks")}` : <span className="na">{t("Not stated")}</span>}</dd></div>
           {TERMS.map(([cat, name]) => { const c = r.v.conditions.find((x) => x.category === cat); const sid = c?.source_ids[0];
@@ -166,9 +166,18 @@ const DEFAULT_HIDDEN = ["payment", "escalation", "taxes"];
 function ColumnPicker({ cols, hidden, setHidden }: { cols: Column<Row>[]; hidden: string[]; setHidden: (h: string[]) => void }) {
   const { t } = useApp();
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {                                    // a click outside the menu, or Escape, closes it
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); setOpen(false); } };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
   const optional = cols.filter((c) => !["pick", "rank", "supplier"].includes(c.key));
   return (
-    <div className="cb4-cols">
+    <div className="cb4-cols" ref={box}>
       <button type="button" className="ghost sm" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="layers" size={14} />{t("Columns")} ({optional.length - hidden.length}/{optional.length})</button>
       {open && <div className="cb4-cols-pop" role="group" aria-label={t("Columns to show")}>
         {optional.map((c) => <label key={c.key}><input type="checkbox" checked={!hidden.includes(c.key)}

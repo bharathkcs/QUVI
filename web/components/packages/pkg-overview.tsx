@@ -9,6 +9,7 @@ import { AwardCard } from "../views/leveling";
 import { NOT_COMPARED } from "./pkg-data";
 import type { PackageData } from "./pkg-hero";
 import { AiCard, AiPoint, AiPoints } from "./ai-card";
+import { PackageFlow } from "./pkg-flow";
 import { usePaged } from "../table";
 import { Section } from "../x";
 
@@ -45,6 +46,28 @@ function StoryIntro({ d }: { d: PackageData }) {
   return <><p className={`ai-say tone-${s.tone}`} id="story-h">{s.head}</p><AiPoints points={points} /></>;
 }
 
+/** Internal check codes such as "(SHARED_UNUSUAL_TEXT, SHARED_SENTENCE)" mean nothing to a buyer; drop them. */
+const plain = (s: string) => s.replace(/\s*\((?:[A-Z][A-Z0-9]*_[A-Z0-9_]*(?:,\s*)?)+\)/g, "").replace(/\s+([.;,])/g, "$1");
+
+/** "Before you award" as a short checklist: a status chip, then each thing to settle on its own numbered line. */
+function BeforeAward({ d }: { d: PackageData }) {
+  const { t } = useApp();
+  const s = storyFor(d, t);
+  const seen = new Set<string>();
+  const steps = s.steps.filter((x) => { const k = plain(x.text).toLowerCase().slice(0, 50); if (seen.has(k)) return false; seen.add(k); return true; });
+  const open = steps.filter((x) => x.tone !== "green").length;
+  return (
+    <div className="ba">
+      <p className={`ba-status tone-${s.tone}`}><span className="ba-dot" aria-hidden="true" />
+        {s.tone === "ok" ? t("Ready to award") : `${t("Not ready")} · ${open} ${t(open === 1 ? "thing to settle" : "things to settle")}`}</p>
+      {!steps.length && <p className="ba-head">{s.head}</p>}
+      <ol className="ba-list">{steps.map((x, i) => (
+        <li key={i} className={`tone-${x.tone}`}><span className="ba-n">{i + 1}</span>
+          <span className="grow">{plain(x.text)}{x.action && x.action[1].startsWith("#") &&
+            <button type="button" className="linkish" onClick={() => goTab(x.action?.[1].slice(1) || "")}>{t(x.action[0])}<Icon name="arrowRight" size={12} /></button>}</span></li>))}</ol>
+    </div>);
+}
+
 function Timeline({ d }: { d: PackageData }) {
   const { t } = useApp();
   const ev: [string, string][] = [
@@ -73,9 +96,10 @@ export function OverviewTab({ id, d, reload }: { id: string; d: PackageData; rel
   const done = () => { reload(); reloadTrust(); };
   return (
     <div className="pk2-over">
+      <div className="pk2-full"><PackageFlow d={d} /></div>
       <div className="pk2-full">
-        {d.lev ? <AwardCard lev={d.lev} award={award} vendors={d.vendors} pkg={d.p} blocked={isStale(trust?.decision)} onDone={done} intro={<StoryIntro d={d} />}
-          decision={trust ? <DecisionPanel trust={trust} onChange={done} /> : <div className="sk sk-decision" aria-hidden="true" />} />
+        {d.lev ? <AwardCard lev={d.lev} award={award} vendors={d.vendors} pkg={d.p} blocked={isStale(trust?.decision)} onDone={done} intro={<BeforeAward d={d} />}
+          decision={trust ? <DecisionPanel trust={trust} onChange={done} /> : null} />
           : <AiCard agent="Intake" label={t("Where things stand")}><StoryIntro d={d} /></AiCard>}
       </div>
       <div className="pk2-full"><Timeline d={d} /></div>

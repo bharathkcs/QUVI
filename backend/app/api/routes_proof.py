@@ -1,4 +1,4 @@
-"""IMPROVEMENT_PLAN section 10 additions (additive, all under /api/v1):
+"""Proof and trust additions (additive, all under /api/v1):
 
 - GET  /packages/{id}/answer               answer-first summary (F-01)
 - GET  /packages/{id}/leveling/waterfall   quoted -> plugs -> tax -> leveled per vendor (F-02)

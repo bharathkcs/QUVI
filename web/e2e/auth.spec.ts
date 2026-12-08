@@ -4,11 +4,11 @@ import { checkA11y, expect, newEmail, PIN, test, uiAuth } from "./fixtures";
 
 const ACCOUNT_MENU = /account menu/i;
 
-test("landing: promise, nine agents, FAQ and the sign-in buttons are there", async ({ page }) => {
+test("landing: promise, the roles it serves, FAQ and the sign-in buttons are there", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("which bid to award");
-  for (const name of ["Intake", "Vendor trust", "Bid leveling", "Submittal check", "Lead time", "Global watch", "Delivery risk", "Alternatives", "Ask"]) {
-    await expect(page.locator("#agents").getByRole("heading", { name, exact: true })).toBeVisible();
+  for (const name of ["Procurement manager", "Project manager", "Engineer", "Leadership & finance"]) {
+    await expect(page.locator("#who").getByRole("tab", { name, exact: true })).toBeVisible();
   }
   await expect(page.locator("#faq details").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Privacy notice" })).toBeVisible();

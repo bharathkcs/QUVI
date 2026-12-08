@@ -1,8 +1,8 @@
 "use client";
 /** Console page "Sign-ins & devices": who signed in, from where and on what device, with counts, filters and CSV export. */
 import { useState } from "react";
-import { Card } from "./common";
-import { Col, ExportLink, Filters, PagedTable, PageOf, Pick, SearchBox, useServerPage, when } from "./paged";
+import { Card, PageHead } from "./common";
+import { Col, ExportLink, Filters, PageOf, Pick, SearchBox, ServerList, useServerPage, when } from "./paged";
 
 interface SignIn { id: string; at: string; user: string; name: string | null; method: string; city: string; region: string; country: string;
   device: string; os: string; browser: string; ip: string | null }
@@ -37,7 +37,7 @@ export function SignIns() {
   const { data, err, pager } = useServerPage<SignInPage>("/analytics/sign-ins", filters);
   const pick = (k: string, v: string) => setF((x) => ({ ...x, [k]: v }));
   const noGeo = !!data && !data.geoip.toLowerCase().includes("is on");
-  return (<><h1>Sign-ins & devices</h1>
+  return (<><PageHead title="Sign-ins & devices" sub="Where people sign in from and on what device." />
     {noGeo && <p className="admin-note">Location unknown until GeoIP is set up. <span className="small muted">{data?.geoip}</span></p>}
     {data && <Card><Counts counts={data.counts} pick={pick} /></Card>}
     <Card title="Sign-ins">
@@ -47,6 +47,5 @@ export function SignIns() {
         <Pick label="System" value={f.os} onChange={(v) => pick("os", v)} options={optionsOf(data?.counts.os)} />
         <Pick label="Country" value={f.country} onChange={(v) => pick("country", v)} options={optionsOf(data?.counts.country)} />
         <span className="grow" /><ExportLink path="/analytics/sign-ins/export" filters={filters} /></div>
-      {err ? <p className="err">Could not load the sign-ins.</p> : data ? <PagedTable rows={data.items} cols={COLS} rowKey={(r) => r.id} empty="No sign-ins match." /> : <p className="muted">Loading…</p>}
-      {pager}</Card></>);
+      <ServerList data={data} err={err} cols={COLS} rowKey={(r) => r.id} empty="No sign-ins match." pager={pager} /></Card></>);
 }

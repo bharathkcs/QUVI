@@ -51,6 +51,7 @@ export const AGENT_FACTS: Record<string, AgentFacts> = {
   A6: { icon: "globe", hue: "teal", decides: "A model scores each event; fixed rules decide who is alerted", reads: "News and shipping feeds for your routes", model: "event_severity" },
   A7: { icon: "gauge", hue: "rose", decides: "10,000 simulated deliveries from the lead time and route events", reads: "Lead time ranges, route disruptions, your schedule" },
   A8: { icon: "layers", hue: "teal", decides: "Fixed rules check each product against every must-have clause", reads: "Datasheets and your specification", model: "item_matcher" },
+  A9: { icon: "search", hue: "sky", decides: "Fixed rules rank companies only on what their source pages say", reads: "Public company registers (off until allowed)" },
 };
 
 export const pct = (a: number, b: number): number => (b ? Math.round((a / b) * 100) : 0);

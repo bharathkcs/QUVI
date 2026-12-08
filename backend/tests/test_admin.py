@@ -101,13 +101,15 @@ def test_ad05_audit_and_revert(admin):
     assert admin.get("/api/v1/admin/audit").json()[0]["action"] == "config.revert"
 
 
-def test_ad06_validation_and_locked(admin, monkeypatch):
+def test_ad06_validation_and_console_beats_env(admin, monkeypatch):
     assert admin.put("/api/v1/admin/config/agents.A7.simulations", json={"value": 500}).status_code == 422
     assert admin.put("/api/v1/admin/config/confidence.auto", json={"value": 1.5}).status_code == 422
     assert admin.put("/api/v1/admin/config/templates.invite_v1.subject", json={"value": "Hi {nope}"}).status_code == 422
     monkeypatch.setenv("LLM_MODE", "cloud")
-    r = admin.put("/api/v1/admin/config/ai.mode", json={"value": "local"})
-    assert r.status_code == 422 and "locked" in r.json()["detail"]
+    r = admin.put("/api/v1/admin/config/ai.mode", json={"value": "off"})
+    assert r.status_code == 200
+    from app.llm import router
+    assert router.mode() == "off"                       # the console value wins at once, without a redeploy
 
 
 def test_ad07_secret_last4_only(admin):

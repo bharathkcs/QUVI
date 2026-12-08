@@ -1,4 +1,4 @@
-"""A3 analysis after extraction (IMPROVEMENT_PLAN A3-06, A3-07, A3-08, A3-12, A3-14, X-07).
+"""A3 analysis after extraction (A3-06, A3-07, A3-08, A3-12, A3-14, X-07).
 
 - `boq_rows`            BOQ line items vs the RFQ BOQ: qty / unit check with pint, quantity normalisation, arithmetic
                         and duplicate checks (one vendor).

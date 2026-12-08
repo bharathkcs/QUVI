@@ -47,8 +47,8 @@ function restorePath(path: string): string {
 
 /** Calls the backend under /api/v1. `T` is what the caller expects back; views that have no named type yet leave it at
  *  the default (unknown) and must narrow or name the shape. */
-export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
-  const headers: Record<string, string> = {};
+export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<T> {
+  const headers: Record<string, string> = { ...(opts.headers || {}) };
   const init: RequestInit = { method: opts.method || "GET", credentials: "same-origin", headers };
   if (opts.body instanceof FormData) init.body = opts.body;
   else if (opts.body !== undefined) { headers["Content-Type"] = "application/json"; init.body = JSON.stringify(deepMap(opts.body, restore)); }
@@ -70,8 +70,19 @@ export function errorText(e: unknown): string {
 /** What the screen shows for a value nobody has given yet (instead of a bare dash). */
 export const NOT_SET = "Not specified";
 
-export const inr = (x: number | null | undefined) =>
-  x == null ? "Not quoted" : x >= 1e7 ? `INR ${(x / 1e7).toFixed(2)} Cr` : x >= 1e5 ? `INR ${(x / 1e5).toFixed(2)} lakh` : `INR ${Math.round(x).toLocaleString("en-IN")}`;
+/** The active project's currency (set when a project is chosen). Money shows in lakh / crore for INR, standard otherwise. */
+let moneyCurrency = "INR";
+export function setMoneyCurrency(code: string | null | undefined): void { moneyCurrency = (code || "INR").toUpperCase(); }
+const LAKH = 1e5;
+const CRORE = 1e7;
+export const inr = (x: number | null | undefined): string => {
+  if (x == null) return "Not quoted";
+  if (moneyCurrency !== "INR") {
+    try { return new Intl.NumberFormat("en-US", { style: "currency", currency: moneyCurrency, maximumFractionDigits: x >= LAKH ? 0 : 2 }).format(x); }
+    catch { return `${moneyCurrency} ${Math.round(x).toLocaleString("en-US")}`; }
+  }
+  return x >= CRORE ? `INR ${(x / CRORE).toFixed(2)} Cr` : x >= LAKH ? `INR ${(x / LAKH).toFixed(2)} lakh` : `INR ${Math.round(x).toLocaleString("en-IN")}`;
+};
 export const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 export function beacon(name: string, props: Record<string, unknown> = {}) {

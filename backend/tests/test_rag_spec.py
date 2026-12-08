@@ -205,6 +205,7 @@ def _fake(messages_seen):
 
 
 def test_llm_answer_verified_judged_and_guarded(monkeypatch):
+    monkeypatch.setattr("app.llm.registry._pinned", lambda name: "1.1" if name == "ask.answer" else None)  # the claim-based version
     monkeypatch.setenv("LLM_MODE", "cloud")
     seen = []
     router.set_transport(_fake(seen))
@@ -232,6 +233,7 @@ def test_llm_answer_verified_judged_and_guarded(monkeypatch):
 
 
 def test_llm_answer_mostly_unverified_becomes_abstention(monkeypatch):
+    monkeypatch.setattr("app.llm.registry._pinned", lambda name: "1.1" if name == "ask.answer" else None)  # the claim-based version
     monkeypatch.setenv("LLM_MODE", "cloud")
 
     def t(model, messages, rm, params):

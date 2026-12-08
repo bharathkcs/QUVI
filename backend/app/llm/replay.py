@@ -1,4 +1,4 @@
-"""Replay LLM provider and recorded runs (IMPROVEMENT_PLAN X-04).
+"""Replay LLM provider and recorded runs (X-04).
 
 `LLM_MODE` values: `off` (default) | `replay` | `live` (plus the older cloud / local / hybrid).
 

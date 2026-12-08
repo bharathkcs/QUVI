@@ -1,4 +1,4 @@
-"""IMPROVEMENT_PLAN E-01/E-02: the blind sets stay sealed, deterministic and synthetic."""
+"""E-01/E-02: the blind sets stay sealed, deterministic and synthetic."""
 import hashlib
 import importlib.util
 import json

@@ -1,6 +1,6 @@
 "use client";
-/** Schedule & risk: the arrival window against the date needed, the manufacturing-time range, what would help, and why
- *  the item may be late (each cause sized by the days it adds). */
+/** Schedule & risk: when it will arrive against the date needed, the manufacturing time as a small chart, what would
+ *  help, and why the item may be late (each cause sized by the days it adds). Redesigned for clarity (owner review). */
 import { FormEvent, useState } from "react";
 import { api, errorText, pct } from "@/lib/api";
 import { useApp } from "@/lib/app";
@@ -13,26 +13,37 @@ import { daysBetween, riskTone } from "./model";
 const DAY = 864e5;
 const ms = (s: string) => new Date(s).getTime();
 
-/** The arrival window against the date needed on one timeline. */
+/** When it will arrive, in three steps a reader takes in at a glance: the date needed, how late or early, and the most
+ *  likely arrival (with its window). Below, one line where green is "in time", red is "late", the shaded band is the
+ *  likely arrival window and the dot the most likely day. */
 export function ArrivalWindow({ r }: { r: RiskResult }) {
   const { t } = useApp();
-  const lo = Math.min(ms(r.arrival.p10), ms(r.required_on_site)) - DAY * 25, hi = Math.max(ms(r.arrival.p90), ms(r.required_on_site)) + DAY * 25;
+  const lo = Math.min(ms(r.arrival.p10), ms(r.required_on_site)) - DAY * 20, hi = Math.max(ms(r.arrival.p90), ms(r.required_on_site)) + DAY * 20;
   const x = (s: string) => ((ms(s) - lo) / (hi - lo)) * 100;
-  const lateBy = daysBetween(r.required_on_site, r.arrival.p50);
+  const gap = daysBetween(r.required_on_site, r.arrival.p50);
   const tone = riskTone(r.p_late);
+  const verdict = Math.abs(gap) <= 3 ? t("On time") : spanWords(gap);
   return (
-    <section className={`card it-window ${tone}`} aria-label={t("Arrival window")}>
-      <div className="it-window-head">
-        <h3>{lateBy > 3 ? `${t("Most likely")} ${spanWords(lateBy)} ${t("after the date needed")}` : lateBy < -3
-          ? `${t("Most likely")} ${spanWords(lateBy)} ${t("before the date needed")}` : t("Most likely on time")}</h3>
-        <span className={`chip ${tone}`}>{pct(r.p_late)} {t("chance late")}</span></div>
-      <div className="it-tl" aria-hidden="true">
-        <div className="it-tl-range" style={{ left: `${x(r.arrival.p10)}%`, width: `${x(r.arrival.p90) - x(r.arrival.p10)}%` }} />
-        <div className="it-tl-mark p50" style={{ left: `${x(r.arrival.p50)}%` }}><span>{t("Most likely")}<b>{niceDate(r.arrival.p50)}</b></span></div>
-        <div className="it-tl-mark ros" style={{ left: `${x(r.required_on_site)}%` }}><span>{t("Needed on site")}<b>{niceDate(r.required_on_site)}</b></span></div>
+    <section className={`card aw ${tone}`} aria-label={t("When it will arrive")}>
+      <header className="aw-head"><h3>{t("When it will arrive")}</h3><span className={`chip ${tone}`}>{pct(r.p_late)} {t("chance late")}</span></header>
+      <div className="aw-cmp">
+        <div className="aw-box need"><span><Icon name="flag" size={13} />{t("Needed on site")}</span><b>{niceDate(r.required_on_site)}</b></div>
+        <div className={`aw-gap ${tone}`}><Icon name="arrowRight" size={16} /><b>{verdict}</b>{Math.abs(gap) > 3 && <span>{t(gap > 0 ? "late" : "early")}</span>}</div>
+        <div className={`aw-box most ${tone}`}><span><Icon name="truck" size={13} />{t("Most likely arrival")}</span><b>{niceDate(r.arrival.p50)}</b>
+          <small>{t("could be")} {niceDate(r.arrival.p10)} – {niceDate(r.arrival.p90)}</small></div>
       </div>
-      <p className="small muted u-m0">{t("Likely arrival window")}: <b>{niceDate(r.arrival.p10)}</b> {t("to")} <b>{niceDate(r.arrival.p90)}</b>
-        <Tip text={t("From 10,000 simulated deliveries that combine manufacturing time, shipping and open alerts.")} /></p>
+      <div className="aw-line" aria-hidden="true">
+        <span className="aw-ok" style={{ width: `${x(r.required_on_site)}%` }} />
+        <span className="aw-late" style={{ left: `${x(r.required_on_site)}%` }} />
+        <span className="aw-win" style={{ left: `${x(r.arrival.p10)}%`, width: `${x(r.arrival.p90) - x(r.arrival.p10)}%` }} />
+        <span className="aw-need" style={{ left: `${x(r.required_on_site)}%` }} />
+        <span className="aw-dot" style={{ left: `${x(r.arrival.p50)}%` }} />
+      </div>
+      <ul className="aw-legend">
+        <li className="ok">{t("Arrives in time")}</li><li className="late">{t("Arrives late")}</li>
+        <li className="win">{t("Likely arrival window")}</li><li className="dot">{t("Most likely day")}</li><li className="need">{t("Date needed")}</li>
+        <li className="aw-src"><Tip text={t("From 10,000 simulated deliveries that combine manufacturing time, shipping and open alerts.")} /></li>
+      </ul>
     </section>);
 }
 
@@ -83,14 +94,6 @@ export function WhyLate({ r }: { r: RiskResult }) {
     </Panel>);
 }
 
-interface MfgScale { lo: number; hi: number; x: (w: number) => number }
-
-function mfgScale(ws: (number | null)[]): MfgScale {
-  const vals = ws.filter((w): w is number => w != null && Number.isFinite(w));
-  const lo = Math.max(0, Math.min(...vals) - 3), hi = Math.max(...vals) + 3;
-  return { lo, hi, x: (w: number) => Math.max(0, Math.min(100, ((w - lo) / Math.max(1, hi - lo)) * 100)) };
-}
-
 interface MfgFacts { q: number | null; p10: number; p50: number; p90: number; today: number | null; deadline: number | null }
 
 /** Weeks since the order release for today and for the latest date the item can leave the factory (the date needed
@@ -137,42 +140,66 @@ function mfgSentences(f: MfgFacts, t: (k: string) => string): { icon: IconName; 
   return out;
 }
 
-/** Manufacturing time: the supplier's quote against the typical range (most likely and slow case), with today and the
- *  latest week it can leave the factory marked on one scale, then three plain facts. */
+const TICK_WEEKS = [5, 10, 20, 25, 50];
+
+/** Axis ticks every 5, 10, 20, 25 or 50 weeks, so there are about five. */
+function ticks(max: number): number[] {
+  const step = TICK_WEEKS.find((s) => max / s <= 6) ?? 100;
+  return Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
+}
+
+interface Bar { key: string; label: string; from: number; to: number; mid?: number; value: string; cls: string }
+
+/** The build as a small chart, every bar counted in weeks from the order release: the supplier's quote and the typical
+ *  range for similar items, with "Must leave the factory" and "Today" as labelled lines across both. */
+function BuildChart({ f }: { f: MfgFacts }) {
+  const { t } = useApp();
+  const max = Math.max(f.p90, f.q ?? 0, f.deadline ?? 0, f.today ?? 0, 1) * 1.08;
+  const x = (w: number) => `${Math.max(0, Math.min(100, (w / max) * 100))}%`;
+  const bars: Bar[] = [
+    ...(f.q != null ? [{ key: "q", label: t("Supplier's quote"), from: 0, to: f.q, value: `${f.q} ${t("weeks")}`, cls: "q" }] : []),
+    { key: "typ", label: t("Typical build"), from: f.p10, to: f.p90, mid: f.p50, value: `${wk(f.p10)}–${wk(f.p90)} ${t("weeks")}`, cls: "typ" },
+  ];
+  const late = f.deadline != null && f.deadline < f.p90;
+  return (
+    <div className="mf2" role="img" aria-label={`${bars.map((b) => `${b.label} ${b.value}`).join(", ")}${f.deadline != null ? `, ${t("must leave the factory by week")} ${wk(f.deadline)}` : ""}`}>
+      <div className="mf2-row mf2-top"><span />
+        <div className="mf2-plot">{f.deadline != null && <span className={`mf2-tag dl ${late ? "bad" : "ok"}`} style={{ left: x(f.deadline) }}>{t("Must leave factory")} · {t("week")} {wk(f.deadline)}</span>}</div></div>
+      {bars.map((b) => (
+        <div key={b.key} className="mf2-row"><span className="mf2-lab">{b.label}<b>{b.value}</b></span>
+          <div className="mf2-plot"><span className={`mf2-bar ${b.cls}`} style={{ left: x(b.from), width: `calc(${x(b.to)} - ${x(b.from)})` }} />
+            {b.mid != null && <span className="mf2-mid" style={{ left: x(b.mid) }} title={`${t("usually")} ${wk(b.mid)} ${t("weeks")}`} />}</div></div>))}
+      <div className="mf2-row mf2-axis"><span className="mf2-lab muted">{t("Weeks after the order")}</span>
+        <div className="mf2-plot">{ticks(max).map((w) => <span key={w} style={{ left: x(w) }}>{w}</span>)}
+          {f.today != null && f.today >= 0 && <span className="mf2-tag now" style={{ left: x(f.today) }}>{t("Today")} · {t("week")} {wk(f.today)}</span>}</div></div>
+      <div className="mf2-lines" aria-hidden="true">
+        {late && f.deadline != null && <span className="mf2-zone" style={{ left: x(f.deadline) }} />}
+        {f.deadline != null && <span className={`mf2-vline dl ${late ? "bad" : "ok"}`} style={{ left: x(f.deadline) }} />}
+        {f.today != null && f.today >= 0 && <span className="mf2-vline now" style={{ left: x(f.today) }} />}
+      </div>
+    </div>);
+}
+
+/** Manufacturing time: three numbers, a small chart of the quote against the typical build with the deadline to leave
+ *  the factory and today, then three plain sentences. */
 export function Manufacturing({ it, rk = null }: { it: ItemDetail; rk?: RiskResult | null }) {
   const { t } = useApp();
   const lt = it.lead_time?.result, f = mfgFacts(it, rk);
   if (!lt || !f) return <Panel icon="factory" tone="info" title={t("Manufacturing time")}>
     <Empty icon="clock" tone="grey" title={it.lead_time?.summary || t("No estimate yet.")} /></Panel>;
-  const sc = mfgScale([f.p10, f.p90, f.q, f.today, f.deadline]);
-  const marks: { key: string; w: number | null; label: string; cls: string }[] = [
-    { key: "q", w: f.q, label: t("Supplier quote"), cls: "q" },
-    { key: "p50", w: f.p50, label: t("Typical"), cls: "p50" },
-    { key: "p90", w: f.p90, label: t("Slow case"), cls: "p90" },
-    { key: "dl", w: f.deadline, label: t("Must leave factory"), cls: "dl" },
-  ];
+  const left = f.deadline != null && f.today != null ? Math.max(0, wk(f.deadline - Math.max(0, f.today))) : null;
   return (
     <Panel icon="factory" tone="info" title={t("Manufacturing time")} tip={t("How long the supplier needs to make the item after drawings are approved.")}>
       <div className="mf">
         <div className="mf-stats">
-          <div className="mf-stat hue-amber"><span>{t("Supplier quote")}</span><b>{f.q != null ? `${f.q}` : "—"}<small>{t("weeks")}</small></b></div>
-          <div className="mf-stat hue-iris"><span>{t("Typical range")}</span><b>{wk(f.p10)}–{wk(f.p90)}<small>{t("weeks")}</small></b></div>
+          <div className="mf-stat hue-amber"><span>{t("Supplier's quote")}</span><b>{f.q != null ? `${f.q}` : "—"}<small>{t("weeks")}</small></b></div>
+          <div className="mf-stat hue-iris"><span>{t("Typical build")}</span><b>{wk(f.p10)}–{wk(f.p90)}<small>{t("weeks")}</small></b></div>
           <div className={`mf-stat ${f.deadline == null ? "hue-sky" : f.deadline >= f.p90 ? "hue-green" : f.deadline >= f.p50 ? "hue-amber" : "hue-rose"}`}>
-            <span>{t("Time left to build")}</span><b>{f.deadline != null && f.today != null ? `${Math.max(0, wk(f.deadline - Math.max(0, f.today)))}` : "—"}<small>{t("weeks")}</small></b></div>
+            <span>{t("Weeks left to build")}</span><b>{left ?? "—"}<small>{t("weeks")}</small></b></div>
         </div>
-        <div className="mf-bar" role="img" aria-label={`${t("Typical")} ${wk(f.p10)}–${wk(f.p90)} ${t("weeks")}${f.q != null ? `, ${t("supplier quote")} ${f.q}` : ""}${f.deadline != null ? `, ${t("must leave factory by week")} ${wk(f.deadline)}` : ""}`}>
-          <div className="mf-trk">
-            {f.today != null && f.today > sc.lo && <span className="mf-done" style={{ width: `${sc.x(f.today)}%` }} />}
-            <span className="mf-band" style={{ left: `${sc.x(f.p10)}%`, width: `${sc.x(f.p90) - sc.x(f.p10)}%` }} />
-            {f.deadline != null && f.deadline < sc.hi && <span className="mf-late" style={{ left: `${sc.x(f.deadline)}%` }} />}
-          </div>
-          {marks.filter((m) => m.w != null).map((m, k) => <span key={m.key} className={`mf-mark ${m.cls} ${k % 2 ? "lo" : "hi"}`} style={{ left: `${sc.x(m.w as number)}%` }}>
-            <span className="mf-tag">{m.label}<b>{m.cls === "dl" ? `${t("week")} ${wk(m.w as number)}` : `${wk(m.w as number)} ${t("wk")}`}</b></span></span>)}
-          {f.today != null && f.today >= sc.lo && f.today <= sc.hi && <span className="mf-today" style={{ left: `${sc.x(f.today)}%` }}><span>{t("Today")}</span></span>}
-          <div className="mf-axis" aria-hidden="true"><span>{t("Order released")}{lt.release_date ? ` · ${niceDate(lt.release_date)}` : ""}</span><span>{t("weeks after release")}</span></div>
-        </div>
+        <BuildChart f={f} />
         <ul className="mf-facts">{mfgSentences(f, t).map((x) => <li key={x.text} className={`hue-${x.hue}`}><span className="mf-ic"><Icon name={x.icon} size={15} /></span><span>{x.text}</span></li>)}</ul>
-        <p className="small muted u-m0">{t("Counted from")} {niceDate(lt.release_date)} ({humanize(lt.release_date_basis)}) · {t("worked out using")} {t(methodLabel(lt.method)).toLowerCase()}</p>
+        <p className="small muted u-m0">{t("Counted from the order release on")} {niceDate(lt.release_date)} ({humanize(lt.release_date_basis).toLowerCase()}) · {t("worked out using")} {t(methodLabel(lt.method)).toLowerCase()}</p>
         {lt.drivers.length > 0 && <details className="mf-why"><summary><Icon name="help" size={14} />{t("What shapes this range")}</summary>
           <ul className="reasons">{lt.drivers.map((d) => <li key={d.text}><Icon name="arrowRight" size={13} />{plain(d.text)}</li>)}</ul></details>}
       </div>

@@ -1,0 +1,44 @@
+/* Admin console "AI control", "Gmail connect", "Governance" and the user's "Connect your Gmail" card (2026-12-08). Tokens only. */
+@layer mono {
+  .aic-master { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; }
+  .aic-master h2 { margin: 0 0 2px; }
+  .aic-master p { margin: 0; }
+  .aic-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .aic-two > .card { margin: 0; }
+  .aic-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .aic-kpis > div { padding: 10px 12px; border-radius: var(--r-md, 10px); background: var(--c-sky-bg); }
+  .aic-kpis > div.ok { background: var(--c-green-bg); } .aic-kpis > div.warn { background: var(--c-amber-bg); } .aic-kpis > div.bad { background: var(--c-rose-bg); }
+  .aic-kpis span { display: block; font-size: 12px; color: var(--muted); }
+  .aic-kpis b { display: block; font-size: 18px; font-weight: 650; color: var(--ink); margin-top: 2px; }
+  .aic-credit-form { align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+  .aic-credit-form label { flex: 1 1 160px; }
+  .aic-table td { vertical-align: middle; }
+  .aic-table select { min-width: 220px; margin: 0; }
+  .gm-steps { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 8px; line-height: 1.5; }
+  .gm-uri { margin-top: 6px; gap: 8px; align-items: center; }
+  .gm-uri code { flex: 1 1 auto; padding: 6px 10px; border-radius: 8px; background: var(--c-iris-bg); color: var(--c-iris-ink); overflow-wrap: anywhere; font-size: 12.5px; }
+  .gov-admin .x-tabpanel { margin-top: 12px; }
+  .gmc-off p { margin: 0 0 8px; }
+  .gmc-points { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 4px; }
+  .gmc-note { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: var(--c-amber-bg); color: var(--ink); font-size: 13px; margin-bottom: 12px; }
+  .gmc-note svg { color: var(--c-amber-ink); flex: none; margin-top: 2px; }
+  .gmc-agree { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; font-size: 13.5px; cursor: pointer; }
+  .gmc-agree input { width: auto; margin: 3px 0 0; flex: none; }
+  .gmc-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .gmc-alert { padding: 10px 12px; border-radius: 10px; background: var(--c-rose-bg); color: var(--c-rose-ink); font-size: 13px; margin-bottom: 12px; }
+  .gmc-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .gmc-stats > div { padding: 10px 12px; border-radius: 10px; background: var(--c-sky-bg); }
+  .gmc-stats > div.ok { background: var(--c-green-bg); }
+  .gmc-stats b { display: block; font-size: 20px; font-weight: 650; color: var(--ink); }
+  .gmc-stats span { font-size: 12px; color: var(--muted); }
+  @media (max-width: 800px) {
+    .aic-two, .gmc-stats { grid-template-columns: minmax(0, 1fr); }
+    .aic-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .aic-master { grid-template-columns: minmax(0, 1fr) auto; } .aic-master > div:first-child { grid-column: 1 / -1; }
+  }
+}
+
+@layer mono {
+  .adm-add { align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+  .adm-add label { margin: 0; min-width: 200px; }
+}

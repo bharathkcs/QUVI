@@ -1,4 +1,4 @@
-"""HANDOFF 2.B: heavy libraries are imported in a background thread at server start, not on someone's first click.
+"""Speed: heavy libraries are imported in a background thread at server start, not on someone's first click.
 
 scikit-learn, scipy and onnxruntime take seconds to import on a cold disk. The request that first needs them (a model
 score, the OCR path, Ask) used to pay for it. A daemon thread imports them while the server is already answering;

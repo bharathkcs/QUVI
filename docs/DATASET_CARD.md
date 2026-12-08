@@ -100,3 +100,31 @@ but not scored; the shipped scope template covers switchgear only, so other cate
 Caveat (v2 first run): 52 of the 100 B-LEVEL packages (transformer, UPS, busway, diesel generator) ran against the default
 switchgear scope template. Native-category A3 result: 31/46 correct, 9 wrong winners; fallback-category: 17/48 correct, 27 wrong
 winners. Treat the fallback-category A3 numbers as not comparable until scope templates exist. See `docs/eval/FIRST_RUN_V2.md`.
+
+## Public lead-time quotes (`datasets/lead_times_public.csv`, TRACK03 Step 9)
+
+- **What it is:** 15 lead-time statements read by hand from 6 public bid documents (public-record set numbers 02, 03, 04,
+  06, 07 and 11; each row's source document is in the CSV).
+- **Mix:** 10 generator, 4 pad-mount transformer and 1 transfer switch. Quote dates run from 2021-01-14 to 2026-02-12.
+  All sites are in the US.
+- **Columns:**
+  - `family`, `category`, `rating`;
+  - `low_weeks`, `high_weeks`: the quoted range. "5-7 business days" is stored as 1-1.4 weeks;
+  - `basis`: from order, ARO, estimated or in stock;
+  - `quote_date` and `date_basis`;
+  - `region`;
+  - `document`, `page`, `line`, `quote_text`: the printed words;
+  - `source_url`.
+- **How it was made:**
+  - Every row was copied from a text dump of the PDF, at the page and line given.
+  - One quote covering several sizes gives one row per size. File 06 lists 300, 500 and 750 kVA at "28-30 Weeks ARO".
+  - Nothing was estimated or filled in.
+- **Limits:**
+  - Too few points: below the plan's 20 for each family.
+  - The rows mix sizes, fuels, years and bases.
+  - Quoted lead time is not delivered lead time.
+  - File 03 states two periods ("13-14 weeks" in the table, "15-16 weeks after written release" in the terms). The table
+    value is used, and the other is noted here.
+- **Use:** Lead time shows the family's P10-P90 as "based on N public quotes" when N ≥ 8. Otherwise the range is shown
+  for reference and confidence is lowered.
+- **Calibration:** see `docs/eval/LEAD_TIME_PUBLIC.md`.

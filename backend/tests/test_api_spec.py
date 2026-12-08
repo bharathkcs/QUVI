@@ -180,14 +180,14 @@ def test_admin_sessions_recorded(admin):
 
 def test_agents_patch_preview_save_and_stop(admin):
     p = admin.patch(f"{A}/agents", json={"code": "A6", "settings": {"poll_minutes": 30}, "preview": True}).json()
-    assert p["preview"] is True and _cfg("agents.A6.poll_minutes") == 15
+    assert p["preview"] is True and _cfg("agents.A6.poll_minutes") == 1440
     r = admin.patch(f"{A}/agents", json={"code": "A6", "settings": {"poll_minutes": 30}, "reason": "spec test"})
     assert r.status_code == 200 and r.json()["saved"] == ["agents.A6.poll_minutes"]
     assert admin.patch(f"{A}/agents", json={"code": "A6", "settings": {"poll_minutes": 1}}).status_code == 422
     assert admin.patch(f"{A}/agents", json={"code": "A6", "settings": {"simulations": 5000}}).status_code == 422   # other agent's key
     assert admin.patch(f"{A}/agents", json={"code": "Z9"}).status_code == 404
     assert admin.post(f"{A}/agents/A6/stop-runs").json()["agent"] == "A6"
-    admin.patch(f"{A}/agents", json={"code": "A6", "settings": {"poll_minutes": 15}})
+    admin.patch(f"{A}/agents", json={"code": "A6", "settings": {"poll_minutes": 1440}})
 
 
 def test_features_patch_shows_impact_then_applies(admin, user):

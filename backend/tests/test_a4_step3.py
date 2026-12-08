@@ -1,4 +1,4 @@
-"""IMPROVEMENT_PLAN Step 3 (A4-03, A4-04, A4-07, A4-08, A4-09, A4 acceptance) and the X-01 value check for A4.
+"""Step 3 (A4-03, A4-04, A4-07, A4-08, A4-09, A4 acceptance) and the X-01 value check for A4.
 Synthetic PDFs only (reportlab); nothing here calls a model."""
 from types import SimpleNamespace
 

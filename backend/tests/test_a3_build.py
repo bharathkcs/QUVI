@@ -1,4 +1,4 @@
-"""IMPROVEMENT_PLAN A3-01..A3-04: gap handling, labelled totals, alternates, currency.
+"""A3-01..A3-04: gap handling, labelled totals, alternates, currency.
 All bids are synthetic one-page PDFs built here (no real vendors, no real prices)."""
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas

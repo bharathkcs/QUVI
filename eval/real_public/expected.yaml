@@ -1,0 +1,154 @@
+# Real public-record quotes (TRACK03 Step 4). Written by hand from reading each document; never from the extractor.
+# Files are NOT in the repo: fetch them with scripts/fetch_real_public.py (or point REAL_PUBLIC_DIR at a local copy).
+# Documents are matched by SHA-256, never by file name or vendor name.
+#
+# Field meanings (null = the document does not state it, or states it so it cannot be read as one value):
+#   supplier           company that sent the quote (letterhead / sign-off), never the addressee; supplier_aliases also count
+#   total              the quoted total the buyer would compare; for multi-package quotes the first package
+#   currency           ISO code; currency_assumed = true when no line names the currency (only "$")
+#   validity_days      any_of lists every value the document states; validity_conflict = more than one different statement
+#   delivery_weeks     [low, high] range that a correct reading falls in; delivery_multiple = more than one period stated
+#   warranty_months    main equipment warranty
+#   freight            incl | excl | null
+#   taxes_excluded     true when the quote says taxes are not included
+#   rating             {value, unit} of the main equipment (kW or kVA); null when several sizes are quoted together
+#   garbled            the text layer is (partly) unreadable glyph-shifted text
+#   exclusions         what the quote excludes; listed for the record, only taxes and freight are scored
+documents:
+  - id: "01"
+    title: "Generator 350 kW quote, Flagstaff AZ"
+    sha256: 34f8e4031756c9b4397e1cd20905756cc5795f80866ae61133e657a761a02b1b
+    supplier: "Empire Power Systems"
+    total: 222992.66
+    currency: USD
+    currency_assumed: true
+    validity_days: {any_of: [30]}
+    validity_conflict: true          # expires 10/27/2019, expires 10/10/2019, good for 30 days
+    delivery_weeks: null
+    delivery_multiple: false
+    warranty_months: 48
+    freight: incl
+    taxes_excluded: true
+    rating: {value: 350, unit: kW}
+    garbled: false
+    exclusions: [taxes, installation, diesel fuel, crane/rigging]
+  - id: "02"
+    title: "Generator 450 kW bid, Lake City CO"
+    sha256: 24fde20d1a16ddc528c8913f8c361d03126be98443dba6b9440216fb080ad2dc
+    supplier: "Cummins Sales & Service"
+    total: 195280.00
+    currency: USD
+    currency_assumed: true
+    validity_days: {any_of: [30]}
+    validity_conflict: false
+    delivery_weeks: [20, 22]
+    delivery_multiple: true          # generator 20-22 weeks, transfer switch 14-16 weeks
+    warranty_months: 60
+    freight: incl
+    taxes_excluded: true
+    rating: {value: 450, unit: kW}
+    garbled: false
+    exclusions: [off-loading, fuel, taxes]
+  - id: "03"
+    title: "Generator 40 kW quote, Des Plaines IL (city memo + dealer quote)"
+    sha256: edd7083ac263da19fc9c024334e6120b41455b4b7e414f09670e38cf5511d08b
+    supplier: "Steiner Electric Company"
+    supplier_aliases: ["Steiner Power Systems"]   # the dealer division named in the letterhead
+    total: 29630.30
+    currency: USD
+    currency_assumed: true
+    validity_days: {any_of: [60]}
+    validity_conflict: false
+    delivery_weeks: [13, 16]         # 13-14 weeks (page 2) and 15-16 weeks after written release (page 3)
+    delivery_multiple: true
+    warranty_months: 36
+    freight: excl
+    taxes_excluded: true
+    rating: {value: 40, unit: kW}
+    garbled: false
+    exclusions: [taxes, installation, fuel, freight]
+  - id: "04"
+    title: "Generator packages (five sites), Sanger TX"
+    sha256: 59745ca16b61abf8b0c1ffa499e64b1b90b0cd4bd34616bff0b7aee0c3fd0d7c
+    supplier: "Clifford Power Systems"
+    total: 140189.00
+    currency: USD
+    currency_assumed: true
+    validity_days: {any_of: [30]}
+    validity_conflict: false
+    delivery_weeks: [24, 30]
+    delivery_multiple: true          # 24-30, 16-22 and 36-42 weeks for different packages
+    warranty_months: 24
+    freight: null
+    taxes_excluded: true
+    rating: {value: 100, unit: kW}
+    garbled: false
+    exclusions: [taxes]
+  - id: "05"
+    title: "Generator 900 kW submittal (shifted font), Alaska"
+    sha256: e897ce0c6855304018d41cbe8a8e7c4842f53fc70c95670f40fb3169f1935c6a
+    supplier: "Cummins"
+    total: null
+    currency: null
+    currency_assumed: false
+    validity_days: null
+    validity_conflict: false
+    delivery_weeks: null
+    delivery_multiple: false
+    warranty_months: 60              # "Warranty - 5 year CPG warranty" (corrected on a second read, before any fix)
+    freight: incl                    # "Standard freight allowed to Wasilla, Alaska (Off-loading by others)"
+    taxes_excluded: false
+    rating: {value: 900, unit: kW}
+    garbled: true
+    exclusions: [off-loading]
+  - id: "06"
+    title: "Pad-mount transformers (several sizes), Green Cove Springs FL"
+    sha256: 1d7b80594b36bbed3af7e9b4726b0f3cdfa3665f017a6e75748af572ec596877
+    supplier: "Emerald Transformer"
+    total: 510017.50
+    currency: USD
+    currency_assumed: true
+    validity_days: {any_of: [14]}
+    validity_conflict: false
+    delivery_weeks: [28, 30]
+    delivery_multiple: false
+    warranty_months: 36
+    freight: excl
+    taxes_excluded: true
+    rating: null                     # 300, 500 and 750 kVA units in one quote
+    garbled: false
+    exclusions: [freight, taxes, offloading/rigging]
+  - id: "07"
+    title: "Pad-mount transformer 1500 kVA, Utah"
+    sha256: 3a018e4603fa4844d8429dcf94f13b928b1705e567e1e55dcdaa193b5aa32af8
+    supplier: "UTB Transformers"
+    total: 136927.00
+    currency: USD
+    currency_assumed: false          # "Quote Total USD $ 136,927.00"
+    validity_days: {any_of: [30, 10]}
+    validity_conflict: true          # "Quote Validity: 30 Days" vs "Pricing is good for 10 days"
+    delivery_weeks: [1, 2]           # in stock, ships in 5-7 business days
+    delivery_multiple: false
+    warranty_months: 12
+    freight: incl
+    taxes_excluded: false            # tax exempt
+    rating: {value: 1500, unit: kVA}
+    garbled: false
+    exclusions: []
+  - id: "08"
+    title: "Transfer switch + switchboard bill of material (no prices), Juneau AK"
+    sha256: 50b6bcf5bc9c26569e5322dbc3a971a425ca19bdd3a1a1a03107611ed8913d14
+    supplier: null                   # the maker's name is not in the text layer
+    total: null
+    currency: null
+    currency_assumed: false
+    validity_days: null
+    validity_conflict: false
+    delivery_weeks: null
+    delivery_multiple: false
+    warranty_months: null
+    freight: null                    # only an estimated freight charge
+    taxes_excluded: false
+    rating: null                     # 600 A switch, not a kW/kVA rating
+    garbled: false
+    exclusions: []

@@ -1,4 +1,4 @@
-"""E-01: generate the sealed blind evaluation sets (IMPROVEMENT_PLAN section 5).
+"""E-01: generate the sealed blind evaluation sets (design section 5).
 
     python scripts/make_blind_sets.py            # writes eval/blind/<set>/ + MANIFEST.sha256 per set
     python scripts/make_blind_sets.py --out DIR  # write elsewhere (used by the determinism test)

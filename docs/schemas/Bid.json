@@ -1,0 +1,199 @@
+{
+  "$defs": {
+    "ScopeLine": {
+      "properties": {
+        "amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount"
+        },
+        "scope": {
+          "title": "Scope",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "treatment": {
+          "enum": [
+            "incl",
+            "excl"
+          ],
+          "title": "Treatment",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "treatment",
+        "source"
+      ],
+      "title": "ScopeLine",
+      "type": "object"
+    },
+    "Source": {
+      "description": "Where a value was read: document, page, line and the printed text.",
+      "properties": {
+        "document": {
+          "title": "Document",
+          "type": "string"
+        },
+        "line": {
+          "title": "Line",
+          "type": "integer"
+        },
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "document",
+        "page",
+        "line",
+        "text"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "Sourced": {
+      "properties": {
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "value": {
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "Sourced",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "One bid as read by the rules (extract_bid output). A value without a source is null.",
+  "properties": {
+    "currency": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Currency"
+    },
+    "currency_assumed": {
+      "title": "Currency Assumed",
+      "type": "boolean"
+    },
+    "delivery_multiple": {
+      "title": "Delivery Multiple",
+      "type": "boolean"
+    },
+    "delivery_range": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Delivery Range"
+    },
+    "delivery_weeks": {
+      "$ref": "#/$defs/Sourced"
+    },
+    "document": {
+      "title": "Document",
+      "type": "string"
+    },
+    "garbled_pages": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Garbled Pages",
+      "type": "array"
+    },
+    "rating": {
+      "$ref": "#/$defs/Sourced"
+    },
+    "scope": {
+      "items": {
+        "$ref": "#/$defs/ScopeLine"
+      },
+      "title": "Scope",
+      "type": "array"
+    },
+    "supplier": {
+      "$ref": "#/$defs/Sourced"
+    },
+    "taxes_excluded": {
+      "$ref": "#/$defs/Sourced"
+    },
+    "total": {
+      "$ref": "#/$defs/Sourced"
+    },
+    "unreadable_pages": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Unreadable Pages",
+      "type": "array"
+    },
+    "validity_conflict": {
+      "title": "Validity Conflict",
+      "type": "boolean"
+    },
+    "validity_days": {
+      "$ref": "#/$defs/Sourced"
+    },
+    "warranty_months": {
+      "$ref": "#/$defs/Sourced"
+    }
+  },
+  "required": [
+    "document",
+    "supplier",
+    "total",
+    "currency",
+    "currency_assumed",
+    "delivery_weeks",
+    "delivery_range",
+    "delivery_multiple",
+    "validity_days",
+    "validity_conflict",
+    "warranty_months",
+    "rating",
+    "taxes_excluded",
+    "scope",
+    "unreadable_pages",
+    "garbled_pages"
+  ],
+  "title": "Bid",
+  "type": "object"
+}
