@@ -20,7 +20,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.analytics import client_ip, record_sign_in, truncate_ip
-from app.auth import hashing, limits, lockout, reset_code, roles
+from app.auth import guest, hashing, limits, lockout, reset_code, roles
 from app.auth.clock import Clock, get_clock
 from app.auth.session import METHOD_PASSWORD, clear_session_cookie, set_session_cookie
 from app.config import get_settings
@@ -82,6 +82,7 @@ def user_out(u: User) -> dict[str, object]:
         "is_admin": roles.is_admin(u.email) or admin_view,
         "admin_read_only": admin_view and not roles.is_admin(u.email),
         "has_password": bool(u.password_hash),
+        "guest": guest.is_guest(u),
     }
 
 
@@ -186,6 +187,8 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
     if not ok:
         return _too_many(TOO_MANY, retry)
     email = normalise_email(body.email)
+    if guest.is_guest_email(email):
+        raise HTTPException(403, guest.GUEST_EMAIL_MESSAGE)
     user = db.scalar(select(User).where(User.email == email).with_for_update())  # row lock: concurrent guesses are counted
     if (user is None or user.password_hash is None) and _admin_claim_refused(email):
         raise HTTPException(403, ADMIN_SEED_MESSAGE)
@@ -211,6 +214,34 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
     set_session_cookie(response, request, user.id, user.session_epoch, METHOD_PASSWORD)
     record_sign_in(db, request, user.id, "signup" if created else "password")
     return {**user_out(user), "created": created}
+
+
+def _build_shared_sample(db: Session, host: User) -> str:
+    """Load the sample project for the demo host: the instant template copy, else the full pipeline (rules only)."""
+    from app.api import routes_proof
+
+    try:
+        return str(routes_proof._load_from_template(db, host, "recorded")["project_id"])
+    except Exception:  # boundary: the template is an optimisation; fall back to the real pipeline (logged)
+        log.exception("guest demo: template copy failed; running the sample pipeline")
+        db.rollback()
+        return str(routes_proof._load_direct(db, host, "recorded")["project_id"])
+
+
+@router.post("/auth/guest")
+def guest_start(request: Request, response: Response, db: Session = Depends(get_session)) -> object:
+    """"Try the sample project, no sign-up": a 24-hour read-only guest session on the shared sample project."""
+    from app import ratelimit
+
+    ok, retry = guest.start_allowed(ratelimit.token_key(client_ip(request)))
+    if not ok:
+        return _too_many("Too many demo sessions from this network. Please wait and try again.", retry)
+    project = guest.ensure_shared_project(db, _build_shared_sample)
+    visitor = guest.create_guest(db, project)
+    set_session_cookie(response, request, visitor.id, visitor.session_epoch, METHOD_PASSWORD)
+    record_sign_in(db, request, visitor.id, "guest")
+    log.info("guest demo started", extra={"user_id": visitor.id, "project_id": project.id})
+    return {**user_out(visitor), "project_id": project.id}
 
 
 @router.get("/auth/session")
@@ -286,6 +317,8 @@ def reset_password(
         return _too_many(TOO_MANY, retry)
     check_password_policy(body.new_password)
     email = normalise_email(body.email)
+    if guest.is_guest_email(email):
+        raise HTTPException(403, guest.GUEST_EMAIL_MESSAGE)
     user = db.scalar(select(User).where(User.email == email).with_for_update())
     if user is None or user.password_hash is None:
         raise HTTPException(400, BAD_CODE)

@@ -16,7 +16,8 @@ import { SideFoot } from "./sidefoot";
 import { TopBar } from "./topbar";
 import { useTour } from "./tour";
 import { Empty } from "./ui";
-import { BudgetBanner, MobileBar } from "./chrome";
+import { BudgetBanner, GuestBanner, MobileBar } from "./chrome";
+import { GuestLock } from "./guest-lock";
 import { BrandLogo, BRAND, DetailScope } from "./x";
 
 const TourOverlay = dynamic(() => import("./tour-overlay").then((m) => m.TourOverlay), { ssr: false });
@@ -128,6 +129,8 @@ function ShellFrame({ me, children, requireProject, crumb }: FrameProps) {
       <TopBar project={project} product={product} box={box} onOpenNav={() => setNavOpen(true)} menu={menu} setMenu={setMenu} nav={nav} canAsk={canAsk} onTour={tour.start} />
       {navOpen && <NavDrawer nav={nav} active={active} counts={counts} close={() => setNavOpen(false)} me={me} canAsk={canAsk} onTour={tour.start} />}
       <div className="content">
+        <GuestBanner />
+        {me.guest && <GuestLock />}
         <BudgetBanner />
         <main id="main" tabIndex={-1}>
           <div className="page" key={path}>

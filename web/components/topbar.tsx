@@ -22,9 +22,9 @@ export function AccountMenu({ me, close }: { me: Me; close: () => void }) {
     <div className="menu" role="menu">
       <div className="id"><Avatar name={me.name} lg /><div className="u-min0"><b>{me.name}</b><span>{me.email}</span></div></div>
       {me.is_admin && <a href="/admin/" className="menu-item" role="menuitem" onClick={close}><Icon name="shield" size={16} />{t("Admin console")}</a>}
-      <Link href="/settings/" className="menu-item" role="menuitem" onClick={close}><Icon name="settings" size={16} />{t("Settings")}</Link>
+      {!me.guest && <Link href="/settings/" className="menu-item" role="menuitem" onClick={close}><Icon name="settings" size={16} />{t("Settings")}</Link>}
       <div className="menu-sep" />
-      <button className="menu-item danger-text" role="menuitem" onClick={signOut}><Icon name="logout" size={16} />{t("Sign out")}</button>
+      <button className="menu-item danger-text" role="menuitem" onClick={signOut}><Icon name="logout" size={16} />{t(me.guest ? "Exit demo" : "Sign out")}</button>
     </div>
   );
 }

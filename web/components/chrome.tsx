@@ -10,6 +10,19 @@ import { useAssistant } from "./assistant";
 import { Icon, IconName } from "./icons";
 
 // ------------------------------------------------------------------ AI budget banner (80% warning, 100% rules-only)
+/** Read-only demo notice for guests, with the way to a real account. */
+export function GuestBanner() {
+  const { t, me } = useApp();
+  if (!me?.guest) return null;
+  const exit = async () => { await api("/auth/logout", { method: "POST" }).catch(() => undefined); location.href = "/"; }; // eslint-disable-line @next/next/no-location-assign-relative-destination -- full reload back to the landing page
+  return (
+    <div className="banner warn" role="status" id="guest-banner">
+      <Icon name="eye" size={15} />
+      <span>{t("You are exploring a read-only demo of the sample project. Asking the assistant, uploads and changes need a free account.")}</span>
+      <button type="button" className="link" onClick={exit}>{t("Create an account")}</button>
+    </div>);
+}
+
 export function BudgetBanner() {
   const { t, me } = useApp();
   const [st, setSt] = useState<AiModels | null>(null);

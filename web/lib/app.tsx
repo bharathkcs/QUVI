@@ -11,7 +11,9 @@ import { applyPalette } from "./palettes";
 export type { ConfirmOpts, PromptOpts, ToastTone };
 export type Me = { id: string; name: string; email: string; theme: string; language: string; phone?: string; notify_channels?: string[];
   /** Set when this person may open the admin console (/admin/). */
-  is_admin?: boolean; admin_read_only?: boolean };
+  is_admin?: boolean; admin_read_only?: boolean;
+  /** A read-only demo visitor ("Try the sample project, no sign-up"). */
+  guest?: boolean };
 export type Project = { id: string; name: string; is_demo: boolean; currency?: string; site_city?: string | null };
 export type Agent = { code: string; name: string; mode: string; status: string; message?: string; last_run?: { summary: string } };
 /** Public runtime configuration (GET /runtime-config): values are JSON of any shape, so read them through cfgText. */

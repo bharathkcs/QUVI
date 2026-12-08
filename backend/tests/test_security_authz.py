@@ -31,6 +31,7 @@ PUBLIC: dict[tuple[str, str], str] = {
     ("POST", "/api/v1/identify"): "dev/test sign-in (W1: off when AUTH_REQUIRED=true)",
     ("POST", "/api/v1/identity/start"): "dev/test sign-in alias",
     ("POST", "/api/v1/auth/login"): "W1 login screen",
+    ("POST", "/api/v1/auth/guest"): "read-only demo session (no sign-up)",
     ("POST", "/api/v1/auth/forgot-password"): "forgot password: email a code",
     ("POST", "/api/v1/auth/reset-password"): "forgot password: reset with the code",
     ("POST", "/api/v1/auth/logout"): "clears the cookie; harmless without one",

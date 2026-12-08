@@ -1,7 +1,7 @@
 "use client";
 /** Public landing, sign-in / create-account, and the first-run screen for someone with no project yet. */
 import { useRouter } from "next/navigation";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { api, errorText, store } from "@/lib/api";
 import { cfgText, Me, useApp } from "@/lib/app";
 import { Icon, IconName } from "./icons";
@@ -178,6 +178,7 @@ function AuthFields({ mode, intent, err, busy, forgot }: FieldsProps) {
       <p className="muted login-help" id="login-help">{t(mode === "signup"
         ? (intent === "demo" ? "Create your account and we open a ready-to-explore project for you." : "Your work email, your name (optional) and a password.")
         : "Sign in with the email and password you signed up with.")}</p>
+      <TrustNote />
       <label>{t("Your email")}<input name="email" type="email" required autoComplete="email" inputMode="email" autoFocus placeholder={EXAMPLE_EMAIL} aria-describedby="login-help" /></label>
       {mode === "signup" && <label>{t("Your name (optional)")}<input name="name" type="text" autoComplete="name" maxLength={NAME_MAX} /></label>}
       <PasswordField label={t("Password")} autoComplete={mode === "signup" ? "new-password" : "current-password"} show={show} setShow={setShow} />
@@ -189,6 +190,19 @@ function AuthFields({ mode, intent, err, busy, forgot }: FieldsProps) {
     </div>);
 }
 
+/** Why we ask for an account: security only. Any address works, so evaluators can look through everything. */
+function TrustNote() {
+  const { t } = useApp();
+  return (
+    <div className="login-trust" role="note">
+      <Icon name="shield" size={16} />
+      <div>
+        <b>{t("Sign-in is for security and validation only")}</b>
+        <span>{t("It keeps each workspace private and protects the service from misuse. No confirmation email is sent, so you may use any email address and password, including a placeholder, to explore the complete product.")}</span>
+      </div>
+    </div>);
+}
+
 /** A worked example of what to type, so the form is clear at a glance. Example only: not a real account. */
 function ExampleNote({ minPw }: { minPw: number }) {
   const { t } = useApp();
@@ -197,7 +211,7 @@ function ExampleNote({ minPw }: { minPw: number }) {
       <b>{t("Example")}</b>
       <span>{t("Email")}: <code>{EXAMPLE_EMAIL}</code></span>
       <span>{t("Password")}: <code>{EXAMPLE_PASSWORD}</code> <span className="muted">({t("at least")} {minPw} {t("characters")})</span></span>
-      <span className="muted">{t("Use your own email and password. Sign up once to explore every part of QUVI.")}</span>
+      <span className="muted">{t("Any email address works; it is not verified. Sign up once to explore every part of QUVI.")}</span>
     </div>);
 }
 
@@ -230,10 +244,39 @@ export function AuthCard({ intent, back }: AuthProps) {
 }
 
 /** What a signed-out visitor sees: the landing page, then the account card once they choose to sign in or try the demo. */
+type GuestOut = Me & { project_id: string };
+
+/** "Try the sample project": a read-only guest session on the preloaded sample, no sign-up. On failure, offer sign-up. */
+function GuestStart({ fallback, back }: { fallback: () => void; back: () => void }) {
+  const { t, setMe, reloadProjects } = useApp();
+  const [err, setErr] = useState("");
+  const started = useRef(false);                 // one guest per click, even if the effect runs twice
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    (async () => {
+      try {
+        const out = await api<GuestOut>("/auth/guest", { method: "POST" });
+        store.set("pd_project", out.project_id); store.set(modeKey(out.project_id), "recorded");
+        setMe(out); await reloadProjects();
+      } catch (er) { setErr(errorText(er)); }
+    })();
+  }, [setMe, reloadProjects]);
+  return (
+    <div className="login-wrap"><div className="login-card" role="status" aria-live="polite">
+      {err ? <>
+        <p className="error">{err}</p>
+        <div className="row gap"><button type="button" onClick={fallback}>{t("Create an account instead")}</button>
+          <button type="button" className="ghost" onClick={back}>{t("Back")}</button></div>
+      </> : <p>{t("Opening the sample project…")}</p>}
+    </div></div>);
+}
+
 export function Welcome() {
   const [intent, setIntent] = useState<AuthIntent | null>(null);
   const { t, rc } = useApp();
   useEffect(() => { if (!intent) document.title = t(cfgText(rc, "content.product_name", "QUVI")); }, [intent, t, rc]);
+  if (intent === "demo") return <GuestStart fallback={() => setIntent("signup")} back={() => setIntent(null)} />;
   if (intent) return <AuthCard intent={intent} back={() => setIntent(null)} />;
   return <Landing go={setIntent} />;
 }

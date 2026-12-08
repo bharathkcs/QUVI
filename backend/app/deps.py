@@ -14,7 +14,7 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app import jobs
-from app.auth import roles
+from app.auth import guest, roles
 from app.auth.session import COOKIE, MAX_AGE, METHOD_PASSWORD, read_session, sign_session, signer
 from app.config import get_settings
 from app.db import get_session
@@ -87,6 +87,7 @@ def current_user(request: Request, pd_uid: str | None = Cookie(default=None), db
     if _last_seen_stale(user.last_seen_at, stamp) and not jobs.writer_busy():
         _stamp_last_seen(db, user, stamp)
     roles.mark_request(user, request.method, request.url.path)
+    guest.enforce(user, request)   # demo guests: read-only, 24 h, capped questions
     return user
 
 

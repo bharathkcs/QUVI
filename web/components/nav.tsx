@@ -50,7 +50,8 @@ const initials = (name: string): string => name.split(/\s+/).filter(Boolean).sli
 interface MenuProps { onPick: (id: string) => void; onNew: () => void; onSample: () => void; busy: boolean }
 
 function SwitchMenu({ onPick, onNew, onSample, busy }: MenuProps) {
-  const { project, projects, t, feature } = useApp();
+  const { project, projects, t, feature, me } = useApp();
+  const canCreate = !me?.guest;            // the read-only demo cannot start or copy projects
   return (
     <div className="pswitch-menu" role="menu" aria-label={t("Projects")}>
       <div className="pm-label">{t("Your projects")}</div>
@@ -60,6 +61,7 @@ function SwitchMenu({ onPick, onNew, onSample, busy }: MenuProps) {
           <span className="grow u-min0">{p.name}<span className="pm-sub">{t(p.is_demo ? "Sample project" : "Your project")}</span></span>
           {p.id === project?.id && <Icon name="check" size={15} />}
         </button>))}
+      {canCreate && <>
       <div className="pm-sep" />
       <button type="button" role="menuitem" className="pm-item" id="pm-new" onClick={onNew}>
         <span className="ptile accent"><Icon name="plus" size={15} /></span>
@@ -67,6 +69,7 @@ function SwitchMenu({ onPick, onNew, onSample, busy }: MenuProps) {
       {feature("demo_project") && <button type="button" role="menuitem" className="pm-item" id="pm-sample" disabled={busy} onClick={onSample}>
         <span className="ptile teal"><Icon name="sparkles" size={15} /></span>
         <span className="grow">{t(busy ? "Opening the sample project…" : "Open a fresh sample project")}<span className="pm-sub">{t("A ready-made project to explore every feature")}</span></span></button>}
+      </>}
     </div>);
 }
 

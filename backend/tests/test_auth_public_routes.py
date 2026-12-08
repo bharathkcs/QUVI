@@ -18,6 +18,7 @@ AUTH_DEPENDENCIES = {"current_user", "admin", "writer"}
 
 PUBLIC: dict[tuple[str, str], str] = {
     ("POST", "/api/v1/auth/login"): "the login itself",
+    ("POST", "/api/v1/auth/guest"): "starts a read-only demo session (rate-limited per IP)",
     ("POST", "/api/v1/auth/forgot-password"): "emails a reset code to someone who cannot sign in",
     ("POST", "/api/v1/auth/reset-password"): "sets a new password with the emailed code",
     ("POST", "/api/v1/auth/logout"): "clears the cookie; harmless without one",
