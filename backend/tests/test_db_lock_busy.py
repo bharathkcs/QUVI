@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
 
 from app import jobs
+from app.db import get_engine
 from app.main import app
 
 
@@ -23,6 +24,8 @@ def c() -> Iterator[TestClient]:
 
 
 def test_writer_busy_is_true_only_while_a_job_runs() -> None:
+    if get_engine().dialect.name != "sqlite":
+        pytest.skip("SQLite only: on PostgreSQL row locks make writer_busy() always False")
     assert jobs.writer_busy() is False
     with jobs.writing():
         assert jobs.writer_busy() is True

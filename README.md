@@ -1,6 +1,26 @@
-# QUVI: procurement desk for long-lead electrical equipment
+# QUVI — Quality · Unified · Vendor · Intelligence
 
-**What it does, in three lines.** It answers the procurement question a project manager actually asks: *can this package be awarded today, to whom, and what is the proof?*
+**AI-assisted procurement for long-lead electrical equipment**
+
+QUVI helps project teams buy critical, long-lead electrical equipment (switchgear, transformers, diesel generators
+and similar packages) with confidence. It reads every vendor bid, specification and submittal, compares them on
+true landed cost rather than quoted price, and checks each offer clause by clause against the specification. It
+also forecasts delivery risk and supports each recommendation with evidence traced to the exact page of the source
+document.
+
+The result is a clear, defensible answer to the question every project manager faces before an award: **can this
+package be awarded today, to whom, and on what evidence?** The final decision always rests with a person; QUVI
+prepares the analysis and the proof.
+
+### Key capabilities
+
+- **True-cost bid leveling:** brings freight, testing, taxes, currency and unit differences into one comparable total.
+- **Specification compliance:** checks each bid and submittal clause by clause and flags gaps and deviations.
+- **Delivery-risk forecasting:** runs a 10,000-scenario simulation of vendor lead times against the project schedule.
+- **Vendor trust and alternatives:** assesses supplier reliability and suggests qualified alternatives when a package is at risk.
+- **Traceable evidence:** cites every figure to the source document line, and screens documents for hidden instructions aimed at AI.
+- **Specialist agents:** Intake, Vendor trust, Bid leveling, Submittal check, Lead time, Global watch, Delivery risk, Alternatives and Ask, each also available over MCP.
+- **Admin console:** controls features, models, colours and access centrally, with no code changes or redeployment.
 
 | | |
 |---|---|

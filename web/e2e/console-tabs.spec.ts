@@ -54,7 +54,7 @@ test("landing: light canvas, the story plays, dark text on light", async ({ page
   const bgImage = await page.locator(".lp").evaluate((el) => getComputedStyle(el).backgroundImage);
   expect(bgImage).toContain("linear-gradient");
   const pageBg = await page.locator("body").evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(pageBg).toBe("rgb(236, 238, 255)");
+  expect(pageBg).toBe("rgb(243, 248, 255)");   // landing.css --lp-bg #f3f8ff
   await page.locator("#story").scrollIntoViewIfNeeded();
   await expect(page.getByRole("heading", { name: "Forty documents, one deadline" })).toBeVisible();
   await page.getByRole("tab", { name: /The fix/ }).click();

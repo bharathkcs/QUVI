@@ -64,8 +64,25 @@ def test_env_file_is_gitignored() -> None:
     git = shutil.which("git")
     if git is None:
         pytest.skip("git is not installed")
-    r = subprocess.run([git, "check-ignore", "-q", ".env"], cwd=REPO, check=False)
+    r = subprocess.run([git, "check-ignore", "-q", "--no-index", ".env"], cwd=REPO, check=False)
     assert r.returncode == 0, ".env must be listed in .gitignore"
+
+
+DUMMY = re.compile(r"^$|^(dummy|change-me|minioadmin)", re.I)
+
+
+def test_committed_env_holds_only_dummy_values() -> None:
+    """The repo ships a .env with dummy values (owner request 2026-12-08) so a fresh clone runs; real keys stay local."""
+    git = shutil.which("git")
+    if git is None:
+        pytest.skip("git is not installed")
+    shown = subprocess.run([git, "show", "HEAD:.env"], cwd=REPO, capture_output=True, text=True, check=False)
+    if shown.returncode != 0:
+        pytest.skip("no committed .env")
+    for line in shown.stdout.splitlines():
+        m = re.match(r"^([A-Z0-9_]*(?:KEY|SECRET|TOKEN|PASSWORD)[A-Z0-9_]*)=([^#\s]*)", line)
+        if m and not m.group(1).endswith(("_BYTES", "_TOKENS", "_LENGTH")):
+            assert DUMMY.match(m.group(2)), f"{m.group(1)} in the committed .env must be empty or a dummy value"
 
 
 def test_no_secrets_in_committable_files() -> None:
