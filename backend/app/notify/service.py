@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import json
+import logging
 import os
 import smtplib
 import uuid
@@ -16,6 +17,7 @@ import httpx
 
 from app.config import REPO_ROOT
 
+log = logging.getLogger(__name__)
 OUTBOX = Path(os.getenv("OUTBOX_DIR", str(REPO_ROOT / "data" / "outbox")))
 
 
@@ -34,12 +36,16 @@ def send_email(to: str, subject: str, body: str) -> dict[str, Any]:
     msg = EmailMessage()
     msg["From"], msg["To"], msg["Subject"] = os.getenv("SMTP_FROM", "quvi@localhost"), to, subject
     msg.set_content(body)
-    with smtplib.SMTP(host, int(os.getenv("SMTP_PORT", "587")), timeout=20) as s:
-        if os.getenv("SMTP_STARTTLS", "true").lower() == "true":
-            s.starttls()
-        if os.getenv("SMTP_USER"):
-            s.login(os.environ["SMTP_USER"], os.getenv("SMTP_PASSWORD", ""))
-        s.send_message(msg)
+    try:
+        with smtplib.SMTP(host, int(os.getenv("SMTP_PORT", "587")), timeout=20) as s:
+            if os.getenv("SMTP_STARTTLS", "true").lower() == "true":
+                s.starttls()
+            if os.getenv("SMTP_USER"):
+                s.login(os.environ["SMTP_USER"], os.getenv("SMTP_PASSWORD", ""))
+            s.send_message(msg)
+    except (OSError, smtplib.SMTPException) as exc:   # mail server unreachable (hosts that block SMTP) or refused: keep it, never crash
+        log.warning("email to %s not sent (%s); written to the outbox", to, type(exc).__name__)
+        return _outbox("email", {"to": to, "subject": subject, "body": body, "error": type(exc).__name__})
     return {"channel": "email", "delivery": "smtp", "to": to, "subject": subject}
 
 
@@ -55,7 +61,11 @@ def send_sms(to: str, text: str, whatsapp: bool = False) -> dict[str, Any]:
     if not (os.getenv("TWILIO_ACCOUNT_SID") and os.getenv("TWILIO_FROM_NUMBER")):
         return _outbox("whatsapp" if whatsapp else "sms", {"to": to, "text": text})
     pre = "whatsapp:" if whatsapp else ""
-    _twilio("Messages.json", {"To": pre + to, "From": pre + os.getenv("TWILIO_FROM_NUMBER", ""), "Body": text})
+    try:
+        _twilio("Messages.json", {"To": pre + to, "From": pre + os.getenv("TWILIO_FROM_NUMBER", ""), "Body": text})
+    except (httpx.HTTPError, OSError) as exc:
+        log.warning("message to %s not sent (%s); written to the outbox", to, type(exc).__name__)
+        return _outbox("whatsapp" if whatsapp else "sms", {"to": to, "text": text, "error": type(exc).__name__})
     return {"channel": "sms", "delivery": "twilio", "to": to}
 
 
@@ -63,5 +73,9 @@ def place_call(to: str, text: str) -> dict[str, Any]:
     if not (os.getenv("TWILIO_ACCOUNT_SID") and os.getenv("TWILIO_FROM_NUMBER")):
         return _outbox("voice", {"to": to, "text": text})
     twiml = f"<Response><Say>{text}</Say></Response>"
-    _twilio("Calls.json", {"To": to, "From": os.getenv("TWILIO_FROM_NUMBER"), "Twiml": twiml})
+    try:
+        _twilio("Calls.json", {"To": to, "From": os.getenv("TWILIO_FROM_NUMBER"), "Twiml": twiml})
+    except (httpx.HTTPError, OSError) as exc:
+        log.warning("call to %s not placed (%s); written to the outbox", to, type(exc).__name__)
+        return _outbox("voice", {"to": to, "text": text, "error": type(exc).__name__})
     return {"channel": "voice", "delivery": "twilio", "to": to}
